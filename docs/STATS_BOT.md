@@ -1,0 +1,56 @@
+# Estatísticas do Bot
+
+Coleta de dados de uso durante a live, para otimizar cooldowns, limites e personas. A coleta entra no MVP. A dashboard que lê esses dados está no [ROADMAP_BOT.md](ROADMAP_BOT.md) como prioridade alta.
+
+---
+
+## 1. O que é coletado
+Um **evento por interação com o bot**, sem nenhum texto de mensagem.
+
+| Campo | Exemplo | Para quê |
+| :--- | :--- | :--- |
+| `ts` | `2026-12-23T21:04:12Z` | Linha do tempo da live |
+| `action` | `resumo`, `vibe`, `explica`, `pergunta`, `enquete` | Comandos mais usados |
+| `persona` | `narrador`, `rabugento` | Personas mais pedidas |
+| `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `quota_error` | Onde o bot está barrando |
+| `provider` | `gemini`, `groq` | Quantas vezes o fallback foi usado |
+| `error` | `429`, `timeout`, `null` | Falhas e limites |
+| `tokensIn` / `tokensOut` | `1480` / `92` | Consumo de cota |
+| `latencyMs` | `820` | Velocidade |
+| `user` | `fulano` | **Só para o ranking de quem mais fala com o bot** |
+
+O ranking é só de quem mais fala **com o bot**. Ranking de quem mais fala no chat não faz parte do projeto: o StreamElements e o Streamlabs já fazem. Nada de texto de mensagem nos eventos. Ocorrências de moderação (com usuário e texto) ficam em arquivo separado: [MODERATION_BOT.md](MODERATION_BOT.md).
+
+## 2. Gravação em tempo real
+* **Eventos:** cada evento é anexado como uma linha (JSONL) em `data/stats/AAAA-MM-DD_HHMM.jsonl`. Se a energia cair, só se perde o evento que estava sendo escrito.
+* **Uma sessão por execução do bot.** Um arquivo novo a cada vez que o bot inicia.
+* **Sem banco de dados.** Arquivos simples bastam. O resumo da live é calculado a partir dos eventos, na hora de exibir.
+* **Sem apagamento automático.** As estatísticas são o histórico de uso e ficam guardadas.
+
+## 3. API local e dashboard
+Tudo roda localmente, em um único processo (o bot), sem nuvem e sem Netlify.
+
+* **API:** o bot expõe uma API HTTP na rede local, escutando em `0.0.0.0:PORTA` para que outros aparelhos da casa possam consumi-la. Endpoints de leitura das estatísticas e o de envio do relatório.
+* **Front-end:** HTML, CSS e JavaScript simples, que apenas consome a API, sem framework (Angular só se um dia for preciso desacoplar o front). O mesmo front pode ser aberto em qualquer aparelho da rede.
+* **Servir o front pelo próprio bot (recomendado):** o bot também serve os arquivos estáticos do front em `http://IP-DO-PC:PORTA`. Abrir o HTML direto do disco (`file://`) não é confiável (o navegador bloqueia módulos e chamadas à API nesse modo). Pelo servidor, não há esse problema nem CORS.
+* **Clientes:** por enquanto, só o navegador (PC e notebook de stream). Mais tarde, um APK Android consumindo a mesma API (o Android bloqueia HTTP sem criptografia por padrão, então o app precisará de uma permissão explícita para a rede local).
+* **Segurança:** senha ou token em todos os endpoints. A API nunca devolve chaves, tokens da Twitch nem configuração sensível. Porta liberada no firewall do Windows apenas para a rede privada. Erros da API não podem derrubar o bot (tratados à parte).
+* **Endereço:** `0.0.0.0` é onde o bot escuta; quem acessa usa o IP real do PC, que pode mudar. Sem acesso ao roteador: o bot mostra o endereço atual ao iniciar (console e dashboard) e, se necessário, fixa-se o IP manualmente nas propriedades do adaptador de rede do Windows, com um número alto e incomum da faixa. O nome do computador funciona no Windows, mas geralmente não no Android.
+* **Notebook de stream:** só abrir a dashboard fora da live, para não pesar o OBS.
+* **Botão "Encerrar bot":** grava tudo o que estiver pendente e fecha o bot. Chama um endpoint protegido pela senha e é mais seguro do que `Ctrl+C`. Detalhes em [TECH_STACK_BOT.md](TECH_STACK_BOT.md).
+
+## 3.1 Envio do relatório
+* A dashboard tem um botão **"Enviar relatório"**.
+* O botão faz commit e push da pasta `data/stats/` para um repositório do GitHub, usando o git já configurado na máquina. Não usa API nova nem autorização extra.
+* **O repositório deve ser privado**, porque os arquivos têm nomes de usuários (para o ranking). Em repositório público, esses nomes ficariam expostos.
+* Se o envio falhar, os arquivos continuam locais e nada se perde.
+* **Só `data/stats/` é enviada.** O registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md)) nunca entra no envio.
+
+## 4. SQLite
+Não é necessário agora. Um arquivo SQLite é um binário: no git ele gera conflitos e não mostra diferenças, o que complica o envio pelo botão. Se os JSONL ficarem pesados, a dashboard pode importá-los para SQLite localmente, sem mexer no formato da coleta.
+
+## 5. Decisões fechadas
+* **Front servido pelo bot:** o bot entrega os arquivos estáticos do front. O custo é desprezível: só trabalha quando alguém abre a página.
+* **Porta:** `3737` (configurável por `PORT` no `.env`).
+* **Senha:** hash no `.env`, conforme [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seções 11 e 13.
+* **Endereço:** o bot imprime o IP atual ao iniciar; o acesso nos outros aparelhos é por esse endereço.

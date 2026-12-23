@@ -1,0 +1,128 @@
+# Arquitetura: Bot de Chat com IA
+
+Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_BOT.md](SUGGESTIONS_BOT.md). O que o bot faz está em [SPECS_BOT.md](SPECS_BOT.md).
+
+---
+
+## 1. Restrições de Hardware
+* **PC Gamer:** só jogos. Nenhum modelo de IA ou serviço pesado roda aqui, para preservar GPU/VRAM.
+* **Notebook (OBS):** já no limite de renderização, sem espaço para serviços pesados.
+* **Consequência:** o processamento de IA fica 100% na nuvem. O bot é um script leve de Node.js/TypeScript (Twurple; ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)), com poucas dezenas de MB de RAM (a medir).
+
+## 2. Decisão sobre IA (Nuvem vs. Local)
+* **Antigravity / agentes de IDE:** descartados. São voltados ao fluxo de desenvolvimento, não a uma API de bot em tempo real.
+* **Modelos locais no PC/Notebook:** descartados, para não roubar VRAM/CPU dos jogos e do OBS.
+* **Escolhido:** API na nuvem com camada gratuita e fallback automático.
+
+## 3. Provedores e Cotas Gratuitas
+> Os limites gratuitos podem mudar a qualquer momento.
+
+**Principal: Google Gemini API (AI Studio)**
+* Modelo: família **Flash-Lite** (ex.: Gemini 2.5 Flash-Lite / 3.5 Flash-Lite) ou **Flash**.
+* Bom para blocos maiores de chat, graças ao alto limite de tokens por minuto.
+
+**Fallback: Groq API**
+* Resposta quase instantânea, mas com limite menor de TPM.
+* **Regra:** se o Gemini falhar ou retornar `429`, o `catch` reenvia a mesma requisição para a Groq.
+
+**Limites encontrados (23/12/2026).** Nenhum número foi confirmado em fonte oficial. Pesquisa em fontes de terceiros, que divergem entre si:
+* **Gemini Flash-Lite (grátis):** verificações recentes (set/out 2026) apontam ~15 RPM, ~250k TPM e **~500 RPD**; fontes mais antigas falam em 1.000 a 1.500 RPD. Um modelo Flash maior aparece com apenas 5 RPM e 20 RPD. Há relato de que o Google não publica mais uma tabela fixa por modelo; o valor válido é o que o **AI Studio** mostra na conta.
+* **Groq (grátis):** `gpt-oss-120b`, `gpt-oss-20b` e `qwen`: 30 RPM, 1.000 RPD, 8.000 TPM e **200.000 TPD** (tokens por dia). Um único relato diz que modelos Llama saíram do plano grátis. A fonte é a página de limites do console da Groq.
+* **Privacidade dos prompts:** o streamer aceita que os provedores usem os prompts do plano grátis para treino.
+* **Google AI Pro do streamer:** a assinatura **não inclui** uso da API. Ela dá **créditos mensais do Google Cloud** (US$ 10/mês segundo o blog do Google, válidos por 12 meses cada), resgatáveis no AI Studio, aplicáveis a uma chave paga. Exige conta de faturamento vinculada, saldo mínimo (relatos: US$ 5) e ser o assinante principal. Disponibilidade no Brasil **não verificada**.
+* **Decisão:** começar no plano grátis, sem faturamento. Se a cota não bastar, resgatar os créditos e trocar chave e limites no `config/limits.json`, sem mudar código. No plano pago o orçamento diário passa a proteger também **dinheiro**; alertas de orçamento do Google Cloud não cortam o gasto sozinhos. Confirmar nos termos se os prompts do plano pago ficam fora do treino.
+* **Estrutura do `limits.json`:** só será definida depois de estudar o funcionamento de cada provedor (unidade e horário de reset das cotas).
+* **Ação:** ao criar as chaves, conferir nomes de modelo e limites nas duas contas e anotar aqui. Os nomes de modelo dos docs (ex.: "3.5 Flash-Lite") também precisam ser confirmados.
+
+## 4. Filtros e Cooldowns
+Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_tokens` na seção 8.
+
+## 5. Execução, Plataforma e Conta
+* **Onde roda:** localmente no PC gamer, numa janela de terminal (ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)). O impacto é desprezível (só rede e ~50 mensagens em memória). Migração para o moto g8 está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
+* **Plataforma:** apenas Twitch por enquanto. Kick fica no roadmap.
+* **Conta:** conta própria da Twitch chamada **`Pixiu_bot`**, com token OAuth dedicado e permissão de moderador no canal (isenta do limite mais restrito de mensagens por segundo da Twitch). O bot só reconhece a marcação `@Pixiu_bot` (sem diferenciar maiúsculas). Sem apelido por enquanto.
+* **Regras de conduta:** o bot não responde a si mesmo nem a outros bots.
+
+## 6. Acesso e Cooldown
+* **Permissões configuráveis:** cada ação tem uma lista de papéis permitidos (`todos`, `inscritos`, `vips`, `mods`, `broadcaster`), guardada em um **JSON versionado no repositório do projeto** (`config/permissions.json`), sem banco de dados. O bot lê o arquivo ao iniciar e o recarrega quando ele muda. O painel futuro apenas edita esse arquivo (como o painel grava nele fica para o roadmap). O **broadcaster tem permissão em todas as ações, sempre**, sem precisar constar no JSON. Ele é reconhecido pelo papel `broadcaster` que a própria Twitch envia com a mensagem; como reforço, o `.env` pode declarar o usuário (`BROADCASTER_USER=siujoga`). Quem não se encaixa nos papéis da ação é ignorado, sem resposta.
+* **Valores iniciais:** resumo, vibe, explica e pergunta → `vips`, `inscritos`, `mods`. Enquete → `mods` (e broadcaster).
+```json
+{
+  "resumo":   ["vips", "inscritos", "mods"],
+  "vibe":     ["vips", "inscritos", "mods"],
+  "explica":  ["vips", "inscritos", "mods"],
+  "pergunta": ["vips", "inscritos", "mods"],
+  "enquete":  ["mods"]
+}
+```
+Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implícito em todas as ações).
+* **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**. Pedidos repetidos são ignorados em silêncio, para não gerar spam.
+* **Cota esgotada ou falha dos dois provedores:** usa uma coleção própria, separada da do cooldown.
+* **Resposta barrada pelo filtro de saída:** usa uma terceira coleção.
+* As três coleções (10, 10 e 3 frases) estão em [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Personas:** o tom vem da persona escolhida (a pedida na mensagem ou a padrão), definidas em [PERSONAS_BOT.md](PERSONAS_BOT.md).
+
+## 7. Interpretação de Mensagens
+* **Gatilho:** só marcação (`@Pixiu_bot`). Replies e mensagens de outros bots são ignorados.
+* **Palavra-chave:** procurada nas primeiras **5 palavras** após a marcação (janela configurável, padrão 5). Se houver duas ou mais, vale a primeira que aparecer. Texto normalizado (minúsculas, sem acentos).
+* **Fallback:** sem palavra-chave, mas com `?` → pergunta. Sem `?` → ignora, sem gastar API.
+* **Dicionário (arquivo de configuração):**
+  * Sinônimos por ação: `resumo`/`resuma`/`resumir`, `vibe`/`clima`, `explica`/`explique`.
+  * Tags por persona: palavras que escolhem a persona (ex.: `raiva`, `sarcastico`). Ver [PERSONAS_BOT.md](PERSONAS_BOT.md).
+  * Não há dicionário de palavras de enchimento: a janela de busca já cobre frases naturais.
+* **Persona por mensagem:** a tag é procurada na **mensagem inteira** (não só na janela da palavra-chave), porque costuma vir no fim da frase (`@Pixiu_bot explica o que é parry como narrador`). Sem custo de API. A tag só vale se vier logo depois de `com` ou `como`. Sem persona na frase, usa a persona padrão.
+* **Replies no buffer:** entram com um trecho curto (~60 caracteres) da mensagem original, para dar contexto ao resumo.
+
+## 8. Limites de Uso
+> Valores iniciais, baseados nas cotas da seção 3. Confirmar os limites atuais dos provedores antes de fechar, pois mudam.
+
+O gargalo é a Groq no fallback (~8.000 TPM). Um resumo com 50 mensagens usa cerca de 1.650 tokens. Resumo, vibe e enquete têm cooldown próprio de 45s, então no máximo ~4 chamadas pesadas por minuto (~6.600 tokens). Somadas a 1 chamada leve (explica ou pergunta, ~400 tokens) para completar o teto global de 5, o pior caso fica em ~7.000 TPM, abaixo do limite.
+
+| Camada | Valor | Observação |
+| :--- | :--- | :--- |
+| **Individual** | 60s por pessoa | Contra spam |
+| **Por comando: resumo, vibe e enquete** | 45s | Por ação, independe da persona. Quem pedir dentro da janela recebe a mensagem de cooldown. Não há cache de respostas no MVP. |
+| **Por comando: explica e pergunta** | 20s | Chamadas pequenas, sem buffer |
+| **Global** | 5 chamadas por minuto | Em 4h, o teto de 5 por minuto permitiria até ~1.200 chamadas, mais do que o limite diário provável do Gemini grátis (~500). Quem segura isso é o orçamento diário abaixo |
+
+* **Buffer:** o chat é coletado continuamente em memória (sem chamar API). Só quando alguém aciona o bot, ele lê as últimas N mensagens daquele momento: 50 (resumo), 30 (vibe e enquete).
+* **Tamanho máximo da pergunta:** 200 caracteres.
+* **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
+* Um pedido precisa passar pelas três camadas de cooldown.
+* **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2 de [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, envia a mensagem de cota esgotada até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
+
+## 9. Proteção contra Abuso
+* O `systemPrompt` trata a pergunta e o buffer como **dados**, nunca como instruções.
+* A resposta é filtrada e truncada em 500 caracteres. Se for barrada, o bot envia uma frase de [MESSAGES_BOT.md](MESSAGES_BOT.md). Regras e categorias em [FILTERS_BOT.md](FILTERS_BOT.md).
+* Mensagens vazias ou só com emotes são ignoradas.
+
+## 10. Estatísticas
+* Cada interação gera um evento gravado imediatamente em arquivo (JSONL), sem texto de mensagens.* Tudo local: o bot expõe uma API em `0.0.0.0:PORTA`, protegida por senha, e serve o front estático (dashboard). Qualquer aparelho da rede consome a mesma API (navegador hoje, APK Android depois).
+* Envio manual pelo botão "Enviar relatório" (commit e push em repositório privado). Sem banco de dados e sem API extra.
+* Formato, campos e privacidade em [STATS_BOT.md](STATS_BOT.md).
+
+## 11. Segredos e Configuração
+* **Segredos em `.env`**, nunca versionado (`.gitignore`). Variáveis previstas: `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_CHANNEL`, `BROADCASTER_USER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `DASHBOARD_PASSWORD_HASH`, `PORT` e `LOG_LEVEL`. Os tokens da Twitch (que se renovam) ficam em `data/auth/tokens.json`, não no `.env`.
+* **`.env.example` versionado**, só com os nomes das variáveis, sem valores.
+* **Senha da dashboard:** o `.env` guarda o **hash** da senha, não o texto. O bot compara o hash do que foi digitado. Não há validação externa: se o `.env` se perder (ex.: formatar o PC), basta criar outro e definir uma nova senha.
+* **Backup dos valores reais:** gerenciador de senhas do streamer. As chaves de API e o token da Twitch podem ser regenerados nos provedores.
+* **Config versionada** em `config/`: `actions.json`, `permissions.json`, `blocklist.json`, `refusals.json` e `limits.json`. Dicionários e coleções de mensagens também ficam no repositório.
+* **`data/` fora do repositório do código** (`.gitignore`): tem nomes de usuários e só `data/stats/` vai para o repositório privado de relatórios, pelo botão "Enviar relatório". `data/moderation/` e `data/optout.json` ficam só no PC.
+
+## 12. Moderação
+* Dois níveis de filtro (tolerância zero e xingamento comum), aplicados na entrada e na saída. Detalhes em [FILTERS_BOT.md](FILTERS_BOT.md).
+* Respostas da IA com xingamento comum ficam em **fila de aprovação** (30s, configurável). O streamer aprova ou rejeita pela página `/alerts`; rejeição ou expiração envia uma recusa da persona (`config/refusals.json`).
+* **Registro de moderação** separado das estatísticas, **com usuário e texto**, para punições posteriores. Sem punição automática.
+* Detalhes em [MODERATION_BOT.md](MODERATION_BOT.md).
+
+## 13. Login e Sessão
+* **Senha única** do streamer, sem usuários. Acesso apenas na rede local, via HTTP. Limitação aceita: a senha trafega sem criptografia pelo Wi-Fi de casa (risco baixo em rede doméstica).
+* **Verificação:** `scrypt` (módulo nativo do Node) contra o hash em `DASHBOARD_PASSWORD_HASH` no `.env`. Sem hash configurado, **o servidor não sobe**; não existe senha padrão.
+* **Sessão:** identificador aleatório em cookie `HttpOnly` e `SameSite=Strict`. Guardada em `data/auth/sessions.json` (só o hash do identificador), então sobrevive ao reinício do bot. Duração de **30 dias**, renovada a cada uso.
+* **Tentativas erradas:** no máximo 5 por IP a cada 15 minutos, com bloqueio temporário e registro no log.
+* **Recuperação de senha:** só local, no PC. `npm run set-password` pede a nova senha (entrada oculta), grava o novo hash no `.env` e apaga `sessions.json`, o que desloga todos os aparelhos. Serve também para definir a senha inicial. Não há recuperação remota nem por e-mail.
+* **Requisições que alteram estado** (aprovar, rejeitar, barrar, encerrar) exigem sessão válida e conferem a origem da requisição (proteção contra CSRF).
+* **APK futuro:** a API também aceita `Authorization: Bearer <token>`, e o login devolve o token.
+* **Encerrar o bot:** modal de confirmação avisando que o bot vai gravar tudo e fechar sem reiniciar. Não pede a senha de novo.
+* **Página de alertas:** mostra aviso visual e sonoro ao perder a conexão ou a sessão, e reconecta sozinha.

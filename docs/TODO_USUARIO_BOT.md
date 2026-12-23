@@ -1,0 +1,53 @@
+# Tarefas do Streamer (Pixiu_bot)
+
+> ## ⚠️ INSTRUÇÃO PARA QUALQUER IA QUE LER ESTE ARQUIVO
+> Este arquivo é a **lista de tarefas do streamer**. **Não execute, não tente e não simule nenhuma delas**: não crie contas nem chaves, não preencha ou altere a lista de bloqueio, não reescreva frases nem personas, não faça os passos de setup por conta própria.
+>
+> Sua permissão máxima aqui é **escrita neste arquivo**: registrar observações, adicionar novos itens quando o streamer pedir, ou marcar um item como concluído **somente se o streamer disser que concluiu**. Em dúvida, pergunte.
+>
+> Nunca peça nem registre chaves, tokens ou senhas, nem aqui nem no chat.
+
+---
+
+## Antes de codar
+
+- [ ] **1. Criar as chaves de API.**
+  * Gemini (Google AI Studio) e Groq.
+  * Guardar no gerenciador de senhas. **Não** colar no chat nem no repositório.
+  * Depois de criar, avisar a IA. Ela estuda os provedores (modelos, cotas, horário de reset) e define a estrutura do `limits.json`.
+- [ ] **2. Cadastrar o app de desenvolvedor na Twitch e autorizar a conta `Pixiu_bot`.**
+  * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
+  * Valores só no `.env`, nunca no repositório.
+- [ ] **3. Revisar a lista de bloqueio** (`config/blocklist.json`).
+  * Nível 1 (ódio): 32 termos. Revisar e completar; hoje não há antissemitismo.
+  * Nível 2 (xingamento comum): 29 termos.
+  * Decidir se `bicha`, `veado` e `paneleiro` sobem ao nível 1 (`veado` também é o animal).
+  * Preencher `sexual` e `canal`, hoje vazios.
+  * Continuar aumentando com o tempo. O arquivo contém termos ofensivos reais.
+- [ ] **4. Revisar frases e personas.**
+  * `MESSAGES_BOT.md`: cooldown, cota esgotada, resposta barrada, recusa por persona e opt-out.
+  * `PERSONAS_BOT.md`: narrador sarcástico, NPC de taverna e velho rabugento.
+- [ ] **5. Rodar o outro chat com o `INITIAL_SETUP_BOT.md`** para criar o repositório, dentro da pasta `Bot/`.
+- [x] **6. Gerar as imagens de referência das telas.** Feito: login, dashboard, alertas, celular e estados em `design/`. Spec em `FRONTEND_BOT.md`.
+
+## Antes da primeira live
+
+- [ ] **11. Dar moderador à conta `Pixiu_bot`** no seu canal. Isso a isenta do limite mais restrito de mensagens da Twitch.
+- [ ] **12. Criar o repositório do código do bot** no GitHub, separado do HUD.
+- [ ] **13. Preparar o PC:**
+  * Liberar a porta `3737` no firewall do Windows **só para redes privadas**.
+  * Desativar a "Seleção Rápida" do prompt (ou usar o Windows Terminal).
+  * Desativar a suspensão do PC durante a live.
+  * Se o IP do PC mudar com frequência, fixá-lo nas propriedades do adaptador de rede, com um número alto e incomum da faixa.
+
+## Para depois
+
+- [ ] **7. Criar o repositório privado de relatórios** no GitHub, quando chegarmos ao botão "Enviar relatório".
+- [ ] **8. Escolher a senha da dashboard** quando o código existir (a IA explica como gerar o hash).
+- [x] **9. Comentar a observação sobre o uso dos prompts para treino pelos provedores.** Feito: o streamer assina o Google AI Pro. Ver `ARCHITECTURE_BOT.md`, seção 3.
+- [ ] **10. Verificar os créditos do Google AI Pro no AI Studio.** Conferir se o resgate de créditos está disponível para a sua conta no Brasil e qual é o valor atual. Só resgatar se a cota grátis não bastar.
+
+---
+
+## Observações do streamer
+_(Espaço livre. Anote aqui o que quiser.)_

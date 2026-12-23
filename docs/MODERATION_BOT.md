@@ -1,0 +1,64 @@
+# Moderação, Alertas e Aprovação
+
+Como o bot lida com conteúdo problemático e como o streamer decide. Níveis e listas em [FILTERS_BOT.md](FILTERS_BOT.md).
+
+---
+
+## 1. Princípio
+O bot **nunca pune ninguém**. Ele barra, avisa e **registra**. Qualquer punição (timeout, ban) é decisão do streamer, feita depois, com base nos registros.
+
+## 2. Fila de aprovação (nível 2 na saída)
+Quando a resposta da IA contém xingamento comum:
+1. A resposta já foi gerada (a chamada de API já foi gasta). Ela **não vai ao chat**; entra em uma fila de aprovação.
+2. A página de alertas mostra o pedido, quem pediu, a ação, a persona e a resposta gerada.
+3. O streamer escolhe:
+   * **Aprovar:** a resposta original vai ao chat.
+   * **Rejeitar:** vai ao chat uma **mensagem de recusa da persona** (ver seção 3), e o caso é registrado como `review_rejected`.
+4. **Sem decisão em 30s** (configurável): expira, é tratada como rejeição (mensagem de recusa) e registrada como `review_expired`.
+5. **Limite da fila:** no máximo 5 itens pendentes (configurável). Acima disso, novos itens são rejeitados na hora.
+6. Os cooldowns continuam valendo enquanto o item espera.
+
+Quando o xingamento comum está na **mensagem do usuário** (entrada), nada é segurado: o bot responde normalmente e o caso aparece só como alerta.
+
+## 3. Mensagens de recusa por persona
+Em `config/refusals.json`, uma lista de frases **por persona** (a chave é o `Id` da persona, definido em [PERSONAS_BOT.md](PERSONAS_BOT.md)), sorteadas na recusa ou expiração. Se a persona não tiver frases, usa-se a recusa genérica. As frases estão em [MESSAGES_BOT.md](MESSAGES_BOT.md), seção 4. Variável: `{usuario}`.
+
+## 4. Página de alertas
+Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha da dashboard.
+* Pensada para ficar **sempre aberta**, no PC ou em um celular velho dedicado, com a tela ligada.
+* Tempo real, com aviso sonoro e vibração quando chega algo novo.
+* Lista: fila de aprovação, bloqueios automáticos do nível 1, xingamentos comuns na entrada e ocorrências recentes.
+* Botões: **Aprovar**, **Rejeitar** e **Barrar usuário**.
+* Limitação: só notifica enquanto a página está aberta e a tela ligada.
+
+## 5. Registro de moderação
+Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`, uma linha por ocorrência.
+
+| Campo | Exemplo |
+| :--- | :--- |
+| `ts` | `2026-12-23T21:04:12Z` |
+| `user` | `fulano` |
+| `type` | `auto_input_n1`, `auto_output_n1`, `review_approved`, `review_rejected`, `review_expired`, `manual` |
+| `category` | `discriminatorio`, `xingamentos`, ... |
+| `action` / `persona` | `pergunta` / `narrador` |
+| `request` | Texto que o usuário enviou ao bot |
+| `response` | Resposta gerada pela IA (nos casos de saída) |
+| `text` | Texto que causou o problema |
+| `decision` | `approved`, `rejected`, `expired`, `blocked`, `manual` |
+
+* **Guarda o texto**, de propósito: é a prova para punir depois. É uma exceção à regra de "sem texto" das estatísticas, que continuam sem texto ([STATS_BOT.md](STATS_BOT.md)).
+* **Retenção de 30 dias** (configurável): registros mais antigos são apagados automaticamente. O histórico das punições aplicadas fica na própria Twitch.
+* **Fica só no PC.** Não entra no botão "Enviar relatório" nem em nenhum repositório (`data/` no `.gitignore`). Assim o prazo de retenção vale de verdade, sem cópia no histórico do git. O custo é perder o registro se o PC for formatado.
+* Aprovações também são registradas (`approved`), para ter o histórico completo do que passou pela fila.
+
+## 6. Barrar manualmente
+Cada item da página de alertas tem o botão **Barrar usuário**. Qualquer barragem manual grava um registro `manual` com o usuário, o texto do item e uma observação opcional. Ver o chat ao vivo para barrar qualquer mensagem fica no [ROADMAP_BOT.md](ROADMAP_BOT.md).
+
+## 7. Dois arquivos com o nome do usuário
+* **Estatísticas:** nome só para o ranking de quem mais fala com o bot.
+* **Moderação:** nome e texto, para punições.
+
+Finalidades diferentes, arquivos diferentes.
+
+## 8. Decisão: moderação nunca sobe para o git
+O botão "Enviar relatório" faz commit no git, e o texto apagado continuaria no histórico. Por isso só `data/stats/` é enviada (ver [STATS_BOT.md](STATS_BOT.md)); `data/moderation/` fica local.

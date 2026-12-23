@@ -1,0 +1,70 @@
+# Mensagens Fixas do Bot
+
+Frases prontas, sem chamada de IA. O bot sorteia uma da coleção correspondente. Tema: referências a jogos famosos, em português, no clima do canal.
+
+Variáveis: `{usuario}` (`@` seguido do nome de exibição de quem pediu) e `{segundos}` (tempo restante do cooldown, arredondado para cima).
+
+---
+
+## 1. Cooldown (qualquer uma das três camadas)
+Enviada no máximo **uma vez por usuário durante a janela**. Pedidos repetidos são ignorados em silêncio.
+
+1. Game over! Continue? Volto em {segundos}s. 🕹️
+2. Tô em cooldown igual ultimate, {usuario}. Faltam {segundos}s.
+3. Salvando o jogo... não desliga o console! Volto em {segundos}s. 💾
+4. Barra de stamina vazia. Recarrega em {segundos}s.
+5. Descansando na fogueira, {usuario}. Volto em {segundos}s. 🔥
+6. Carregando... {segundos}s. Aproveita e vai tomar uma água.
+7. É perigoso ir sozinho, mas eu preciso de {segundos}s de descanso.
+8. Mana acabou, {usuario}. Poção de mana em {segundos}s. 🧪
+9. Passa a vez, Player 2! Volto em {segundos}s.
+10. Aguenta aí, {usuario}: o boss tá na animação de fase 2. Volto em {segundos}s.
+
+## 2. Cota esgotada ou falha dos dois provedores
+Usada quando Gemini **e** Groq falham (limite `429` ou erro técnico). Sem `{segundos}`, pois o tempo é desconhecido. Mesma regra de envio: no máximo uma vez por usuário durante a janela.
+
+1. Game over de verdade: a cota acabou. Tentem de novo mais tarde. 💀
+2. Sem moedas pra continuar! Insira ficha em breve. 🪙
+3. Fim da demo gratuita. A versão completa volta daqui a pouco.
+4. Servidor caiu feio, igual lançamento de MMO. Voltem daqui a pouco.
+5. Lag brabo! Minha conexão com a IA foi pro espaço. Tentem mais tarde.
+6. Fui mandado de volta pra última fogueira... tentem de novo daqui a pouco.
+7. Bateria do portátil zerada. Vou procurar o carregador. 🔋
+8. A IA entrou em manutenção programada. Pedimos desculpa pelo inconveniente.
+9. Tela de loading infinita... voltem em breve.
+10. Morri e perdi tudo que carregava. Reviver leva um tempo.
+
+## 3. Resposta barrada pelo filtro de saída
+Enviada quando a resposta da IA cai na lista de bloqueio (ver [FILTERS_BOT.md](FILTERS_BOT.md)).
+
+1. Essa fala foi censurada pela classificação indicativa. Tenta de outro jeito.
+2. Opa, essa resposta foi pro save corrompido. Reformula, {usuario}.
+3. Conteúdo bloqueado: precisa de DLC pra falar disso. Muda a pergunta aí!
+
+## 4. Recusa por persona (resposta rejeitada ou expirada na aprovação)
+Usada quando o streamer rejeita uma resposta com xingamento ou deixa expirar (ver [MODERATION_BOT.md](MODERATION_BOT.md)). Fica em `config/refusals.json`, por persona.
+
+**Narrador sarcástico**
+1. Ah, {usuario}, o narrador recusa a fala: o Siu me xingaria até a próxima geração de consoles.
+2. A resposta que eu tinha pronta era digna de classificação 18+. Passo. O Siu agradece.
+3. Nem o roteirista mais ousado assinaria essa fala. Pede outra coisa, {usuario}.
+4. Fui proibido de narrar isso. Ordens do Siu, que ainda paga meu contrato.
+
+**NPC de taverna**
+1. Perdão, viajante {usuario}, essa história eu não conto nem pelo melhor hidromel. O Siu me expulsa da taverna.
+2. O taverneiro cobre os ouvidos! Pede outra coisa, aventureiro.
+3. Essa fala eu deixo trancada no baú. O Siu tem a chave e não vai gostar.
+4. Hoje a taverna não serve esse tipo de palavra. Pergunta de outro jeito, {usuario}.
+
+**Velho rabugento**
+1. Po, {usuario}... esse tipo de resposta eu não posso te dar não. O Siu me xingaria.
+2. No meu tempo a gente nem pensava nisso. E o Siu me dá um sabão se eu falar.
+3. Nem vem! Eu até reclamo de tudo, mas disso eu não falo.
+4. Resposta vetada, {usuario}. Vai reclamar com o Siu, não comigo.
+
+**Genérica (persona sem frases próprias)**
+1. Essa resposta eu não posso dar, {usuario}. O Siu não ia gostar.
+
+## 5. Opt-out
+* `!ignorar`: Beleza, {usuario}, a partir de agora eu te ignoro. Pra voltar, digite !voltar.
+* `!voltar`: Bem-vindo de volta, {usuario}! Pode me chamar quando quiser.

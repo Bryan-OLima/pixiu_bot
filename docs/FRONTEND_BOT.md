@@ -1,0 +1,115 @@
+# Front-end do Bot (Dashboard, Alertas e Login)
+
+Documento para quem for implementar o front-end. Ele descreve as telas a partir das imagens de referência e liga cada elemento aos dados reais. **Em caso de dúvida entre a imagem e este texto, vale este texto.** Onde a imagem diverge do que foi decidido, a seção 6 diz como corrigir.
+
+Imagens de referência (em `design/`, na raiz do repositório, ao lado de `docs/`):
+* [design/login.png](../design/login.png)
+* [design/dashboard.png](../design/dashboard.png)
+* [design/dashboard-mobile.png](../design/dashboard-mobile.png)
+* [design/alerts-desktop.png](../design/alerts-desktop.png)
+* [design/alerts-mobile.png](../design/alerts-mobile.png) (inclui, à direita, o estado "sem conexão")
+* [design/states.png](../design/states.png) (erros do login, modal de encerrar e retorno do "Enviar relatório")
+
+Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_BOT.md) (alertas), [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md) seção 13 (login) e [TECH_STACK_BOT.md](TECH_STACK_BOT.md) (HTML, CSS e JavaScript simples, sem framework, servido pelo Express).
+
+---
+
+## 1. Estilo visual
+* Pixel art de entardecer: fundo marrom bem escuro, tons de laranja e âmbar, céu em degradê (roxo para laranja) no topo, fonte monoespaçada.
+* Cada bloco é uma "janela" com moldura pixelada e barra de título. **Os botões de minimizar, maximizar e fechar são só decoração: não fazem nada.**
+* Cores, espaçamentos e fonte devem ser tirados das imagens de referência.
+* Sem bibliotecas de gráfico pesadas: barras, rosca e linha do tempo em SVG ou CSS, no mesmo estilo pixelado.
+* O avatar do cabeçalho e do login é um arquivo do repositório (`web/`), fornecido pelo streamer.
+
+## 2. Login
+* Janela centralizada: avatar, título "Acesso ao pixiu_bot", campo **Senha**, botão **Entrar** e o link **Redefinir senha**.
+* **Redefinir senha** não redefine nada pela web: mostra (ou deixa visível) a caixa "Para redefinir, rode `npm run set-password` no PC do bot." Recuperação só local, conforme a arquitetura.
+* Estados (imagem [design/states.png](../design/states.png), linha de cima):
+  * **Senha errada:** campo com borda vermelha e a mensagem "Senha incorreta. Restam N tentativas." (5 por IP em 15 min).
+  * **Bloqueado:** faixa vermelha no topo "Muitas tentativas. Tente de novo em MM:SS." com contador regressivo; campo e botão Entrar desabilitados; o link e a nota de redefinir continuam visíveis. Ao zerar, o formulário volta a funcionar sozinho.
+  * **Sessão expirada:** faixa âmbar "Sua sessão expirou. Entre novamente." acima do campo.
+* Sessão de 30 dias, sem opção "lembrar de mim".
+
+## 3. Dashboard
+
+### 3.1 Cabeçalho
+* Avatar, nome **PIXIU_BOT** e chips: `Canal: <TWITCH_CHANNEL>`, `Twitch: OK`, `Gemini: OK`, `Groq: OK`, `Uptime` e o endereço de rede (o mesmo IP impresso no terminal).
+* Os chips **Twitch, Gemini e Groq são meramente ilustrativos por enquanto** (significam "conectou"). Podem ganhar função real no futuro; isso será discutido antes.
+* `Uptime` é o tempo de atividade da sessão do bot.
+* Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.
+* Abas: **Dashboard** e **Alertas (n)**, onde `n` é o número de itens pendentes. A aba Alertas é um link para a rota `/alerts`. Não há aba de Permissões (a edição de permissões está no [ROADMAP_BOT.md](ROADMAP_BOT.md)).
+* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida.
+
+### 3.2 Cartões
+Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE` (dia de cota do provedor).
+
+| Cartão | Escopo | O que mostra | Fonte dos dados |
+| :--- | :--- | :--- | :--- |
+| **Pedidos** | Sessão | Total e quebra: OK, Cooldown, Negados, Mod/Cota | Eventos de estatística (`outcome`) |
+| **Cota Gemini** | Hoje | Chamadas hoje / limite diário, com barra e %. Abaixo: chamadas e latência média **da sessão** | Contador diário (`limits.json`) e eventos com `provider=gemini` |
+| **Orçamento Groq (fallback)** | Hoje | Tokens hoje / limite diário de tokens, com barra e %. Abaixo: fallbacks da sessão, erros (429 e timeout) e latência | Contador diário e eventos com `provider=groq` |
+| **Consumo de tokens** | Sessão | Entrada e saída totais, e a entrada por provedor. "Sem texto salvo" | `tokensIn`, `tokensOut`, `provider` |
+| **Linha do tempo** | Sessão | Barras a cada 15 min, empilhadas por provedor (Gemini e Groq) | `ts`, `provider` |
+| **Comandos respondidos** | Sessão | Rosca por ação, só respostas efetivamente enviadas | `action`, `outcome` |
+| **Personas** | Sessão | Barras por persona, com a padrão marcada | `persona`, `outcome` |
+| **Top 5: melhores amigos do Pixiu** | Sessão | Quem mais pediu ao bot, contagem de pedidos por usuário. Rodapé: nº de usuários em opt-out (fora do ranking) | `user`, `data/optout.json` |
+| **Bloqueios, fila e cooldowns** | Sessão | Linhas da seção 3.3 | `outcome` |
+
+Definições:
+* **OK** = `ok` + `review_approved`.
+* **Cooldown** = `cooldown_user` + `cooldown_action` + `cooldown_global`.
+* **Negados** = `denied`.
+* **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `quota_error`.
+* **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
+* **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
+* Os valores dos limites (60s, 45s/20s, 5/min, 500 RPD, 200k TPD), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
+
+### 3.3 Linhas do cartão de bloqueios
+1. Cooldowns, com detalhe (usuário · ação · global).
+2. Sem permissão (papel negado).
+3. Entrada barrada (nível 1).
+4. Fila nível 2: rejeitadas e expiradas, com aprovadas no detalhe.
+5. Saída barrada (nível 1).
+6. Cota esgotada ou falha dupla.
+
+### 3.4 Atualização
+Os cartões se atualizam sozinhos. Sugestão: consulta à API a cada 5 segundos (simples). Os alertas usam SSE ([MODERATION_BOT.md](MODERATION_BOT.md)).
+
+### 3.4.1 Retorno do "Enviar relatório"
+Imagem: [design/states.png](../design/states.png), linha de baixo.
+* **Enviando:** botão desabilitado com o texto "Enviando..." e barrinha pixelada animada.
+* **Sucesso:** botão volta ao normal e aparece a etiqueta verde "Relatório enviado às HH:MM".
+* **Erro:** etiqueta vermelha "Falha ao enviar. Veja o terminal do bot." e, abaixo, uma caixa com o motivo curto. O texto de exemplo da imagem ("git push recusado...") é só ilustração; as mensagens reais dependem das dependências do botão, definidas no ambiente de produção.
+
+### 3.5 Modal "Encerrar bot"
+Imagem: [design/states.png](../design/states.png), canto inferior esquerdo. Texto na imagem: "O bot vai gravar tudo e fechar. Ele NÃO reinicia sozinho. Para voltar, será preciso iniciá-lo no PC."
+* Segue o estilo das janelas (moldura pixelada, barra de título com o botãozinho de fechar).
+* Fundo da página desfocado e escurecido.
+* Fecha (cancela) ao clicar fora, ao apertar **Esc** e ao clicar no botão de fechar da barra.
+* Dois botões embaixo: **Cancelar** e **Encerrar bot** (o de encerrar em destaque de perigo).
+* Texto: o bot vai gravar tudo e fechar, **sem reiniciar sozinho**.
+* O foco começa em **Cancelar**, para um Enter acidental não encerrar o bot.
+
+## 4. Alertas (rota `/alerts`)
+Imagens: [desktop](../design/alerts-desktop.png) e [celular](../design/alerts-mobile.png).
+
+**Desktop:** mesmo cabeçalho da dashboard, faixa de status ("Conectado · atualizando ao vivo") e duas colunas. À esquerda, a **Fila de aprovação** (pendentes e máximo vêm da configuração): cada cartão mostra `@usuário · ação · persona`, contador regressivo com barra (vermelho quando falta pouco), a resposta que o bot gerou com a palavra ofensiva destacada, e os botões **Aprovar**, **Rejeitar** e **Barrar usuário**. À direita, **Bloqueios nível 1 (recentes)** (horário, usuário, tipo, ENTRADA ou SAÍDA, e o texto completo que causou o bloqueio) e **Xingamentos na entrada (nível 2)**, só aviso. Rodapé: "Registro guardado só neste PC por 30 dias".
+
+**Celular:** cabeçalho compacto com sino e contador, faixa de status, abas **Fila**, **Bloqueios** e **Entrada**, cartões em largura total e botões grandes (mínimo 48 px de altura). O botão de menu leva à dashboard. Sem conexão com o bot: a faixa fica vermelha ("Sem conexão com o bot. Tentando reconectar...") e as abas ficam apagadas.
+
+Nesta página o seletor de sessão do cabeçalho não afeta nada: alertas são sempre os do momento.
+
+Conteúdo definido em [MODERATION_BOT.md](MODERATION_BOT.md), seção 4: fila de aprovação com **Aprovar**, **Rejeitar** e **Barrar usuário**, bloqueios do nível 1, xingamentos comuns na entrada e ocorrências recentes; aviso sonoro e vibração para itens novos; faixa clara quando perder conexão ou sessão. A mesma página precisa funcionar bem **no celular**, que ficará com a tela ligada.
+
+## 5. O que ainda precisa ser desenhado
+Nada pendente: todas as telas e estados têm imagem. Se surgirem funções novas (por exemplo, edição de permissões), elas precisam de desenho próprio.
+
+Dashboard no celular: a imagem mostra só a parte de cima. Regra para o resto: cartões empilhados na mesma ordem do desktop, chips com rolagem lateral, botões em largura total.
+
+## 6. Divergências entre a imagem e os MDs, a corrigir ao implementar
+* O cartão "Pedidos na live" deve se chamar **"Pedidos na sessão"**: o bot não sabe se a live está no ar, só mede a sessão.
+* "HOJE" significa o **dia de cota de cada provedor**. O horário em que cada um zera será definido ao estudar os provedores.
+* O ranking é **só de quem mais fala com o bot**. Ranking de quem mais fala no chat não faz parte do projeto (outros bots, como StreamElements e Streamlabs, já fazem).
+* A aba "Alertas" abre a rota `/alerts` (página própria).
+* Os chips de status e os botões das janelas são decorativos.
+* O texto do login pode permanecer sempre visível; o link "Redefinir senha" não faz ação por si.

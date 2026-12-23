@@ -1,0 +1,244 @@
+# API do Bot (contratos)
+
+Contrato entre o front ([FRONTEND_BOT.md](FRONTEND_BOT.md)) e o bot. Serve para que front e backend possam ser feitos separados, ou pelo mesmo chat, sem divergir. Os dados vêm de [STATS_BOT.md](STATS_BOT.md) e [MODERATION_BOT.md](MODERATION_BOT.md); o login, de [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 13.
+
+Contrato revisado e aprovado. Os pontos em aberto estão na seção 9.
+
+---
+
+## 1. Convenções
+* **Base:** `http://IP:PORTA` (porta `3737`). O mesmo servidor entrega o front e a API. Rotas da API começam com `/api`.
+* **Formato:** JSON em UTF-8. Campos de data em ISO 8601 UTC (`2026-12-23T21:04:12Z`). Exceção: o `id` de sessão é o nome do arquivo, que usa o **horário local** (`2026-12-23_1900` = 19:00 em Brasília = `22:00Z`). Durações em segundos (`...Sec`) ou milissegundos (`...Ms`), sempre no nome do campo.
+* **Relógio:** respostas que têm contagem regressiva trazem `serverNow`. O front calcula o tempo restante com `expiresAt - serverNow`, sem depender do relógio do aparelho.
+* **Cache:** toda resposta da API leva `Cache-Control: no-store`.
+* **Nada sensível:** a API nunca devolve chaves, tokens da Twitch, hash da senha nem configuração sensível.
+* **Erros:** sempre `{ "error": "codigo", "message": "texto curto em português" }`, com o status HTTP adequado. Códigos na seção 8.
+* **Erros não derrubam o bot:** qualquer exceção de uma rota vira `500 internal_error`.
+
+## 2. Autenticação
+* Cookie de sessão `HttpOnly` + `SameSite=Strict`, 30 dias renovados a cada uso.
+* Toda rota `/api/*` exige sessão, **exceto** `POST /api/login`.
+* Rotas que alteram estado (`POST`) conferem o cabeçalho `Origin` (CSRF). Origem diferente: `403 bad_origin`.
+* Páginas: `/` (dashboard), `/alerts` e `/login`. Sem sessão, as duas primeiras redirecionam para `/login`.
+* Cliente futuro (APK): `Authorization: Bearer <token>` em vez do cookie. Ver seção 9.
+* **Logout = Encerrar bot.** A rota `POST /api/logout` é a do botão **Encerrar bot**: encerra a sessão do aparelho **e fecha o bot** (seção 6). Não existe logout que só desloga. Fora isso, a sessão acaba por expiração (30 dias) ou por `npm run set-password`, que apaga todas.
+
+### `POST /api/login`
+Pedido: `{ "password": "..." }`
+
+| Status | Corpo | Quando |
+| :--- | :--- | :--- |
+| 200 | `{ "ok": true }` e cookie de sessão | Senha correta |
+| 401 | `{ "error": "invalid_password", "attemptsLeft": 3 }` | Senha errada |
+| 429 | `{ "error": "locked", "retryAfterSec": 872 }` | 5 erros do mesmo IP em 15 min |
+
+Regras: o bloqueio vale por IP; com o IP bloqueado, mesmo a senha certa é recusada até o fim do prazo. `attemptsLeft` alimenta a mensagem "Restam N tentativas".
+
+### `GET /api/session`
+Usado pelo front ao abrir qualquer página.
+* `200 { "ok": true }`: sessão válida.
+* `401 { "error": "no_session" }`: nunca logou neste aparelho (o front mostra o login normal).
+* `401 { "error": "session_expired" }`: havia cookie, mas a sessão expirou ou foi apagada (o front mostra a faixa "Sua sessão expirou. Entre novamente.").
+
+## 3. Status e sessões
+
+### `GET /api/status`
+Alimenta o cabeçalho (todas as telas).
+```json
+{
+  "bot": "Pixiu_bot",
+  "channel": "siujoga",
+  "uptimeSec": 8040,
+  "url": "http://192.168.0.180:3737",
+  "chips": { "twitch": "ok", "gemini": "ok", "groq": "ok" },
+  "alertsPending": 3,
+  "currentSession": "2026-12-23_1900",
+  "serverNow": "2026-12-23T21:14:00Z"
+}
+```
+* `chips` é **ilustrativo** por enquanto: devolve `"ok"` quando o provedor foi configurado/conectado. Valores futuros possíveis: `"ok" | "warn" | "down"`.
+* `alertsPending` é o número da aba "Alertas (n)": itens aguardando decisão na fila de aprovação.
+
+### `GET /api/sessions`
+Lista as sessões (um arquivo por execução em `data/stats/`), da mais nova para a mais antiga.
+```json
+{ "sessions": [
+  { "id": "2026-12-23_1900", "startedAt": "2026-12-23T22:00:00Z", "current": true },
+  { "id": "2026-12-22_2100", "startedAt": "2026-12-23T00:00:00Z", "current": false }
+] }
+```
+O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual)") é montado pelo front.
+
+## 4. Dashboard
+
+### `GET /api/stats?session=<id>`
+`session` é opcional (padrão: a atual). Tudo é **calculado na hora** a partir dos eventos da sessão. Escopo: sessão.
+```json
+{
+  "session": "2026-12-23_1900",
+  "requests": { "total": 155, "ok": 118, "cooldown": 19, "denied": 9, "modQuota": 9 },
+  "blocks": {
+    "cooldown":     { "total": 19, "user": 12, "action": 5, "global": 2 },
+    "denied":       { "total": 9 },
+    "blockedInput": { "total": 3 },
+    "queue":        { "rejected": 2, "expired": 1, "approved": 4 },
+    "blockedOutput":{ "total": 2 },
+    "quotaError":   { "total": 1 }
+  },
+  "gemini": { "calls": 112, "avgLatencyMs": 640 },
+  "groq":   { "fallbacks": 6, "errors": { "429": 1, "timeout": 2 }, "avgLatencyMs": 410 },
+  "tokens": { "in": 183000, "out": 9400, "inByProvider": { "gemini": 171000, "groq": 12000 } },
+  "timeline": [ { "start": "2026-12-23T22:00:00Z", "gemini": 4, "groq": 0 } ],
+  "actions":  [ { "id": "resumo", "count": 40 } ],
+  "personas": [ { "id": "narrador", "count": 73, "default": true } ],
+  "topUsers": [ { "user": "fulano", "count": 18 } ],
+  "optoutCount": 3
+}
+```
+Definições (iguais às do FRONTEND):
+* `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied`.
+* `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `quota_error`.
+* `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
+* `gemini.calls` e `groq.fallbacks` contam **toda chamada que gastou cota** do provedor (eventos com aquele `provider`), qualquer que seja o resultado: inclusive as que foram para a fila, foram barradas na saída ou rejeitadas. `groq.errors` são as falhas da própria Groq. Os números do exemplo são ilustrativos.
+* `actions` e `personas` contam só respostas enviadas (`ok`). `topUsers` já vem **sem** quem está em opt-out, no máximo 5, em ordem decrescente.
+* `timeline`: um bucket por 15 minutos, do início da sessão até agora, incluindo buckets zerados.
+* `tokens` não traz texto algum.
+* Rótulos e ordem dos cartões são do front; limites e nome do modelo vêm de `/api/quota`.
+
+### `GET /api/quota`
+Escopo: **dia de cota do provedor** ("HOJE"). Limites vêm de `config/limits.json`.
+```json
+{
+  "gemini": { "label": "Gemini Flash-Lite", "unit": "RPD", "used": 148, "limit": 500, "resetsAt": null },
+  "groq":   { "label": "Groq (fallback)",   "unit": "TPD", "used": 14200, "limit": 200000, "resetsAt": null },
+  "cooldowns": {
+    "userSec": 60,
+    "globalPerMin": 5,
+    "actionSec": { "resumo": 45, "vibe": 45, "enquete": 45, "explica": 20, "pergunta": 20 }
+  }
+}
+```
+`label` (nome do modelo) e os limites vêm da configuração; `cooldowns` vem de `config/actions.json` e da configuração global.
+`resetsAt` fica `null` até o horário de reinício de cada provedor ser definido (ver seção 9).
+
+### Atualização
+O front consulta `/api/status`, `/api/stats` e `/api/quota` a cada **5 segundos** enquanto a aba estiver visível. Sem SSE na dashboard.
+
+## 5. Alertas
+
+### `GET /api/alerts`
+Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
+```json
+{
+  "serverNow": "2026-12-23T21:14:00Z",
+  "pending": [
+    {
+      "id": "q_0192",
+      "user": "dark_parry",
+      "action": "explica",
+      "persona": "narrador",
+      "response": "Parry é desviar no último frame, mas desse jeito vai dar merda de novo.",
+      "flagged": ["merda"],
+      "createdAt": "2026-12-23T21:13:36Z",
+      "expiresAt": "2026-12-23T21:14:06Z"
+    }
+  ],
+  "blocksN1": [
+    { "id": "m_0431", "ts": "2026-12-23T21:12:00Z", "user": "spam_coins99",
+      "category": "golpes", "direction": "input",
+      "text": "Ganhe seguidores grátis agora em www.boost-live-hof.biz" }
+  ],
+  "inputN2": [
+    { "id": "m_0433", "ts": "2026-12-23T21:14:00Z", "user": "guga_fps",
+      "text": "@Pixiu_bot que boss chato da porra, explica o ataque dele?" }
+  ],
+  "limits": { "queueMax": 5, "reviewTimeoutSec": 30 }
+}
+```
+* `flagged` lista os termos que causaram o item, para o destaque em âmbar.
+* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `discriminatorio`, `ameacas`, `dadosPessoais`, `golpes`, etc. O front traduz para o rótulo exibido (`golpe`, `dado pessoal`, ...).
+* `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
+* Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
+
+### `GET /api/alerts/stream` (SSE)
+Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador reconecta sozinho se cair.
+
+| Evento | Dados | Quando |
+| :--- | :--- | :--- |
+| `hello` | `{ "serverNow": "..." }` | Ao conectar (o front refaz o `GET /api/alerts` para garantir o estado) |
+| `queue.new` | o item de `pending` | Chegou um item à fila |
+| `queue.done` | `{ "id": "q_0192", "result": "approved" \| "rejected" \| "expired" }` | Decidido (por qualquer aparelho) ou expirado |
+| `block.new` | o item de `blocksN1` | Novo bloqueio nível 1 |
+| `input.new` | o item de `inputN2` | Novo xingamento comum na entrada |
+| `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
+
+* Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
+* O front mostra "Sem conexão com o bot. Tentando reconectar..." quando o SSE cai ou o `ping` para de chegar por mais de 45s.
+* Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.
+
+### `POST /api/alerts/:id/approve`
+Envia ao chat a resposta original. `200 { "ok": true }`.
+
+### `POST /api/alerts/:id/reject`
+Envia ao chat uma frase de recusa da persona. `200 { "ok": true }`.
+
+### `POST /api/alerts/:id/block-user`
+Registra uma barragem **manual** (tipo `manual`) com o usuário e o texto do item. Aceita `{ "note": "opcional" }`. Vale para itens de qualquer lista (`q_...` ou `m_...`). `200 { "ok": true }`.
+* O bot **não pune** ninguém: isto só grava o registro para o streamer agir depois, na Twitch.
+* Não decide a fila: são ações independentes. Funciona também em itens **já decididos ou expirados** (enquanto o id existir no registro), então nunca devolve `409`. Em um item pendente, o front pode chamar `block-user` e `reject` em qualquer ordem.
+
+Erros: as três rotas devolvem `404 not_found` (id inexistente). Só `approve` e `reject` devolvem `409 already_resolved` (o item já foi decidido ou expirou: o front remove o cartão e avisa).
+
+## 6. Controle
+
+### `POST /api/logout` (botão "Encerrar bot")
+**Atenção a quem implementar:** apesar do nome, esta rota **desliga o bot**, não só desloga. Apaga a sessão do aparelho que pediu (as dos outros aparelhos continuam válidas para quando o bot voltar), grava o que estiver pendente e fecha o bot com código de saída 0 (o supervisor **não** reinicia). Responde `200 { "ok": true }` **antes** de fechar. Depois disso a API deixa de responder, e o front mostra a tela "bot fora do ar".
+
+### `POST /api/report`
+Faz commit e push de `data/stats/` para o repositório privado. Só `data/stats/`, nunca `data/moderation/`.
+* `200 { "ok": true, "sentAt": "2026-12-23T21:40:00Z" }`
+* `500 { "error": "report_failed", "message": "Falha ao enviar. Veja o terminal do bot.", "detail": "git push recusado (sem acesso ao repositório)" }`
+* `409 { "error": "report_busy" }` se já houver um envio em andamento.
+
+A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Se o ambiente de produção exigir outro comportamento (por exemplo, envio em segundo plano), este contrato muda.
+
+## 7. Resumo das rotas
+
+| Método | Rota | Tela | Auth |
+| :--- | :--- | :--- | :--- |
+| POST | `/api/login` | Login | Não |
+| GET | `/api/session` | Todas | Sim |
+| GET | `/api/status` | Todas | Sim |
+| GET | `/api/sessions` | Dashboard | Sim |
+| GET | `/api/stats` | Dashboard | Sim |
+| GET | `/api/quota` | Dashboard | Sim |
+| GET | `/api/alerts` | Alertas | Sim |
+| GET | `/api/alerts/stream` | Alertas | Sim |
+| POST | `/api/alerts/:id/approve` | Alertas | Sim |
+| POST | `/api/alerts/:id/reject` | Alertas | Sim |
+| POST | `/api/alerts/:id/block-user` | Alertas | Sim |
+| POST | `/api/logout` | Dashboard (Encerrar bot) | Sim |
+| POST | `/api/report` | Dashboard | Sim |
+
+## 8. Códigos de erro
+
+| Status | `error` | Significado |
+| :--- | :--- | :--- |
+| 400 | `bad_request` | Corpo ou parâmetro mal formado |
+| 401 | `invalid_password` | Senha errada (traz `attemptsLeft`) |
+| 401 | `no_session` | Sem sessão |
+| 401 | `session_expired` | Sessão expirada |
+| 403 | `bad_origin` | Origem da requisição não confere |
+| 404 | `not_found` | Item ou sessão inexistente |
+| 409 | `already_resolved` | Item já decidido ou expirado (só `approve`/`reject`) |
+| 409 | `report_busy` | Relatório já em andamento |
+| 429 | `locked` | Login bloqueado (traz `retryAfterSec`) |
+| 500 | `report_failed` | Falha no envio do relatório |
+| 500 | `internal_error` | Erro inesperado |
+
+## 9. Em aberto
+* **Horário de reinício das cotas** (`resetsAt`): depende do estudo dos provedores. Também define a estrutura final de `config/limits.json`.
+* **Envio do relatório:** síncrono ou em segundo plano, e as mensagens reais de erro, dependem do ambiente de produção.
+* **APK futuro:** o login devolveria um token (por exemplo, quando o pedido traz `X-Client: app`). O `EventSource` do navegador não envia cabeçalho `Authorization`; o APK teria de ler o SSE por outro meio ou receber o token por parâmetro. Decidir quando o APK entrar.
+* **Ranking de todas as sessões** (além do da sessão escolhida): fora do MVP; se entrar, vira um parâmetro `session=all` em `/api/stats`.
+* **Edição de permissões** pelo painel: fora do MVP ([ROADMAP_BOT.md](ROADMAP_BOT.md)); exigirá rotas novas (`GET`/`PUT /api/permissions`).
