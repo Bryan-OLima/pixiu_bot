@@ -14,62 +14,28 @@
         "url": "https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words"
       }
     ],
-    "regras": "Nivel 1: termos de odio que o MOL marca como explicitos e sem dependencia de contexto. Nivel 2: palavroes comuns escolhidos da LDNOOBW (pt), mais o insulto 'bicha', para o streamer decidir se promove ao nivel 1 ('paneleiro' removido por decisao do streamer).Palavras ambiguas com animais de jogos: forma solta e livre ('veado', 'macaco'), grafia de insulto e diminutivos/aumentativos no nivel 2 ('viado', 'viadinho', 'veadinho'...), e so a forma com alvo no nivel 1 ('seu viado', 'seu macaco'). 'candidatos' (INATIVO): demais termos do MOL, ofensivos em geral mas muitos so em certos contextos (ex.: palavras comuns); o bot nao usa; promover manualmente. Nao incluir termos de identidade (ex.: gay, lesbica, bissexual). Rotulos politicos excluidos. Termos normalizados (minusculas, sem acentos)."
+    "regras": "Nivel 1: so termos que sao preconceito ou ataque em 100% das vezes (decisao do streamer, 27/12/2026). As categorias de odio estao vazias ate o streamer preenche-las; ficam ameacas, automutilacao e dados pessoais (regex rigidos: e-mail, CPF formatado, celular com 11 digitos). Nivel 2 tem dois grupos: 'ofensas' (insultos que podem ser preconceito, mas tambem tem uso inocente; na entrada o pedido e segurado ANTES da API e vai para a fila) e 'xingamentos' (palavroes comuns; na entrada so geram alerta). Na saida, os dois grupos vao para a fila de aprovacao. Palavras de jogo na forma solta sao livres (ex.: 'veado', 'macaco', 'bruxa', 'vaca'). 'golpes' (links e divulgacao) removido: links sao permitidos nos pedidos; no buffer continuam fora por regra propria. 'candidatos' (INATIVO): demais termos do MOL; o bot nao usa; promover manualmente. Nao incluir termos de identidade (ex.: gay, lesbica, bissexual). Rotulos politicos excluidos. Termos normalizados (minusculas, sem acentos)."
   },
   "nivel1": {
     "racismo": {
       "match": "palavra",
-      "termos": [
-        "chita",
-        "macaca",
-        "macaco imundo",
-        "seu macaco"
-      ]
+      "termos": []
     },
     "sexismo": {
       "match": "palavra",
-      "termos": [
-        "bruxa",
-        "cachorra",
-        "cadela",
-        "desequilibrada",
-        "galinha",
-        "histerica",
-        "piranha",
-        "puteiro",
-        "rabuda",
-        "rapariga",
-        "testuda",
-        "vaca"
-      ]
+      "termos": []
     },
     "gordofobia": {
       "match": "palavra",
-      "termos": [
-        "pepa",
-        "pepinha",
-        "peppa",
-        "porca",
-        "porco",
-        "rolica",
-        "rolico"
-      ]
+      "termos": []
     },
     "homofobia": {
       "match": "palavra",
-      "termos": [
-        "sair do armario",
-        "sapatao",
-        "seu veado",
-        "seu viado"
-      ]
+      "termos": []
     },
     "intolerancia_religiosa": {
       "match": "palavra",
-      "termos": [
-        "macumbeira",
-        "macumbeiro"
-      ]
+      "termos": []
     },
     "ameacas": {
       "match": "trecho",
@@ -100,18 +66,8 @@
       "match": "regex",
       "termos": [
         "[\\w.+-]+@[\\w-]+\\.[\\w.-]+",
-        "\\b\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}\\b",
-        "\\(?\\b\\d{2}\\)?\\s?9?\\d{4}[-\\s]?\\d{4}\\b"
-      ]
-    },
-    "golpes": {
-      "match": "regex",
-      "termos": [
-        "https?://\\S+",
-        "\\bwww\\.\\S+",
-        "\\bme segue\\b",
-        "\\bsegue la\\b",
-        "\\bentra no meu canal\\b"
+        "\\b\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}\\b",
+        "\\(?\\b\\d{2}\\)?\\s?9\\d{4}[-\\s]?\\d{4}\\b"
       ]
     },
     "canal": {
@@ -120,10 +76,28 @@
     }
   },
   "nivel2": {
-    "xingamentos": {
+    "ofensas": {
       "match": "palavra",
+      "entrada": "segurar",
       "termos": [
         "bicha",
+        "chita",
+        "macaca",
+        "macaco imundo",
+        "puteiro",
+        "sapatao",
+        "seu macaco",
+        "veadao",
+        "veadinho",
+        "viadao",
+        "viadinho",
+        "viado"
+      ]
+    },
+    "xingamentos": {
+      "match": "palavra",
+      "entrada": "alertar",
+      "termos": [
         "biscate",
         "boceta",
         "bosta",
@@ -149,11 +123,6 @@
         "vadia",
         "vai tomar no cu",
         "vai-te foder",
-        "veadao",
-        "veadinho",
-        "viadao",
-        "viadinho",
-        "viado",
         "xana",
         "xochota"
       ]

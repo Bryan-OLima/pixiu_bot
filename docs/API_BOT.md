@@ -134,9 +134,11 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
   "pending": [
     {
       "id": "q_0192",
+      "stage": "output",
       "user": "dark_parry",
       "action": "explica",
       "persona": "narrador",
+      "request": "@Pixiu_bot explica o parry desse boss?",
       "response": "Parry é desviar no último frame, mas desse jeito vai dar merda de novo.",
       "flagged": ["merda"],
       "createdAt": "2026-12-23T21:13:36Z",
@@ -145,8 +147,8 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
   ],
   "blocksN1": [
     { "id": "m_0431", "ts": "2026-12-23T21:12:00Z", "user": "spam_coins99",
-      "category": "golpes", "direction": "input",
-      "text": "Ganhe seguidores grátis agora em www.boost-live-hof.biz" }
+      "category": "dadosPessoais", "direction": "input",
+      "text": "@Pixiu_bot resume aí, me chama no fulano@exemplo.com" }
   ],
   "inputN2": [
     { "id": "m_0433", "ts": "2026-12-23T21:14:00Z", "user": "guga_fps",
@@ -155,8 +157,9 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
   "limits": { "queueMax": 5, "reviewTimeoutSec": 30 }
 }
 ```
+* `stage`: `output` (resposta da IA com termo do nível 2) ou `input` (pedido com termo de `ofensas`, segurado antes da API; nesse caso `response` é `null` e o destaque fica em `request`).
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
-* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, `golpes`, etc. O front traduz para o rótulo exibido (`golpe`, `dado pessoal`, ...).
+* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
 * `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
 * Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
 
@@ -169,7 +172,7 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 | `queue.new` | o item de `pending` | Chegou um item à fila |
 | `queue.done` | `{ "id": "q_0192", "result": "approved" \| "rejected" \| "expired" }` | Decidido (por qualquer aparelho) ou expirado |
 | `block.new` | o item de `blocksN1` | Novo bloqueio nível 1 |
-| `input.new` | o item de `inputN2` | Novo xingamento comum na entrada |
+| `input.new` | o item de `inputN2` | Novo xingamento comum (`xingamentos`) na entrada. Pedidos com `ofensas` chegam como `queue.new` com `stage: input` |
 | `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
 
 * Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
@@ -177,7 +180,7 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 * Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.
 
 ### `POST /api/alerts/:id/approve`
-Envia ao chat a resposta original. `200 { "ok": true }`.
+`stage: output`: envia ao chat a resposta original. `stage: input`: libera o pedido e chama a IA (a resposta passa pelo filtro de saída e pode voltar à fila). `200 { "ok": true }`.
 
 ### `POST /api/alerts/:id/reject`
 Envia ao chat uma frase de recusa da persona. `200 { "ok": true }`.

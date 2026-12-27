@@ -8,7 +8,7 @@ Como o bot lida com conteúdo problemático e como o streamer decide. Níveis e 
 O bot **nunca pune ninguém**. Ele barra, avisa e **registra**. Qualquer punição (timeout, ban) é decisão do streamer, feita depois, com base nos registros.
 
 ## 2. Fila de aprovação (nível 2 na saída)
-Quando a resposta da IA contém xingamento comum:
+Quando a resposta da IA contém termo do nível 2 (`ofensas` ou `xingamentos`):
 1. A resposta já foi gerada (a chamada de API já foi gasta). Ela **não vai ao chat**; entra em uma fila de aprovação.
 2. A página de alertas mostra o pedido, quem pediu, a ação, a persona e a resposta gerada.
 3. O streamer escolhe:
@@ -18,7 +18,9 @@ Quando a resposta da IA contém xingamento comum:
 5. **Limite da fila:** no máximo 5 itens pendentes (configurável). Acima disso, novos itens são rejeitados na hora.
 6. Os cooldowns continuam valendo enquanto o item espera.
 
-Quando o xingamento comum está na **mensagem do usuário** (entrada), nada é segurado: o bot responde normalmente e o caso aparece só como alerta.
+Na **mensagem do usuário** (entrada), depende do grupo do nível 2 ([FILTERS_BOT.md](FILTERS_BOT.md), seção 1):
+* **`xingamentos`:** nada é segurado. O bot responde normalmente e o caso aparece só como alerta.
+* **`ofensas`:** o **pedido** entra na mesma fila **antes** de chamar a IA, e o bot avisa no chat que ele foi para análise (coleção 5 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). A página mostra o pedido (ainda sem resposta). **Aprovar** chama a IA; a resposta passa pelo filtro de saída normalmente e pode voltar à fila se trouxer termo do nível 2. **Rejeitar** ou expirar envia a recusa da persona, sem gastar API. Os mesmos limites (30s, 5 itens) valem para os dois tipos de item.
 
 ## 3. Mensagens de recusa por persona
 Em `config/refusals.json`, uma lista de frases **por persona** (a chave é o `Id` da persona, definido em [PERSONAS_BOT.md](PERSONAS_BOT.md)), sorteadas na recusa ou expiração. Se a persona não tiver frases, usa-se a recusa genérica. As frases estão em [MESSAGES_BOT.md](MESSAGES_BOT.md), seção 4. Variável: `{usuario}`.

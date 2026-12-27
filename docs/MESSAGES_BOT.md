@@ -65,6 +65,13 @@ Usada quando o streamer rejeita uma resposta com xingamento ou deixa expirar (ve
 **Genérica (persona sem frases próprias)**
 1. Essa resposta eu não posso dar, {usuario}. O Siu não ia gostar.
 
-## 5. Opt-out
+## 5. Pedido em análise (ofensa segurada antes da API)
+Enviada quando o pedido contém um termo de `ofensas` (nível 2) e vai para a fila de aprovação antes de chamar a IA (ver [FILTERS_BOT.md](FILTERS_BOT.md)). Uma vez por pedido segurado. Rascunho, a revisar pelo streamer.
+
+1. Opa, {usuario}, esse pedido foi pra análise do Siu. Já volto!
+2. Pausa pra checagem, {usuario}: o Siu vai dar uma olhada antes de eu responder.
+3. Segura aí, {usuario}, pedido na fila de inspeção. Aguarde o veredito.
+
+## 6. Opt-out
 * `!ignorar`: Beleza, {usuario}, a partir de agora eu te ignoro. Pra voltar, digite !voltar.
 * `!voltar`: Bem-vindo de volta, {usuario}! Pode me chamar quando quiser.

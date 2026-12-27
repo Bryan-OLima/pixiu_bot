@@ -28,7 +28,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
    2. Usuário na lista de opt-out → ignora.
    3. Identificar a ação (palavra-chave ou fallback de `?`) e a persona. Sem ação → ignora.
    4. Permissão da ação (seção Acesso) → sem permissão, ignora em silêncio.
-   5. Filtro de entrada: nível 1 → bloqueia, registra e alerta, sem chamar a API; nível 2 → alerta e segue.
+   5. Filtro de entrada: nível 1 → bloqueia, registra e alerta, sem chamar a API; nível 2 `ofensas` → segura o pedido na fila de aprovação antes da API e avisa que foi para análise; nível 2 `xingamentos` → alerta e segue.
    6. Cooldowns (individual, por ação e global) → se bloquear, responde com a frase de cooldown (no máximo uma vez por usuário na janela).
    7. Orçamento diário → se esgotado, responde com a frase de cota esgotada.
    8. Monta o prompt (`systemPrompt` da ação e da persona escolhida, a pedida na mensagem ou a padrão) e chama o **Gemini (Flash-Lite)**. Em erro, timeout ou `429`, **fallback para a Groq**.
@@ -102,7 +102,8 @@ Qualquer pessoa do chat pode sair das interações com o bot, independentemente 
 
 ## Moderação
 * Conteúdo de **nível 1** (ódio, ameaças etc.) é barrado automaticamente, na entrada e na saída.
-* Resposta da IA com **xingamento comum (nível 2)** fica em fila de aprovação: o streamer aprova ou rejeita pela página `/alerts`. Rejeitar ou deixar expirar (30s) envia uma recusa da persona.
+* Pedido com **ofensa ambígua (nível 2, `ofensas`)** fica em fila de aprovação **antes** de chamar a IA, e o bot avisa que foi para análise.
+* Resposta da IA com **termo do nível 2** fica em fila de aprovação: o streamer aprova ou rejeita pela página `/alerts`. Rejeitar ou deixar expirar (30s) envia uma recusa da persona.
 * Todas as ocorrências são registradas com usuário e texto, para punições decididas depois. O bot **não pune automaticamente**.
 * Detalhes em [MODERATION_BOT.md](MODERATION_BOT.md) e [FILTERS_BOT.md](FILTERS_BOT.md).
 

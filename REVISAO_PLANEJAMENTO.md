@@ -19,14 +19,14 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** o JSON real é a fonte de verdade. Atualizar `FILTERS_BOT.md`, `API_BOT.md` e `MODERATION_BOT.md` com as chaves reais, e corrigir o texto sobre `veado`.
 * **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 4 e 6.
 
-### [ ] 2. Falsos positivos no nível 1 em live de jogo
+### [x] 2. Falsos positivos no nível 1 em live de jogo
 * Termos do nível 1 que são nomes comuns em jogos: `galinha`, `vaca`, `porco`, `porca`, `macaco`, `cachorra`, `bruxa`, `peppa` (mobs do Minecraft, Donkey Kong, Stardew, Witcher...).
 * Efeito: "@Pixiu_bot explica como domar galinha?" é tratado como discurso de ódio. O bot não chama a API, grava registro de moderação e toca o alerta sonoro.
 * Regex com falsos positivos:
   * `\bme segue\b` pega frases normais ("o boss me segue").
   * O regex de telefone pega qualquer número de 8 a 10 dígitos (dano, pontuação).
 * **Sugestão:** além da revisão termo a termo (já no TODO), criar uma regra de contexto: palavras ambíguas só contam no nível 1 junto de um alvo ("seu macaco", "sua vaca"). Alternativa: rebaixar as ambíguas para o nível 2. Restringir os regex de golpe e de telefone.
-* **Decisão:**
+* **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 1, 2 e 6.
 
 ### [ ] 3. Normalização "leetspeak" quebra os regex do filtro de saída
 * `FILTERS_BOT.md` (seção 3) troca `@`→`a`, `0`→`o`, `1`→`i`, `3`→`e` e `$`→`s` **antes** da busca. Depois disso, os regex de e-mail, CPF e telefone nunca casam, porque os dígitos viraram letras e o `@` sumiu.

@@ -59,7 +59,8 @@ Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implíc
 * **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**. Pedidos repetidos são ignorados em silêncio, para não gerar spam.
 * **Cota esgotada ou falha dos dois provedores:** usa uma coleção própria, separada da do cooldown.
 * **Resposta barrada pelo filtro de saída:** usa uma terceira coleção.
-* As três coleções (10, 10 e 3 frases) estão em [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Pedido segurado para análise** (ofensa do nível 2 na entrada): usa uma quarta coleção.
+* As coleções (10, 10, 3 e 3 frases) estão em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Personas:** o tom vem da persona escolhida (a pedida na mensagem ou a padrão), definidas em [PERSONAS_BOT.md](PERSONAS_BOT.md).
 
 ## 7. Interpretação de Mensagens
@@ -111,8 +112,9 @@ O gargalo é a Groq no fallback (~8.000 TPM). Um resumo com 50 mensagens usa cer
 * **`data/` fora do repositório do código** (`.gitignore`): tem nomes de usuários e só `data/stats/` vai para o repositório privado de relatórios, pelo botão "Enviar relatório". `data/moderation/` e `data/optout.json` ficam só no PC.
 
 ## 12. Moderação
-* Dois níveis de filtro (tolerância zero e xingamento comum), aplicados na entrada e na saída. Detalhes em [FILTERS_BOT.md](FILTERS_BOT.md).
-* Respostas da IA com xingamento comum ficam em **fila de aprovação** (30s, configurável). O streamer aprova ou rejeita pela página `/alerts`; rejeição ou expiração envia uma recusa da persona (`config/refusals.json`).
+* Dois níveis de filtro (tolerância zero e nível 2, dividido em `ofensas` e `xingamentos`), aplicados na entrada e na saída. Detalhes em [FILTERS_BOT.md](FILTERS_BOT.md).
+* Pedidos com `ofensas` são segurados **antes** da API, na mesma fila, para economizar chamadas.
+* Respostas da IA com termo do nível 2 ficam em **fila de aprovação** (30s, configurável). O streamer aprova ou rejeita pela página `/alerts`; rejeição ou expiração envia uma recusa da persona (`config/refusals.json`).
 * **Registro de moderação** separado das estatísticas, **com usuário e texto**, para punições posteriores. Sem punição automática.
 * Detalhes em [MODERATION_BOT.md](MODERATION_BOT.md).
 

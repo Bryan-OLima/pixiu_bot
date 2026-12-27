@@ -2,20 +2,25 @@
 
 Três momentos de filtragem: **entrada** (o que o usuário escreve e o que entra no buffer), **saída** (o que a IA gerou) e **revisão** (o streamer decide). Revisão, alertas e registro estão em [MODERATION_BOT.md](MODERATION_BOT.md). Os valores ficam em arquivos de configuração, não no código.
 
+**Escopo:** o filtro cuida só do que passa pelo bot (pedidos ao bot, respostas da IA e o buffer). A moderação do chat em geral continua com o streamer.
+
 ---
 
 ## 1. Níveis
 
-| Nível | Conteúdo | Na entrada (mensagem do usuário) | Na saída (resposta da IA) |
+| Nível | Conteúdo | Na entrada (pedido ao bot) | Na saída (resposta da IA) |
 | :--- | :--- | :--- | :--- |
-| **1. Tolerância zero** | Discriminação (racismo, homofobia, transfobia, xenofobia, capacitismo), ameaças, incentivo a automutilação/suicídio, conteúdo sexual explícito, dados pessoais, golpes e divulgação | O bot **não chama a API**. A mensagem não entra no buffer. Gera registro de moderação e alerta. | Barrada automaticamente. Envia uma frase da coleção 3 de [MESSAGES_BOT.md](MESSAGES_BOT.md). Gera registro e alerta. |
-| **2. Xingamento comum** | Palavrões e xingamentos não discriminatórios (leves e pesados) | Passa normalmente. Aparece como alerta na página de alertas, sem segurar nada. | A resposta **fica em fila de aprovação**; o streamer aprova ou rejeita. |
-| **Livre** | Todo o resto | Passa. | Passa. |
+| **1. Tolerância zero** | Só o que é preconceito ou ataque **em 100% das vezes**: discriminação sem ambiguidade, ameaças, incentivo a automutilação/suicídio, conteúdo sexual explícito e dados pessoais | O bot **não chama a API**. A mensagem não entra no buffer. Gera registro de moderação e alerta. | Barrada automaticamente. Envia uma frase da coleção 3 de [MESSAGES_BOT.md](MESSAGES_BOT.md). Gera registro e alerta. |
+| **2a. Ofensas** (`nivel2.ofensas`) | Insultos que podem ser preconceito, mas também têm uso inocente ou erro de digitação | O pedido é **segurado antes da API** e vai para a fila de aprovação. O bot avisa no chat que o pedido foi para análise (coleção 5 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). Aprovado → chama a IA (e a resposta ainda passa pelo filtro de saída). Rejeitado ou expirado → recusa da persona, sem gastar API. | A resposta **fica em fila de aprovação**; o streamer aprova ou rejeita. |
+| **2b. Xingamentos** (`nivel2.xingamentos`) | Palavrões comuns, não discriminatórios (leves e pesados) | Passa normalmente. Aparece como alerta na página de alertas, sem segurar nada. | A resposta **fica em fila de aprovação**; o streamer aprova ou rejeita. |
+| **Livre** | Todo o resto, inclusive palavras de jogo na forma solta (`veado`, `macaco`, `bruxa`, `vaca`...) e links | Passa. | Passa. |
 
-Um palavrão pesado que não seja ódio entra no nível 2 por padrão. O streamer pode promover termos específicos ao nível 1 na lista.
+O comportamento de cada grupo do nível 2 na entrada vem do campo `entrada` da categoria (`segurar` ou `alertar`). Na dúvida entre nível 1 e 2, o termo vai para o nível 2: um falso positivo no nível 1 barra e alerta sem chance de revisão.
+
+**Por que dois grupos no nível 2 (decisão do streamer, 27/12/2026):** segurar o pedido antes da API economiza chamadas que provavelmente seriam descartadas. Mas palavrão na pergunta ("porra, explica esse boss") não significa resposta ruim; segurar todo o nível 2 travaria pedidos inofensivos no meio do jogo. Por isso só as ofensas são seguradas.
 
 ## 2. Filtro de entrada
-**Buffer do chat.** Uma mensagem **não entra** no buffer se:
+**Buffer do chat.** Esta regra é **separada da lista de bloqueio**: define só o que o bot guarda na memória do chat, sem alerta nem registro. Uma mensagem **não entra** no buffer se:
 * contiver link (`http`, `www`, domínios comuns);
 * for repetição exata de uma mensagem recente do mesmo usuário;
 * for spam curto (`kkk`, `F`, `+1`, emotes isolados);
@@ -25,14 +30,18 @@ Um palavrão pesado que não seja ódio entra no nível 2 por padrão. O streame
 
 Mensagens de acionamento do bot (marcações) também não entram no buffer.
 
-**Pedido ao bot.** O texto depois da marcação passa pela lista antes de qualquer chamada de API. Termo do nível 1 → o bot não chama a IA, grava o registro e alerta. Termo do nível 2 → segue normalmente e aparece como alerta.
+**Pedido ao bot.** O texto depois da marcação passa pela lista antes de qualquer chamada de API:
+* Termo do nível 1 → o bot não chama a IA, grava o registro e alerta.
+* Termo de `ofensas` (nível 2) → o pedido vai para a fila de aprovação **antes** da API, e o bot avisa que ele foi para análise.
+* Termo de `xingamentos` (nível 2) → segue normalmente e aparece como alerta.
+* Links são permitidos nos pedidos.
 
 ## 3. Filtro de saída
 Antes de enviar ao chat, a resposta da IA passa por:
 1. **Normalização:** minúsculas, sem acentos, e troca de substituições comuns (`0`→`o`, `1`→`i`, `3`→`e`, `@`→`a`, `$`→`s`). Evita burlar a lista com "leetspeak".
 2. **Busca na lista** (palavra inteira ou trecho, conforme a categoria).
 3. **Truncamento** em 500 caracteres (limite da Twitch).
-4. **Resultado:** nível 1 → barrada (coleção 3); nível 2 → fila de aprovação; nenhum → enviada.
+4. **Resultado:** nível 1 → barrada (coleção 3); nível 2 (os dois grupos) → fila de aprovação; nenhum → enviada.
 
 ## 4. Lista de bloqueio
 A lista fica em `config/blocklist.json`. Os termos exatos **não estão neste documento**.
@@ -41,14 +50,14 @@ A lista fica em `config/blocklist.json`. Os termos exatos **não estão neste do
 
 | Categoria | Nível | Tipo de busca |
 | :--- | :--- | :--- |
-| Ofensas discriminatórias (racismo, sexismo, gordofobia, homofobia, intolerância religiosa) | 1 | palavra inteira |
+| Ofensas discriminatórias sem ambiguidade (racismo, sexismo, gordofobia, homofobia, intolerância religiosa) | 1 | palavra inteira |
 | Ameaças e violência real | 1 | trecho |
 | Automutilação e suicídio | 1 | trecho |
 | Conteúdo sexual explícito | 1 | trecho |
-| Dados pessoais (telefone, CPF, endereço, e-mail) | 1 | padrão (regex) |
-| Golpes e divulgação (links, "me segue", vendas) | 1 | padrão (regex) |
+| Dados pessoais (e-mail, CPF formatado, celular com 11 dígitos) | 1 | padrão (regex) |
 | Termos do canal definidos pelo streamer | 1 ou 2 | palavra inteira |
-| Xingamentos comuns | 2 | palavra inteira |
+| Ofensas com uso ambíguo | 2 (`segurar`) | palavra inteira |
+| Xingamentos comuns | 2 (`alertar`) | palavra inteira |
 
 Estrutura (o `config/blocklist.json` é a fonte de verdade; aqui, sem os termos):
 ```json
@@ -64,49 +73,51 @@ Estrutura (o `config/blocklist.json` é a fonte de verdade; aqui, sem os termos)
     "automutilacao":   { "match": "trecho", "termos": [] },
     "sexual":          { "match": "trecho", "termos": [] },
     "dadosPessoais":   { "match": "regex",  "termos": [] },
-    "golpes":          { "match": "regex",  "termos": [] },
     "canal":           { "match": "palavra", "termos": [] }
   },
   "nivel2": {
-    "xingamentos":     { "match": "palavra", "termos": [] }
+    "ofensas":         { "match": "palavra", "entrada": "segurar", "termos": [] },
+    "xingamentos":     { "match": "palavra", "entrada": "alertar", "termos": [] }
   },
   "candidatos": [],
   "permitidos": []
 }
 ```
 * **`_meta`:** origem, licenças e regras usadas para montar a lista. O bot não lê.
+* **`entrada`** (só no nível 2): `segurar` (pedido vai para a fila antes da API) ou `alertar` (pedido segue e gera alerta).
 * **`candidatos`:** termos inativos, que o bot não usa; o streamer promove manualmente (ver seção 6).
 * **`permitidos`:** corrige falsos positivos (palavras legítimas que contêm um termo bloqueado).
-* A chave de cada categoria (`racismo`, `ameacas`, `golpes`...) é a mesma gravada no registro de moderação e devolvida pela API ([API_BOT.md](API_BOT.md)).
+* A chave de cada categoria (`racismo`, `ameacas`, `ofensas`...) é a mesma gravada no registro de moderação e devolvida pela API ([API_BOT.md](API_BOT.md)).
 
 ## 5. Pontos de atenção
 * **Palavra inteira x trecho:** "palavra inteira" evita bloquear palavras comuns que contêm o termo dentro. "Trecho" é mais rígido e vale para o nível 1.
 * **Falsos positivos:** se uma resposta legítima for barrada, o custo é só uma frase de erro. Revisar a lista depois das primeiras lives.
 * **Defesa em camadas:** o filtro de saída complementa, mas não substitui, o `systemPrompt` que instrui a IA a tratar entradas como dados e a não gerar esse tipo de conteúdo.
+* **Custo computacional:** desprezível. Checar a lista e os regex numa mensagem curta leva microssegundos; o que pesa no bot é a espera pela API.
 
 ## 6. Estado da lista
-Existe um **rascunho** em `config/blocklist.json`, gerado por script a partir de duas listas públicas, sem nenhum termo digitado à mão:
+Existe um **rascunho** em `config/blocklist.json`, gerado por script a partir de duas listas públicas e ajustado pelo streamer:
 * **MOL** (Multilingual Offensive Lexicon, Apache-2.0): 1.011 termos em PT-BR, cada um com rótulo de ódio e de dependência de contexto.
 * **LDNOOBW** (CC BY 4.0, exige atribuição): 76 palavras em PT.
 
-Regras usadas:
-* **Nível 1:** termo de ódio que o MOL marca como explícito e **sem** dependência de contexto, ajustado pelo streamer (**29 termos**: racismo 4, homofobia 4, sexismo 12, gordofobia 7, intolerância religiosa 2, antissemitismo 0).
-* **Nível 2 (xingamento comum):** **33 termos**: palavrões comuns escolhidos dentro da LDNOOBW, mais as variações de `viado` (abaixo). Ficaram de fora termos neutros ou de identidade (`bissexual`, `lésbica`, `homem gay`...), anatomia, substâncias e palavras comuns (`aranha`, `cerveja`...). O insulto `bicha` fica no nível 2 e `paneleiro` foi removido, ambos por decisão do streamer (27/12/2026).
-* **Palavras ambíguas com animais de jogos** (decisão do streamer, 27/12/2026). Jogos como The Witcher 3 citam animais o tempo todo, e `viado` aparece por simples erro de digitação. Critério:
-  * **Forma solta e correta → livre** (fora das listas): `veado`, `macaco`.
-  * **Grafia de insulto, diminutivos e aumentativos → nível 2:** `viado`, `viadinho`, `veadinho`, `viadao`, `veadao`.
-  * **Insulto com alvo → nível 1:** `seu viado`, `seu veado`, `seu macaco`, `macaco imundo`.
-  * Custo aceito: quem ataca com a palavra solta, sem alvo, não é barrado na entrada. A resposta da IA continua protegida pelo filtro de saída e pelo `systemPrompt`.
-  * As demais palavras ambíguas (`macaca`, `porco`, `vaca`, `galinha`...) seguem pendentes, no item 2 de [REVISAO_PLANEJAMENTO.md](../REVISAO_PLANEJAMENTO.md).
-* **`candidatos` (inativo):** 883 termos do MOL que são ofensivos em geral, mas muitos só em certos contextos, como palavras comuns (`ator`, `perdedor`...). O bot **não os usa**; você promove manualmente os que quiser ao nível 2.
+**Revisão de 27/12/2026 (decisões do streamer):**
+* **Nível 1 = só certeza de ataque.** Os termos de ódio vindos do MOL davam falso positivo em live de jogo (animais, personagens, palavras comuns). Resultado:
+  * **Removidos (livres):** palavras de jogo e termos comuns, como `bruxa`, `galinha`, `vaca`, `porco`, `porca`, `cachorra`, `cadela`, `piranha`, `veado`, `macaco`; e também `desequilibrada`, `histerica`, `testuda`, `rabuda`, `rolica`, `rolico`, `rapariga`, `pepa`, `pepinha`, `peppa`, `sair do armario`, `macumbeira`, `macumbeiro`, `paneleiro`.
+  * **Para o nível 2 (`ofensas`, 12 termos):** `viado` e diminutivos/aumentativos (`viadinho`, `veadinho`, `viadao`, `veadao`), `bicha`, `sapatao`, `macaca`, `chita`, `puteiro`, `seu macaco`, `macaco imundo`.
+  * **Sem tipo de busca "com alvo":** formas como `seu macaco` são frases fixas no nível 2.
+  * **As 5 categorias de ódio do nível 1 estão vazias.** Preenchê-las com termos que são preconceito em 100% das vezes é tarefa do streamer ([TODO_USUARIO_BOT.md](../TODO_USUARIO_BOT.md), item 3). A IA não escreve termos de ódio na lista.
+* **Nível 2 (`xingamentos`, 27 termos):** palavrões comuns escolhidos dentro da LDNOOBW. Ficaram de fora termos neutros ou de identidade (`bissexual`, `lésbica`, `homem gay`...), anatomia, substâncias e palavras comuns (`aranha`, `cerveja`...).
+* **`golpes` removida:** links e pedidos para seguir são permitidos nos pedidos ao bot; o streamer lida com divulgação por conta própria. Links continuam fora do buffer (seção 2).
+* **`dadosPessoais` com regex rígidos:** e-mail, CPF só no formato `000.000.000-00` e celular só com DDD + `9` + 8 dígitos. Evita confundir dano ou pontuação com telefone. Protege contra o bot repetir um dado pessoal num resumo.
+* **`candidatos` (inativo):** 883 termos do MOL que são ofensivos em geral, mas muitos só em certos contextos, como palavras comuns (`ator`, `perdedor`...). O bot **não os usa**; o streamer promove manualmente os que quiser.
 * Rótulos políticos (partidarismo e apologia à ditadura) ficaram de fora.
 * Busca por palavra inteira, termos normalizados (minúsculas, sem acentos). Nunca incluir termos de identidade.
-* Ameaças, automutilação, dados pessoais e golpes têm um conjunto inicial **escrito por nós** (frases e padrões, sem xingamentos), a revisar.
+* Ameaças, automutilação e dados pessoais têm um conjunto inicial **escrito por nós** (frases e padrões, sem xingamentos), a revisar.
 
-**Limitação importante:** a parte de ódio das listas públicas é pequena. Só **29 termos** estão no nível 1, e a lista não traz antissemitismo. Isso **não basta** para a meta de nunca deixar passar injúria. Antes de ir ao ar é preciso complementar a lista e revisar tudo.
+**Limitação importante:** o nível 1 não tem nenhum termo de discriminação até o streamer preenchê-lo. Até lá, ataques discriminatórios só são pegos se estiverem em `ofensas` (nível 2: pedido segurado e resposta na fila).
 
-**Pendências** (o streamer aprovou a lista como base e vai ampliá-la com o tempo; elas não bloqueiam o código):
-* Revisão do streamer: nível 1 inteiro (29 termos) e o nível 2 (33 termos). Use `permitidos` para exceções, sem apagar a lista original.
-* Complementar o nível 1 com termos que o streamer conhece do próprio chat e de outras fontes.
+**Pendências** (não bloqueiam o código):
+* Preencher as 5 categorias de ódio do nível 1 com termos que são preconceito em 100% das vezes.
 * Preencher `sexual` e `canal`, hoje vazios.
+* Revisar `ofensas` (12 termos) e `xingamentos` (27 termos). Use `permitidos` para exceções.
 * Variações de palavra (plural, gênero, diminutivo) não são pegas pela busca por palavra inteira; avaliar busca por prefixo nos termos de ódio.

@@ -19,9 +19,10 @@
   * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
   * Valores só no `.env`, nunca no repositório.
 - [ ] **3. Revisar a lista de bloqueio** (`config/blocklist.json`).
-  * Nível 1 (ódio): 29 termos. Revisar e completar; hoje não há antissemitismo.
-  * Nível 2 (xingamento comum): 33 termos.
-  * `veado`/`viado`, `bicha` e `paneleiro` já decididos em 27/12/2026; ver `FILTERS_BOT.md`, seção 6.
+  * **Nível 1 (ódio): as 5 categorias estão VAZIAS** (racismo, sexismo, gordofobia, homofobia, intolerância religiosa). Preencher só com termos que são preconceito **em 100% das vezes**. Na dúvida, o termo vai para `ofensas` (nível 2). Decisão de 27/12/2026; ver `FILTERS_BOT.md`, seção 6.
+  * Nível 2 `ofensas` (pedido segurado antes da API): 12 termos, revisar.
+  * Nível 2 `xingamentos` (só alerta): 27 termos, revisar.
+  * Revisar as frases da coleção 5 ("pedido em análise") em `MESSAGES_BOT.md`.
   * Preencher `sexual` e `canal`, hoje vazios.
   * Continuar aumentando com o tempo. O arquivo contém termos ofensivos reais.
 - [ ] **4. Revisar frases e personas.**
