@@ -30,18 +30,35 @@ O comportamento de cada grupo do nível 2 na entrada vem do campo `entrada` da c
 
 Mensagens de acionamento do bot (marcações) também não entram no buffer.
 
-**Pedido ao bot.** O texto depois da marcação passa pela lista antes de qualquer chamada de API:
+**Pedido ao bot.** O texto depois da marcação passa pela lista antes de qualquer chamada de API, com a mesma verificação da saída (seção 3):
 * Termo do nível 1 → o bot não chama a IA, grava o registro e alerta.
 * Termo de `ofensas` (nível 2) → o pedido vai para a fila de aprovação **antes** da API, e o bot avisa que ele foi para análise.
 * Termo de `xingamentos` (nível 2) → segue normalmente e aparece como alerta.
 * Links são permitidos nos pedidos.
 
-## 3. Filtro de saída
-Antes de enviar ao chat, a resposta da IA passa por:
-1. **Normalização:** minúsculas, sem acentos, e troca de substituições comuns (`0`→`o`, `1`→`i`, `3`→`e`, `@`→`a`, `$`→`s`). Evita burlar a lista com "leetspeak".
-2. **Busca na lista** (palavra inteira ou trecho, conforme a categoria).
-3. **Truncamento** em 500 caracteres (limite da Twitch).
-4. **Resultado:** nível 1 → barrada (coleção 3); nível 2 (os dois grupos) → fila de aprovação; nenhum → enviada.
+## 3. Como a verificação funciona (entrada e saída)
+O **mesmo procedimento** vale para o pedido ao bot (entrada) e para a resposta da IA (saída). Na entrada, isso impede que ofensas disfarçadas ("v1ad0") passem sem ser seguradas, gastem API e fiquem sem registro, já que a IA raramente repete o termo na resposta.
+
+**Dois textos por verificação** (decisão do streamer, 27/12/2026):
+
+| Versão | O que é | Usada para |
+| :--- | :--- | :--- |
+| **Original** | O texto como chegou | Categorias `regex` (e-mail, CPF, celular), que dependem de dígitos e do `@` |
+| **Normalizada** | Cópia transformada pelos passos abaixo | Categorias `palavra` e `trecho` |
+
+**Passos da normalização** (só na cópia normalizada):
+1. Minúsculas e sem acentos.
+2. Leetspeak: `0`→`o`, `1`→`i`, `3`→`e`, `@`→`a`, `$`→`s`.
+3. Letras repetidas **3 ou mais vezes** viram uma só (`porraaaa` → `porra`). Duplas ficam como estão, para não colidir com palavras legítimas (`porá` não vira `porra`; `carro` e `passa` não mudam). Custo aceito: `porraa` (só uma letra a mais) não é pego.
+4. Os termos da lista passam pelos mesmos passos ao serem carregados, para os dois lados serem comparados igual.
+
+**Nomes de usuário não são filtrados:**
+* **Prefixo `@usuario`** (estilo `mention`): o filtro roda só sobre o texto gerado pela IA; o `@usuario` é acrescentado **depois**. Um nome como `merdinha123` não manda a resposta para a fila.
+* **Nomes citados no texto** (ex.: num resumo): antes de filtrar, os nomes de usuário que aparecem no buffer ou no pedido são **mascarados** (substituídos por um marcador neutro só para a verificação). A IA continua podendo citar quem disse o quê; o texto enviado ao chat é o original.
+
+**Na saída**, depois da verificação:
+1. **Truncamento** em 500 caracteres (limite da Twitch).
+2. **Resultado:** nível 1 → barrada (coleção 3); nível 2 (os dois grupos) → fila de aprovação; nenhum → enviada.
 
 ## 4. Lista de bloqueio
 A lista fica em `config/blocklist.json`. Os termos exatos **não estão neste documento**.

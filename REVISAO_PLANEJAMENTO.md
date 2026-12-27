@@ -28,11 +28,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** além da revisão termo a termo (já no TODO), criar uma regra de contexto: palavras ambíguas só contam no nível 1 junto de um alvo ("seu macaco", "sua vaca"). Alternativa: rebaixar as ambíguas para o nível 2. Restringir os regex de golpe e de telefone.
 * **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 1, 2 e 6.
 
-### [ ] 3. Normalização "leetspeak" quebra os regex do filtro de saída
+### [x] 3. Normalização "leetspeak" quebra os regex do filtro de saída
 * `FILTERS_BOT.md` (seção 3) troca `@`→`a`, `0`→`o`, `1`→`i`, `3`→`e` e `$`→`s` **antes** da busca. Depois disso, os regex de e-mail, CPF e telefone nunca casam, porque os dígitos viraram letras e o `@` sumiu.
 * Nomes de usuário também passam pelo filtro: no prefixo `@usuario` (estilo `mention`) e nos resumos. Um usuário chamado `merdinha123` manda para a fila de aprovação toda resposta dirigida a ele.
 * **Sugestão:** rodar as categorias `regex` sobre o texto original, e as de `palavra`/`trecho` sobre o normalizado. Aplicar o filtro de saída só ao texto gerado pela IA, antes de acrescentar o `@usuario`. Decidir se nomes de usuário entram no buffer enviado à IA.
-* **Decisão:**
+* **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 2 e 3.
 
 ### [ ] 4. Modelos com raciocínio podem devolver respostas vazias
 * `maxTokens` está entre 100 e 150. Os modelos da Groq citados (`gpt-oss-120b`, `gpt-oss-20b`, `qwen`) são de raciocínio, e o Gemini Flash também tem "thinking". Nesses modelos, os tokens de raciocínio contam dentro do limite de saída e podem consumir tudo.
