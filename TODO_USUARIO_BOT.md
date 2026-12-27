@@ -19,9 +19,9 @@
   * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
   * Valores só no `.env`, nunca no repositório.
 - [ ] **3. Revisar a lista de bloqueio** (`config/blocklist.json`).
-  * Nível 1 (ódio): 32 termos. Revisar e completar; hoje não há antissemitismo.
-  * Nível 2 (xingamento comum): 29 termos.
-  * Decidir se `bicha`, `veado` e `paneleiro` sobem ao nível 1 (`veado` também é o animal).
+  * Nível 1 (ódio): 29 termos. Revisar e completar; hoje não há antissemitismo.
+  * Nível 2 (xingamento comum): 33 termos.
+  * `veado`/`viado`, `bicha` e `paneleiro` já decididos em 27/12/2026; ver `FILTERS_BOT.md`, seção 6.
   * Preencher `sexual` e `canal`, hoje vazios.
   * Continuar aumentando com o tempo. O arquivo contém termos ofensivos reais.
 - [ ] **4. Revisar frases e personas.**

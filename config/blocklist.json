@@ -14,7 +14,7 @@
         "url": "https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words"
       }
     ],
-    "regras": "Nivel 1: termos de odio que o MOL marca como explicitos e sem dependencia de contexto. Nivel 2: palavroes comuns escolhidos da LDNOOBW (pt), mais 3 insultos homofobicos para o streamer decidir se promove ao nivel 1 ('veado' tambem e o animal). 'candidatos' (INATIVO): demais termos do MOL, ofensivos em geral mas muitos so em certos contextos (ex.: palavras comuns); o bot nao usa; promover manualmente. Nao incluir termos de identidade (ex.: gay, lesbica, bissexual). Rotulos politicos excluidos. Termos normalizados (minusculas, sem acentos)."
+    "regras": "Nivel 1: termos de odio que o MOL marca como explicitos e sem dependencia de contexto. Nivel 2: palavroes comuns escolhidos da LDNOOBW (pt), mais o insulto 'bicha', para o streamer decidir se promove ao nivel 1 ('paneleiro' removido por decisao do streamer).Palavras ambiguas com animais de jogos: forma solta e livre ('veado', 'macaco'), grafia de insulto e diminutivos/aumentativos no nivel 2 ('viado', 'viadinho', 'veadinho'...), e so a forma com alvo no nivel 1 ('seu viado', 'seu macaco'). 'candidatos' (INATIVO): demais termos do MOL, ofensivos em geral mas muitos so em certos contextos (ex.: palavras comuns); o bot nao usa; promover manualmente. Nao incluir termos de identidade (ex.: gay, lesbica, bissexual). Rotulos politicos excluidos. Termos normalizados (minusculas, sem acentos)."
   },
   "nivel1": {
     "racismo": {
@@ -22,7 +22,8 @@
       "termos": [
         "chita",
         "macaca",
-        "macaco"
+        "macaco imundo",
+        "seu macaco"
       ]
     },
     "sexismo": {
@@ -59,12 +60,8 @@
       "termos": [
         "sair do armario",
         "sapatao",
-        "veadao",
-        "veadinho",
-        "veado",
-        "viadao",
-        "viadinho",
-        "viado"
+        "seu veado",
+        "seu viado"
       ]
     },
     "intolerancia_religiosa": {
@@ -145,7 +142,6 @@
         "foda-se",
         "foder",
         "merda",
-        "paneleiro",
         "porra",
         "puta",
         "puta que pariu",
@@ -153,6 +149,11 @@
         "vadia",
         "vai tomar no cu",
         "vai-te foder",
+        "veadao",
+        "veadinho",
+        "viadao",
+        "viadinho",
+        "viado",
         "xana",
         "xochota"
       ]

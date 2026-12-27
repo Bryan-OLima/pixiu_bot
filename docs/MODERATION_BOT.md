@@ -39,7 +39,7 @@ Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`,
 | `ts` | `2026-12-23T21:04:12Z` |
 | `user` | `fulano` |
 | `type` | `auto_input_n1`, `auto_output_n1`, `review_approved`, `review_rejected`, `review_expired`, `manual` |
-| `category` | `discriminatorio`, `xingamentos`, ... |
+| `category` | Chave da categoria no `config/blocklist.json`: `racismo`, `homofobia`, `xingamentos`, ... |
 | `action` / `persona` | `pergunta` / `narrador` |
 | `request` | Texto que o usuário enviou ao bot |
 | `response` | Resposta gerada pela IA (nos casos de saída) |

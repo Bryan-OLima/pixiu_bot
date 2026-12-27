@@ -12,12 +12,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 
 ## 🔴 Críticos
 
-### [ ] 1. Estrutura do `blocklist.json` diferente da documentada
+### [x] 1. Estrutura do `blocklist.json` diferente da documentada
 * `FILTERS_BOT.md` (seção 4) define a categoria `discriminatorio`, com busca por `trecho`. O JSON real tem `racismo`, `sexismo`, `gordofobia`, `homofobia` e `intolerancia_religiosa`, todas com busca por `palavra`.
 * `API_BOT.md` (seção 5) e `MODERATION_BOT.md` (seção 5) usam `discriminatorio` como chave de categoria, que não existe no JSON.
 * `FILTERS_BOT.md` (seção 6) e `TODO_USUARIO_BOT.md` dizem que `veado` está no nível 2, à espera de decisão. No JSON, `veado`, `viado`, `veadinho`, `veadao`, `viadinho` e `viadao` **já estão no nível 1** (`homofobia`).
 * **Sugestão:** o JSON real é a fonte de verdade. Atualizar `FILTERS_BOT.md`, `API_BOT.md` e `MODERATION_BOT.md` com as chaves reais, e corrigir o texto sobre `veado`.
-* **Decisão:**
+* **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 4 e 6.
 
 ### [ ] 2. Falsos positivos no nível 1 em live de jogo
 * Termos do nível 1 que são nomes comuns em jogos: `galinha`, `vaca`, `porco`, `porca`, `macaco`, `cachorra`, `bruxa`, `peppa` (mobs do Minecraft, Donkey Kong, Stardew, Witcher...).

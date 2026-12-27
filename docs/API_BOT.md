@@ -156,7 +156,7 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
 }
 ```
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
-* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `discriminatorio`, `ameacas`, `dadosPessoais`, `golpes`, etc. O front traduz para o rótulo exibido (`golpe`, `dado pessoal`, ...).
+* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, `golpes`, etc. O front traduz para o rótulo exibido (`golpe`, `dado pessoal`, ...).
 * `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
 * Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
 

@@ -41,7 +41,7 @@ A lista fica em `config/blocklist.json`. Os termos exatos **não estão neste do
 
 | Categoria | Nível | Tipo de busca |
 | :--- | :--- | :--- |
-| Ofensas discriminatórias | 1 | trecho |
+| Ofensas discriminatórias (racismo, sexismo, gordofobia, homofobia, intolerância religiosa) | 1 | palavra inteira |
 | Ameaças e violência real | 1 | trecho |
 | Automutilação e suicídio | 1 | trecho |
 | Conteúdo sexual explícito | 1 | trecho |
@@ -50,11 +50,16 @@ A lista fica em `config/blocklist.json`. Os termos exatos **não estão neste do
 | Termos do canal definidos pelo streamer | 1 ou 2 | palavra inteira |
 | Xingamentos comuns | 2 | palavra inteira |
 
-Estrutura:
+Estrutura (o `config/blocklist.json` é a fonte de verdade; aqui, sem os termos):
 ```json
 {
+  "_meta": { "status": "...", "geradoEm": "...", "fontes": [], "regras": "..." },
   "nivel1": {
-    "discriminatorio": { "match": "trecho", "termos": [] },
+    "racismo":                { "match": "palavra", "termos": [] },
+    "sexismo":                { "match": "palavra", "termos": [] },
+    "gordofobia":             { "match": "palavra", "termos": [] },
+    "homofobia":              { "match": "palavra", "termos": [] },
+    "intolerancia_religiosa": { "match": "palavra", "termos": [] },
     "ameacas":         { "match": "trecho", "termos": [] },
     "automutilacao":   { "match": "trecho", "termos": [] },
     "sexual":          { "match": "trecho", "termos": [] },
@@ -65,10 +70,14 @@ Estrutura:
   "nivel2": {
     "xingamentos":     { "match": "palavra", "termos": [] }
   },
+  "candidatos": [],
   "permitidos": []
 }
 ```
-A lista `permitidos` serve para corrigir falsos positivos (palavras legítimas que contêm um termo bloqueado).
+* **`_meta`:** origem, licenças e regras usadas para montar a lista. O bot não lê.
+* **`candidatos`:** termos inativos, que o bot não usa; o streamer promove manualmente (ver seção 6).
+* **`permitidos`:** corrige falsos positivos (palavras legítimas que contêm um termo bloqueado).
+* A chave de cada categoria (`racismo`, `ameacas`, `golpes`...) é a mesma gravada no registro de moderação e devolvida pela API ([API_BOT.md](API_BOT.md)).
 
 ## 5. Pontos de atenção
 * **Palavra inteira x trecho:** "palavra inteira" evita bloquear palavras comuns que contêm o termo dentro. "Trecho" é mais rígido e vale para o nível 1.
@@ -81,17 +90,23 @@ Existe um **rascunho** em `config/blocklist.json`, gerado por script a partir de
 * **LDNOOBW** (CC BY 4.0, exige atribuição): 76 palavras em PT.
 
 Regras usadas:
-* **Nível 1:** termo de ódio que o MOL marca como explícito e **sem** dependência de contexto (**32 termos**: racismo 3, homofobia 8, sexismo 12, gordofobia 7, intolerância religiosa 2, antissemitismo 0).
-* **Nível 2 (xingamento comum):** **29 palavrões comuns**, escolhidos dentro da LDNOOBW. Ficaram de fora termos neutros ou de identidade (`bissexual`, `lésbica`, `homem gay`...), anatomia, substâncias e palavras comuns (`aranha`, `cerveja`...). Três insultos homofóbicos da mesma lista (`bicha`, `veado`, `paneleiro`) estão aqui, e **você decide** se sobem ao nível 1: `veado` também é o animal, o que pesa em jogos de caça.
+* **Nível 1:** termo de ódio que o MOL marca como explícito e **sem** dependência de contexto, ajustado pelo streamer (**29 termos**: racismo 4, homofobia 4, sexismo 12, gordofobia 7, intolerância religiosa 2, antissemitismo 0).
+* **Nível 2 (xingamento comum):** **33 termos**: palavrões comuns escolhidos dentro da LDNOOBW, mais as variações de `viado` (abaixo). Ficaram de fora termos neutros ou de identidade (`bissexual`, `lésbica`, `homem gay`...), anatomia, substâncias e palavras comuns (`aranha`, `cerveja`...). O insulto `bicha` fica no nível 2 e `paneleiro` foi removido, ambos por decisão do streamer (27/12/2026).
+* **Palavras ambíguas com animais de jogos** (decisão do streamer, 27/12/2026). Jogos como The Witcher 3 citam animais o tempo todo, e `viado` aparece por simples erro de digitação. Critério:
+  * **Forma solta e correta → livre** (fora das listas): `veado`, `macaco`.
+  * **Grafia de insulto, diminutivos e aumentativos → nível 2:** `viado`, `viadinho`, `veadinho`, `viadao`, `veadao`.
+  * **Insulto com alvo → nível 1:** `seu viado`, `seu veado`, `seu macaco`, `macaco imundo`.
+  * Custo aceito: quem ataca com a palavra solta, sem alvo, não é barrado na entrada. A resposta da IA continua protegida pelo filtro de saída e pelo `systemPrompt`.
+  * As demais palavras ambíguas (`macaca`, `porco`, `vaca`, `galinha`...) seguem pendentes, no item 2 de [REVISAO_PLANEJAMENTO.md](../REVISAO_PLANEJAMENTO.md).
 * **`candidatos` (inativo):** 883 termos do MOL que são ofensivos em geral, mas muitos só em certos contextos, como palavras comuns (`ator`, `perdedor`...). O bot **não os usa**; você promove manualmente os que quiser ao nível 2.
 * Rótulos políticos (partidarismo e apologia à ditadura) ficaram de fora.
 * Busca por palavra inteira, termos normalizados (minúsculas, sem acentos). Nunca incluir termos de identidade.
 * Ameaças, automutilação, dados pessoais e golpes têm um conjunto inicial **escrito por nós** (frases e padrões, sem xingamentos), a revisar.
 
-**Limitação importante:** a parte de ódio das listas públicas é pequena. Só **32 termos** entraram no nível 1, e a lista não traz antissemitismo. Isso **não basta** para a meta de nunca deixar passar injúria. Antes de ir ao ar é preciso complementar a lista e revisar tudo.
+**Limitação importante:** a parte de ódio das listas públicas é pequena. Só **29 termos** estão no nível 1, e a lista não traz antissemitismo. Isso **não basta** para a meta de nunca deixar passar injúria. Antes de ir ao ar é preciso complementar a lista e revisar tudo.
 
 **Pendências** (o streamer aprovou a lista como base e vai ampliá-la com o tempo; elas não bloqueiam o código):
-* Revisão do streamer: nível 1 inteiro (32 termos), o nível 2 (29 termos) e a decisão sobre `bicha`, `veado` e `paneleiro`. Use `permitidos` para exceções, sem apagar a lista original.
+* Revisão do streamer: nível 1 inteiro (29 termos) e o nível 2 (33 termos). Use `permitidos` para exceções, sem apagar a lista original.
 * Complementar o nível 1 com termos que o streamer conhece do próprio chat e de outras fontes.
 * Preencher `sexual` e `canal`, hoje vazios.
 * Variações de palavra (plural, gênero, diminutivo) não são pegas pela busca por palavra inteira; avaliar busca por prefixo nos termos de ódio.
