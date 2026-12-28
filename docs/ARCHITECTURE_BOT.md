@@ -111,6 +111,7 @@ Papéis válidos (lista única em todos os documentos): `todos`, `inscritos`, `v
   * **Ordem:** ação e persona são identificadas no **texto inteiro** (para não perder o `?` nem o `como narrador` do fim); só depois o pedido é cortado em **200 caracteres** para enviar à IA. Ninguém é ignorado por escrever muito.
   * **O que vai para a IA:** `explica` e `pergunta` recebem o pedido limpo (sem a marcação, sem o pedido de persona, até 200 caracteres). `resumo`, `vibe` e `enquete` recebem **só o buffer**: o texto do pedido não vai, para manter as respostas previsíveis e reduzir a superfície de injeção de prompt.
   * **Limitação aceita:** palavra-chave dentro de uma pergunta vira a ação (`qual o resumo do lore de Elden Ring?` → resumo do chat). É raro, a pessoa pode reformular, e a janela de 5 palavras é configurável.
+* **Jogo atual** (decisão do streamer, 28/12/2026): o bot consulta a API Helix da Twitch (`GET /channels`, com o client id e o secret que já usa) ao iniciar e a cada **5 minutos** (configurável no `settings.json`), e guarda em memória a **categoria** e o **título** da live. Só `explica` e `pergunta` recebem a linha `Jogo atual: <categoria>. Título da live: <título>.` (as outras ações não, para economizar tokens), tratada como dado, igual ao chat. Se a consulta falhar ou a live não tiver categoria, a linha não vai; o bot nunca trava por isso. Não depende do HUD.
 * **Replies no buffer:** entram com um trecho curto (~60 caracteres) da mensagem original, para dar contexto ao resumo.
 
 ## 8. Limites de Uso
@@ -205,6 +206,7 @@ Conteúdo do `settings.json`:
 | Confirmação do opt-out | 1 a cada 5 min por usuário |
 | Som do nível 1 mudo depois do primeiro | 60 min |
 | Retenção: moderação / logs | 30 / 14 dias |
+| Intervalo da consulta do jogo atual (Helix) | 5 min |
 | Regra base comum dos prompts | Texto em [SPECS_BOT.md](SPECS_BOT.md) |
 
 * **Recarga e validação** (decisão do streamer, 28/12/2026):

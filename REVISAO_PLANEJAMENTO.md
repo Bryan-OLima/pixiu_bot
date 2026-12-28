@@ -184,10 +184,10 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * Em lives em colaboração, mensagens (e papéis) de outro canal aparecem no chat. Decidir se o bot responde, se elas entram no buffer e quais papéis valem.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/SPECS_BOT.md` (fluxo, etapa 1) e `docs/FILTERS_BOT.md`, seção 2.
 
-### [ ] 25. O bot não sabe qual jogo está rodando
+### [x] 25. O bot não sabe qual jogo está rodando
 * "Explica" e "pergunta" ficam genéricas. O ROADMAP liga o nome do jogo ao HUD.
 * **Sugestão:** a API Helix da Twitch dá a categoria e o título da live com o client id e o secret que já serão criados, sem depender do HUD.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 7.
 
 ### [ ] 26. Sessões fragmentadas por quedas
 * O nome `AAAA-MM-DD_HHMM` mais o reinício em 5s faz cada queda abrir uma sessão nova, às vezes **no mesmo minuto** (nome de arquivo igual). As estatísticas de uma live ficam espalhadas.

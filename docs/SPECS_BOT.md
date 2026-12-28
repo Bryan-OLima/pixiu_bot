@@ -47,6 +47,8 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 | **Vibe** | `vibe`, `clima` | Analisa a "temperatura" da live (ex.: *"Chat 80% rindo da morte e 20% pedindo pra você usar cura"*). | Últimas 20 msgs (até 2.500 caracteres) |
 | **Explica** | `explica`, `explique` | Explica gírias, mecânicas de jogo ou conceitos de programação/RPG de forma direta e sem spoiler. | Nenhum |
 | **Pergunta** | *(fallback com `?`)* | Responde usando a persona escolhida (a pedida na mensagem ou a padrão). | Nenhum |
+
+`Explica` e `Pergunta` recebem também o **jogo atual e o título da live**, vindos da Twitch (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 7).
 | **Enquete** | `enquete`, `votacao`, `poll` | Sugere uma enquete divertida (pergunta e 2 a 4 opções) baseada no assunto atual do chat. O bot só escreve a sugestão no chat; ele não cria a enquete na Twitch. | Últimas 20 msgs (até 2.500 caracteres) |
 
 `!ideia` / `!desafio` está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
