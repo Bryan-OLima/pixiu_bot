@@ -1,10 +1,13 @@
-// Conexão com o chat da Twitch. Marco 2: interpreta e envia só as frases fixas (opt-out e cooldown).
+// Conexão com o chat da Twitch: buffer, pipeline e envio das respostas (marco 3).
 // Regra de privacidade: o texto das mensagens nunca vai para o log.
 import type { RefreshingAuthProvider } from "@twurple/auth";
 import { ChatClient, type ChatMessage } from "@twurple/chat";
 import type { Role } from "../config/types.js";
 import type { Logger } from "../logger.js";
-import type { Decision, Pipeline } from "./pipeline.js";
+import type { AttemptLog } from "../ai/router.js";
+import type { ChatBuffer } from "./buffer.js";
+import type { OptOutStore } from "./optout.js";
+import type { Decision, Outcome, Pipeline } from "./pipeline.js";
 
 /** Dados mínimos de uma mensagem recebida, sem o texto (facilita testar sem rede). */
 export interface IncomingInfo {
@@ -77,19 +80,49 @@ export function describeDecision(userName: string, d: Decision): string | null {
       return `${userName} → ${d.action}: sem permissão (ignorado).`;
     case "cooldown":
       return `${userName} → ${d.action}: cooldown (${d.layers.join(", ")}, faltam ${Math.ceil(d.remainingMs / 1000)}s${d.say ? ", frase enviada" : ", em silêncio"}).`;
+    case "quota":
+      return `${userName} → ${d.action}: cota do dia esgotada nos provedores (${d.say ? "aviso enviado" : "em silêncio"}).`;
+    case "idle":
+      return `${userName} → ${d.action}/${d.personaId}: chat parado (${d.found} de ${d.needed} mensagens${d.say ? ", frase enviada" : ", em silêncio"}).`;
     case "accepted":
-      return `${userName} → ${d.action}/${d.personaId}: aceito (a resposta da IA vem no marco 3).`;
+      return `${userName} → ${d.action}/${d.personaId}: aceito, chamando a IA.`;
   }
 }
 
-/** Conecta no chat do canal, passa cada mensagem pelo pipeline e envia as frases fixas. */
-export function connectChat(
-  provider: RefreshingAuthProvider,
-  channel: string,
-  botUsername: string,
-  pipeline: Pipeline,
-  log: Logger,
-): ChatClient {
+function describeAttempts(attempts: AttemptLog[]): string {
+  return attempts
+    .map((a) => `${a.provider}/${a.model}: ${a.outcome}${a.status ? ` ${a.status}` : ""}${a.pausedMs ? `, pausado por ${Math.round(a.pausedMs / 1000)}s` : ""}`)
+    .join("; ");
+}
+
+/** Linha de log do resultado da IA. Nunca inclui o texto da resposta. */
+export function describeOutcome(userName: string, action: string, o: Outcome, ms: number): string {
+  switch (o.kind) {
+    case "answered": {
+      const fallback = o.attempts.length > 1 ? ` (tentativas: ${describeAttempts(o.attempts)})` : "";
+      return `${userName} → ${action}: respondido por ${o.provider}/${o.model} em ${ms}ms${o.truncated ? ", cortado na última frase" : ""}${fallback}.`;
+    }
+    case "safety":
+      return `${userName} → ${action}: ${o.provider} recusou por segurança (resposta barrada${o.say ? ", frase enviada" : ""}).`;
+    case "failure":
+      return `${userName} → ${action}: os provedores falharam (${describeAttempts(o.attempts) || "nenhum disponível, em pausa"})${o.say ? ", frase enviada" : ""}.`;
+    case "quota":
+      return `${userName} → ${action}: cota esgotada durante o pedido${o.say ? ", aviso enviado" : ""}.`;
+  }
+}
+
+export interface ChatDeps {
+  provider: RefreshingAuthProvider;
+  channel: string;
+  botUsername: string;
+  pipeline: Pipeline;
+  buffer: ChatBuffer;
+  optout: OptOutStore;
+  log: Logger;
+}
+
+/** Conecta no chat do canal, guarda o chat no buffer, passa cada marcação pelo pipeline e envia as respostas. */
+export function connectChat({ provider, channel, botUsername, pipeline, buffer, optout, log }: ChatDeps): ChatClient {
   const chat = new ChatClient({ authProvider: provider, channels: [channel] });
   let received = 0;
 
@@ -107,21 +140,43 @@ export function connectChat(
   );
 
   // O texto só passa pelo pipeline em memória; nunca vai para o log.
+  const send = (ch: string, text: string): void => {
+    chat.say(ch, text).catch((e: unknown) => log.aviso(`Chat: não consegui enviar a mensagem (${e instanceof Error ? e.message : String(e)}).`));
+  };
+
   chat.onMessage((ch, _user, text, msg) => {
     const info = toInfo(msg);
     const c = classify(info, botUsername);
+    const userId = msg.userInfo.userId;
+    const toBuffer = (): void => {
+      if (optout.has(userId)) return;
+      const replyTo = msg.isReply && msg.parentMessageUserName ? { userName: msg.parentMessageUserName, text: msg.parentMessageText ?? "" } : undefined;
+      const emoteRanges = [...msg.emoteOffsets.values()].flat();
+      buffer.add({ userId, userName: info.userName.toLowerCase(), text, emoteRanges, ...(replyTo ? { replyTo } : {}) }, Date.now());
+    };
+
+    // Replies nunca acionam o bot, mas entram no buffer com o contexto.
+    if (c.ignore === "reply") return toBuffer();
     if (c.ignore) return;
     received++;
-    log.debug(`Mensagens recebidas nesta execução: ${received}.`);
+    log.debug(`Mensagens recebidas nesta execução: ${received}; no buffer: ${buffer.size}.`);
 
-    const d = pipeline.handle(
-      { userId: msg.userInfo.userId, userName: c.userName, displayName: msg.userInfo.displayName, roles: rolesOf(info), text },
-      Date.now(),
-    );
+    const m = { userId, userName: c.userName, displayName: msg.userInfo.displayName, roles: rolesOf(info), text };
+    const d = pipeline.handle(m, Date.now());
+    if (d.kind === "ignored" && d.reason === "noMention") return toBuffer();
     const line = describeDecision(c.userName, d);
     if (line) log.info(line);
-    if ("say" in d && d.say) {
-      chat.say(ch, d.say).catch((e: unknown) => log.aviso(`Chat: não consegui enviar a frase (${e instanceof Error ? e.message : String(e)}).`));
+    if ("say" in d && d.say) send(ch, d.say);
+
+    if (d.kind === "accepted") {
+      const t0 = Date.now();
+      pipeline
+        .respond(m, d, Date.now)
+        .then((o) => {
+          log.info(describeOutcome(c.userName, d.action, o, Date.now() - t0));
+          if (o.say) send(ch, o.say);
+        })
+        .catch((e: unknown) => log.erro(`Erro ao responder: ${e instanceof Error ? e.message : String(e)}`));
     }
   });
 

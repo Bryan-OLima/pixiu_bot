@@ -1,6 +1,11 @@
 // Ponto de entrada do Pixiu_bot.
+import { AiRouter } from "./ai/router.js";
+import { UsageTracker } from "./ai/usage.js";
 import { getAuthProvider } from "./bot/auth.js";
+import { ChatBuffer } from "./bot/buffer.js";
 import { connectChat } from "./bot/chat.js";
+import { HelixInfo } from "./bot/helix.js";
+import type { Config } from "./config/types.js";
 import { OptOutStore } from "./bot/optout.js";
 import { Pipeline } from "./bot/pipeline.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
@@ -9,7 +14,7 @@ import { logger } from "./logger.js";
 import { paths } from "./paths.js";
 
 /** Marco atual do projeto: define quais variáveis do .env são obrigatórias. */
-const MILESTONE = 1;
+const MILESTONE = 3;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
 const EXIT_CONFIG_ERROR = 2;
 /** Fecha a conexão com o chat no encerramento (troca quando o chat conecta). */
@@ -64,10 +69,34 @@ async function main(): Promise<void> {
   const { provider } = auth;
   const optout = new OptOutStore();
   if (optout.size > 0) logger.info(`Opt-out: ${optout.size} usuário(s) na lista.`);
+
+  // Buffer: guarda o maior historySize entre as ações; acompanha a recarga do config/.
+  const bufferArgs = (c: Config): [number, number, number] => [
+    Math.max(1, ...Object.values(c.actions).map((a) => a.historySize)),
+    c.settings.text.bufferMessageMaxChars,
+    c.settings.text.replyContextChars,
+  ];
+  const buffer = new ChatBuffer(...bufferArgs(cfg));
+  store.onReload((c) => buffer.configure(...bufferArgs(c)));
+
+  const usage = new UsageTracker();
+  const router = new AiRouter({
+    getLimits: () => store.config.limits,
+    usage,
+    keys: { gemini: env.geminiApiKey, groq: env.groqApiKey },
+  });
+  for (const s of router.status(Date.now())) logger.info(`IA: ${s.id} usou ${s.used} de ${s.cap} hoje.`);
+
+  const helix = HelixInfo.fromProvider(provider, env.twitchClientId, auth.userId, env.twitchChannel, logger);
+  helix.start(() => store.config.settings.helix.pollIntervalMin);
+
   // O pipeline lê store.config a cada mensagem: alterações em config/ valem na hora.
-  const pipeline = new Pipeline(() => store.config, optout);
-  const chat = connectChat(provider, env.twitchChannel, cfg.settings.twitch.botUsername, pipeline, logger);
-  stopChat = () => chat.quit();
+  const pipeline = new Pipeline({ getConfig: () => store.config, optout, buffer, router, getStream: () => helix.current });
+  const chat = connectChat({ provider, channel: env.twitchChannel, botUsername: cfg.settings.twitch.botUsername, pipeline, buffer, optout, log: logger });
+  stopChat = () => {
+    helix.stop();
+    chat.quit();
+  };
 }
 
 main().catch((e: unknown) => {
