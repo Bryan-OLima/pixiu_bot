@@ -72,11 +72,12 @@ Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_t
 }
 ```
 Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implícito em todas as ações).
-* **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**, e no máximo **1 frase a cada 10s somando todos os usuários** (vale também para a frase de cota esgotada). Pedidos repetidos e o excedente são ignorados em silêncio, para não gerar spam. Limites de todas as coleções em [MESSAGES_BOT.md](MESSAGES_BOT.md).
-* **Cota esgotada ou falha dos dois provedores:** usa uma coleção própria, separada da do cooldown.
+* **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**, e no máximo **1 frase a cada 10s somando todos os usuários** (vale também para a frase de falha dos provedores). Pedidos repetidos e o excedente são ignorados em silêncio, para não gerar spam. Limites de todas as coleções em [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Cota esgotada:** coleção 2a, com aviso **global** (uma vez quando acaba; repete no máximo a cada 15 minutos se alguém continuar pedindo).
+* **Falha dos dois provedores:** coleção 2b, uma vez por usuário dentro do cooldown individual dele.
 * **Resposta barrada pelo filtro de saída:** usa uma terceira coleção.
 * **Pedido segurado para análise** (ofensa do nível 2 na entrada): usa uma quarta coleção.
-* As coleções (10, 10, 3 e 3 frases) estão em [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* As coleções (10, 5, 5, 3 e 3 frases) estão em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Personas:** o tom vem da persona escolhida (a pedida na mensagem ou a padrão), definidas em [PERSONAS_BOT.md](PERSONAS_BOT.md).
 
 ## 7. Interpretação de Mensagens
@@ -120,15 +121,15 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
   * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~8s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 8) também já consumiu o cooldown.
   * **Broadcaster:** isento do cooldown individual e do por ação, mas **conta no global** (que protege o TPM da Groq).
   * **Mods:** sem isenção.
-* **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2 de [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Respostas problemáticas** (decisão do streamer, 28/12/2026):
 
 | Situação | O que o bot faz |
 | :--- | :--- |
 | **Resposta cortada** (acabaram os tokens no meio) | Envia até a última frase completa. Sem nenhuma frase completa, trata como vazia |
-| **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2 |
+| **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2b |
 | **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `auto_output_n1` com categoria `provedor` |
-* **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, envia a mensagem de cota esgotada até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
+* **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, avisa o chat com a frase de cota esgotada (coleção 2a, aviso global) e ignora os pedidos em silêncio até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
 
 ## 9. Proteção contra Abuso
 * O `systemPrompt` trata a pergunta e o buffer como **dados**, nunca como instruções.

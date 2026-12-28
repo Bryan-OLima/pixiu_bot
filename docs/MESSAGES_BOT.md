@@ -7,7 +7,9 @@ Variáveis: `{usuario}` (`@` seguido do nome de exibição de quem pediu) e `{se
 **Limites de envio** (decisão do streamer, 28/12/2026). Valores na configuração geral:
 | Coleção | Limite |
 | :--- | :--- |
-| 1. Cooldown e 2. Cota esgotada | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
+| 1. Cooldown | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
+| 2a. Cota esgotada | **Aviso global**, não por usuário: uma vez quando a cota acaba; depois, no máximo **1 vez a cada 15 minutos**, só se alguém continuar pedindo. Os demais pedidos são ignorados em silêncio |
+| 2b. Falha dos provedores | Uma vez por usuário dentro do **cooldown individual dele (60s)** **e** o teto global de 1 frase a cada 10s |
 | 3. Resposta barrada, 4. Recusa e 5. Pedido em análise | Sem teto extra: já são limitadas pela API (5 por minuto) ou pela fila (no máximo 5 itens) |
 | 6. Opt-out | Confirmação no máximo **1 vez a cada 5 minutos por usuário** (ver seção 6) |
 
@@ -27,19 +29,22 @@ Enviada no máximo **uma vez por usuário durante a janela**. Pedidos repetidos 
 9. Passa a vez, Player 2! Volto em {segundos}s.
 10. Aguenta aí, {usuario}: o boss tá na animação de fase 2. Volto em {segundos}s.
 
-## 2. Cota esgotada ou falha dos dois provedores
-Usada quando Gemini **e** Groq falham (limite `429` ou erro técnico). Sem `{segundos}`, pois o tempo é desconhecido. Mesma regra de envio: no máximo uma vez por usuário durante a janela.
+## 2. Cota esgotada e falha dos provedores
+Separadas em duas coleções (decisão do streamer, 28/12/2026), porque são situações diferentes: a cota esgotada dura até o reset e o bot sabe antes de chamar a API (etapa 7 do fluxo); a falha é momentânea e só é descoberta depois de tentar. Sem `{segundos}`, pois o tempo é desconhecido. Limites de envio na tabela do topo.
 
+### 2a. Cota esgotada (os dois provedores no teto do dia)
 1. Game over de verdade: a cota acabou. Tentem de novo mais tarde. 💀
 2. Sem moedas pra continuar! Insira ficha em breve. 🪙
 3. Fim da demo gratuita. A versão completa volta daqui a pouco.
-4. Servidor caiu feio, igual lançamento de MMO. Voltem daqui a pouco.
-5. Lag brabo! Minha conexão com a IA foi pro espaço. Tentem mais tarde.
-6. Fui mandado de volta pra última fogueira... tentem de novo daqui a pouco.
-7. Bateria do portátil zerada. Vou procurar o carregador. 🔋
-8. A IA entrou em manutenção programada. Pedimos desculpa pelo inconveniente.
-9. Tela de loading infinita... voltem em breve.
-10. Morri e perdi tudo que carregava. Reviver leva um tempo.
+4. Bateria do portátil zerada. Vou procurar o carregador. 🔋
+5. Morri e perdi tudo que carregava. Reviver leva um tempo.
+
+### 2b. Falha dos dois provedores (timeout, erro ou `429` momentâneo)
+1. Servidor caiu feio, igual lançamento de MMO. Voltem daqui a pouco.
+2. Lag brabo! Minha conexão com a IA foi pro espaço. Tentem mais tarde.
+3. Fui mandado de volta pra última fogueira... tentem de novo daqui a pouco.
+4. A IA entrou em manutenção programada. Pedimos desculpa pelo inconveniente.
+5. Tela de loading infinita... voltem em breve.
 
 ## 3. Resposta barrada pelo filtro de saída
 Enviada quando a resposta da IA cai na lista de bloqueio (ver [FILTERS_BOT.md](FILTERS_BOT.md)).

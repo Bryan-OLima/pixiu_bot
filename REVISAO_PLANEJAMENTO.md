@@ -98,10 +98,10 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** reservar as três camadas no início do pedido e só contar pedidos que passaram. Isentar o broadcaster. Limitar alertas por usuário (ex.: 1 alerta sonoro por usuário a cada minuto, o resto só registrado).
 * **Decisão:** resolvido em 28/12/2026 (só pedido aprovado nas três camadas inicia cooldown; reserva antes da IA; broadcaster isento do individual e do por ação; som do nível 1 uma vez por usuário a cada 1h). Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/MODERATION_BOT.md`, seção 4.
 
-### [ ] 12. Janela da frase de cota esgotada
+### [x] 12. Janela da frase de cota esgotada
 * `MESSAGES_BOT.md` (seção 2) diz "no máximo uma vez por usuário durante a janela", mas não existe cooldown aplicável nesse ponto.
 * **Sugestão:** com cota esgotada, avisar o chat uma vez a cada N minutos (global) e ignorar o resto em silêncio.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (coleção 2 separada em 2a, cota esgotada com aviso global a cada 15 min, e 2b, falha dos provedores com janela no cooldown individual). Ver `docs/MESSAGES_BOT.md`, "Limites de envio" e seção 2.
 
 ### [ ] 13. Falta circuit breaker para o Gemini
 * Depois de um `429`, cada pedido seguinte ainda tenta o Gemini e espera até 4s antes de cair para a Groq.

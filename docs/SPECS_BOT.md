@@ -30,7 +30,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
    4. Permissão da ação (seção Acesso) → sem permissão, ignora em silêncio.
    5. Filtro de entrada, nível 1 → bloqueia, registra e alerta, sem chamar a API e **sem responder no chat**.
    6. Cooldowns (individual, por ação e global) → se bloquear, responde com a frase de cooldown (no máximo uma vez por usuário na janela).
-   7. Orçamento diário → se esgotado, responde com a frase de cota esgotada.
+   7. Orçamento diário → se esgotado, avisa o chat com a frase de cota esgotada (aviso global, no máximo a cada 15 minutos) e ignora o pedido em silêncio.
    8. Filtro de entrada, nível 2 → `ofensas`: segura o pedido na fila de aprovação antes da API e avisa que foi para análise; `xingamentos`: alerta e segue. Fica **depois** dos cooldowns e da cota, para ninguém encher a fila com pedidos seguidos e para não segurar pedido sem cota.
    9. Monta o prompt (`systemPrompt` da ação e da persona escolhida, a pedida na mensagem ou a padrão) e chama o **Gemini (Flash-Lite)**. Em erro, timeout ou `429`, **fallback para a Groq**.
    10. Filtro de saída: nível 1 → barra (frase de resposta barrada); nível 2 → fila de aprovação; limpa → segue.
@@ -55,7 +55,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 * **Fase inicial:**
   * Resumo, vibe, explica e pergunta: broadcaster, mods, VIPs e inscritos.
   * **Enquete:** só broadcaster e mods.
-* **Mensagens divertidas:** quando um cooldown bloqueia, o bot responde com uma frase de uma coleção ("meu motor esquentou..."), no máximo uma vez por usuário durante a janela. Há coleções separadas para cooldown, cota esgotada e resposta barrada, em [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Mensagens divertidas:** quando um cooldown bloqueia, o bot responde com uma frase de uma coleção ("meu motor esquentou..."), no máximo uma vez por usuário durante a janela. Há coleções separadas para cooldown, cota esgotada, falha dos provedores, resposta barrada, recusa e pedido em análise, em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 
 ## Configuração das ações (`config/actions.json`)
 As ações vivem em JSON, não no código. Os `systemPrompt` abaixo são rascunhos; o tom final vem da persona.
