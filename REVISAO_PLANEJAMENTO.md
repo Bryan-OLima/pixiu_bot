@@ -57,12 +57,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** mover o filtro de nível 1 para logo depois do passo 1 (antes do opt-out e da permissão), só para registrar. Definir explicitamente o que acontece com mensagens comuns do chat.
 * **Decisão:** resolvido em 28/12/2026 (o bot só modera quem ele atenderia; o nível 2 desceu para depois dos cooldowns e da cota). Ver `docs/SPECS_BOT.md`, "Fluxo Técnico" e "Opt-out".
 
-### [ ] 7. Registro de moderação não sustenta a API
+### [x] 7. Registro de moderação não sustenta a API
 * A API usa `id` (`q_0192`, `m_0431`), `direction` e `flagged`, mas o schema do registro (`MODERATION_BOT.md`, seção 5) não tem nenhum desses campos.
 * Faltam valores de `type` para xingamento na entrada (nível 2, a lista `inputN2` da API) e para "fila cheia".
 * Se os ids forem contadores em memória, eles se repetem a cada reinício. O `block-user` depende de o id "existir no registro".
 * **Sugestão:** acrescentar `id` (único entre sessões, ex.: prefixo da sessão + contador, ou UUID curto), `direction`, `flagged` e os tipos `input_n2` e `queue_full` ao schema.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (id em UUID v4, `stage` unificado em `direction`, duas linhas por item da fila). Ver `docs/MODERATION_BOT.md`, seção 5, e `docs/API_BOT.md`, seção 5.
 
 ### [ ] 8. Repositório já enviado ao GitHub sem `.gitignore`
 * O `docs/INITIAL_SETUP_BOT.md` não foi executado: faltam `.gitignore`, `.env.example`, `README.md`, `CLAUDE.md` e as pastas `src/`, `web/`, `data/`, `scripts/` e `tests/`.

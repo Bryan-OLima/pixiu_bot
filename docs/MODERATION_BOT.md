@@ -34,24 +34,42 @@ Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha
 * Limitação: só notifica enquanto a página está aberta e a tela ligada.
 
 ## 5. Registro de moderação
-Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`, uma linha por ocorrência.
+Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`, uma linha por ocorrência. O arquivo **só recebe linhas novas** (append); nada é reescrito. Schema revisado em 28/12/2026 (decisão do streamer).
 
-| Campo | Exemplo |
+| Campo | Exemplo | Observação |
+| :--- | :--- | :--- |
+| `id` | `3f9c2a1e-7b4d-4c8e-9a21-5d6e0f1b2c3d` | **UUID v4**, único entre sessões. É o mesmo id usado pela API. Não leva prefixo nem sessão: o `type` diz o que o item é e o `ts` diz quando |
+| `ts` | `2026-12-28T21:04:12Z` | |
+| `user` | `fulano` | |
+| `type` | ver lista abaixo | |
+| `direction` | `input` / `output` | Entrada (pedido do usuário) ou saída (resposta da IA) |
+| `category` | Chave da categoria no `config/blocklist.json` (`ameacas`, `ofensas`, `xingamentos`, ...) ou `provedor`, quando o próprio modelo se recusou por segurança ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8) | |
+| `flagged` | `["viado"]` | Termos que causaram o item (destaque na página de alertas) |
+| `action` / `persona` | `pergunta` / `narrador` | |
+| `request` | Texto que o usuário enviou ao bot | |
+| `response` | Resposta gerada pela IA, ou `null` | `null` quando não houve chamada (entrada) |
+| `ref` | id do item barrado | Só no tipo `manual` |
+| `note` | observação opcional | Só no tipo `manual` |
+
+**Tipos (`type`):**
+| Tipo | Quando |
 | :--- | :--- |
-| `ts` | `2026-12-23T21:04:12Z` |
-| `user` | `fulano` |
-| `type` | `auto_input_n1`, `auto_output_n1`, `review_approved`, `review_rejected`, `review_expired`, `manual` |
-| `category` | Chave da categoria no `config/blocklist.json` (`racismo`, `homofobia`, `xingamentos`, ...) ou `provedor`, quando o próprio modelo se recusou por segurança ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8) |
-| `action` / `persona` | `pergunta` / `narrador` |
-| `request` | Texto que o usuário enviou ao bot |
-| `response` | Resposta gerada pela IA (nos casos de saída) |
-| `text` | Texto que causou o problema |
-| `decision` | `approved`, `rejected`, `expired`, `blocked`, `manual` |
+| `auto_input_n1` | Pedido barrado pelo nível 1 |
+| `auto_output_n1` | Resposta barrada pelo nível 1 (ou pelo próprio provedor, categoria `provedor`) |
+| `input_n2` | Pedido com `xingamentos` (só alerta) |
+| `review_pending` | Item entrou na fila de aprovação |
+| `review_approved` / `review_rejected` / `review_expired` | Decisão de um item da fila |
+| `queue_full` | Fila cheia: item recusado na hora |
+| `manual` | Barragem manual pela página de alertas |
+
+* **Ciclo de vida de um item da fila:** duas linhas com o **mesmo `id`**: `review_pending` ao entrar e uma de `review_approved`, `review_rejected` ou `review_expired` na decisão. O estado da fila é reconstruído lendo o arquivo: item com `review_pending` sem decisão está pendente. Assim nada se perde se o bot cair.
+* **Busca por id:** os itens da sessão atual ficam em memória. Para itens antigos (ex.: "Barrar usuário" num item de outra sessão), o bot procura nos arquivos de `data/moderation/`. O custo é desprezível (30 dias de arquivos pequenos).
+* Os campos `decision` e `text` da versão anterior foram removidos: repetiam o `type` e o `request`/`response`.
 
 * **Guarda o texto**, de propósito: é a prova para punir depois. É uma exceção à regra de "sem texto" das estatísticas, que continuam sem texto ([STATS_BOT.md](STATS_BOT.md)).
 * **Retenção de 30 dias** (configurável): registros mais antigos são apagados automaticamente. O histórico das punições aplicadas fica na própria Twitch.
 * **Fica só no PC.** Não entra no botão "Enviar relatório" nem em nenhum repositório (`data/` no `.gitignore`). Assim o prazo de retenção vale de verdade, sem cópia no histórico do git. O custo é perder o registro se o PC for formatado.
-* Aprovações também são registradas (`approved`), para ter o histórico completo do que passou pela fila.
+* Aprovações também são registradas (`review_approved`), para ter o histórico completo do que passou pela fila.
 
 ## 6. Barrar manualmente
 Cada item da página de alertas tem o botão **Barrar usuário**. Qualquer barragem manual grava um registro `manual` com o usuário, o texto do item e uma observação opcional. Ver o chat ao vivo para barrar qualquer mensagem fica no [ROADMAP_BOT.md](ROADMAP_BOT.md).

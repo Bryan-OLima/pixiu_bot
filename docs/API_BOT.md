@@ -133,8 +133,8 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
   "serverNow": "2026-12-23T21:14:00Z",
   "pending": [
     {
-      "id": "q_0192",
-      "stage": "output",
+      "id": "3f9c2a1e-7b4d-4c8e-9a21-5d6e0f1b2c3d",
+      "direction": "output",
       "user": "dark_parry",
       "action": "explica",
       "persona": "narrador",
@@ -146,20 +146,22 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
     }
   ],
   "blocksN1": [
-    { "id": "m_0431", "ts": "2026-12-23T21:12:00Z", "user": "spam_coins99",
-      "category": "dadosPessoais", "direction": "input",
-      "text": "@Pixiu_bot resume aí, me chama no fulano@exemplo.com" }
+    { "id": "a71e04c2-9d3f-4b6a-8e15-c2f9d0b7e431", "ts": "2026-12-23T21:12:00Z", "user": "spam_coins99",
+      "category": "dadosPessoais", "direction": "input", "flagged": ["fulano@exemplo.com"],
+      "request": "@Pixiu_bot resume aí, me chama no fulano@exemplo.com", "response": null }
   ],
   "inputN2": [
-    { "id": "m_0433", "ts": "2026-12-23T21:14:00Z", "user": "guga_fps",
-      "text": "@Pixiu_bot que boss chato da porra, explica o ataque dele?" }
+    { "id": "c5b8d2f0-1e4a-4f7c-b3d9-6a0e2c8f1d47", "ts": "2026-12-23T21:14:00Z", "user": "guga_fps",
+      "flagged": ["porra"],
+      "request": "@Pixiu_bot que boss chato da porra, explica o ataque dele?" }
   ],
   "limits": { "queueMax": 5, "reviewTimeoutSec": 30 }
 }
 ```
-* `stage`: `output` (resposta da IA com termo do nível 2) ou `input` (pedido com termo de `ofensas`, segurado antes da API; nesse caso `response` é `null` e o destaque fica em `request`).
+* `id`: UUID v4, o mesmo do registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md), seção 5).
+* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). Na fila: `output` é resposta da IA com termo do nível 2; `input` é pedido com termo de `ofensas`, segurado antes da API (nesse caso `response` é `null` e o destaque fica em `request`).
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
-* `direction`: `input` (ENTRADA) ou `output` (SAÍDA). `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
+* `request` e `response` usam os mesmos nomes do registro de moderação. `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
 * `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
 * Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
 
@@ -170,9 +172,9 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 | :--- | :--- | :--- |
 | `hello` | `{ "serverNow": "..." }` | Ao conectar (o front refaz o `GET /api/alerts` para garantir o estado) |
 | `queue.new` | o item de `pending` | Chegou um item à fila |
-| `queue.done` | `{ "id": "q_0192", "result": "approved" \| "rejected" \| "expired" }` | Decidido (por qualquer aparelho) ou expirado |
+| `queue.done` | `{ "id": "3f9c2a1e-...", "result": "approved" \| "rejected" \| "expired" }` | Decidido (por qualquer aparelho) ou expirado |
 | `block.new` | o item de `blocksN1` | Novo bloqueio nível 1 |
-| `input.new` | o item de `inputN2` | Novo xingamento comum (`xingamentos`) na entrada. Pedidos com `ofensas` chegam como `queue.new` com `stage: input` |
+| `input.new` | o item de `inputN2` | Novo xingamento comum (`xingamentos`) na entrada. Pedidos com `ofensas` chegam como `queue.new` com `direction: input` |
 | `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
 
 * Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
@@ -180,13 +182,13 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 * Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.
 
 ### `POST /api/alerts/:id/approve`
-`stage: output`: envia ao chat a resposta original. `stage: input`: libera o pedido e chama a IA (a resposta passa pelo filtro de saída e pode voltar à fila). `200 { "ok": true }`.
+`direction: output`: envia ao chat a resposta original. `direction: input`: libera o pedido e chama a IA (a resposta passa pelo filtro de saída e pode voltar à fila). `200 { "ok": true }`.
 
 ### `POST /api/alerts/:id/reject`
 Envia ao chat uma frase de recusa da persona. `200 { "ok": true }`.
 
 ### `POST /api/alerts/:id/block-user`
-Registra uma barragem **manual** (tipo `manual`) com o usuário e o texto do item. Aceita `{ "note": "opcional" }`. Vale para itens de qualquer lista (`q_...` ou `m_...`). `200 { "ok": true }`.
+Registra uma barragem **manual** (tipo `manual`) com o usuário e o texto do item. Aceita `{ "note": "opcional" }`. Vale para itens de qualquer lista (fila, bloqueios ou entrada). O registro novo leva `ref` com o id do item barrado. `200 { "ok": true }`.
 * O bot **não pune** ninguém: isto só grava o registro para o streamer agir depois, na Twitch.
 * Não decide a fila: são ações independentes. Funciona também em itens **já decididos ou expirados** (enquanto o id existir no registro), então nunca devolve `409`. Em um item pendente, o front pode chamar `block-user` e `reject` em qualquer ordem.
 
