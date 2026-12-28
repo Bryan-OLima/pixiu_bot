@@ -16,6 +16,9 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Shared Chat:** incluir no buffer as mensagens dos outros canais em lives em colaboração (hoje são ignoradas por completo), se fizer falta no resumo e na vibe.
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
+## Personas
+* **Explicação das personas para o chat:** um comando (ex.: `!personas`) ou texto no painel da Twitch dizendo o que cada emoji significa (🎙️ narrador, 🍺 taverneiro, 👴 velho rabugento) e como pedir cada uma. No MVP, as mensagens levam só o emoji, sem o nome (decisão do streamer, 28/12/2026).
+
 ## Moderação
 * **Emotes de terceiros (7TV, BTTV, FFZ):** baixar as listas dessas plataformas para tratá-los como emotes no buffer, se na prática eles poluírem o contexto.
 * **Ver o chat ao vivo** na página de alertas, para marcar manualmente qualquer mensagem, não só as sinalizadas.

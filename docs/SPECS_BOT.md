@@ -108,6 +108,7 @@ Cada ação define um `replyStyle`:
 * **`none`:** mensagem normal sem citar ninguém. Para respostas dirigidas ao chat todo: `resumo`, `vibe` e `enquete`.
 * O bot **nunca usa a resposta nativa (reply) da Twitch**.
 * **Frases fixas** (cooldown, cota esgotada, resposta barrada, recusa e opt-out): mensagens normais. O nome só aparece onde a frase tem `{usuario}`, que vira `@` seguido do nome de exibição.
+* **Emoji da persona** (decisão do streamer, 28/12/2026): toda mensagem **na voz de uma persona** começa com o emoji dela (campo `emoji` do `config/personas.json`), posto pelo bot: respostas da IA e as frases por persona (recusa e chat parado). Ex.: `🎙️ @fulano resposta...`. Frases que não são de persona (cooldown, cota, falha, resposta barrada, pedido em análise, opt-out) e as genéricas não levam emoji de persona. O emoji não vem escrito nas frases nem é pedido à IA.
 
 ## Opt-out
 Qualquer pessoa do chat pode sair das interações com o bot, independentemente de papel:
