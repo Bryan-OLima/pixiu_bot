@@ -1,5 +1,6 @@
 // Ponto de entrada do Pixiu_bot.
 import { getAuthProvider } from "./bot/auth.js";
+import { connectChat } from "./bot/chat.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
 import { loadEnvFile, secretValues, validateEnv } from "./env.js";
 import { logger } from "./logger.js";
@@ -9,6 +10,8 @@ import { paths } from "./paths.js";
 const MILESTONE = 1;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
 const EXIT_CONFIG_ERROR = 2;
+/** Fecha a conexão com o chat no encerramento (troca quando o chat conecta). */
+let stopChat: () => void = () => {};
 
 function fatal(lines: string[]): never {
   for (const l of lines) logger.erro(l);
@@ -42,6 +45,7 @@ async function main(): Promise<void> {
   );
 
   const stop = (): void => {
+    stopChat();
     store.close();
     logger.info("Bot encerrado.");
     process.exit(0);
@@ -52,8 +56,12 @@ async function main(): Promise<void> {
   store.watch();
   logger.info("Observando config/: alterações valem sem reiniciar. Ctrl+C para sair.");
 
-  const { userName } = await getAuthProvider(env, cfg.settings.twitch.botUsername, logger);
-  logger.info(`Twitch: autenticado como ${userName}. (A conexão com o chat vem na próxima etapa.)`);
+  const auth = await getAuthProvider(env, cfg.settings.twitch.botUsername, logger);
+  logger.info(`Twitch: autenticado como ${auth.userName}.`);
+
+  const { provider } = auth;
+  const chat = connectChat(provider, env.twitchChannel, cfg.settings.twitch.botUsername, logger);
+  stopChat = () => chat.quit();
 }
 
 main().catch((e: unknown) => {
