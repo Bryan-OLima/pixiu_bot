@@ -38,6 +38,7 @@ Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha
 * Lista: fila de aprovação, bloqueios automáticos do nível 1, xingamentos comuns na entrada e ocorrências recentes.
 * Botões: **Aprovar**, **Rejeitar** e **Marcar usuário**.
 * Limitação: só avisa enquanto a página está aberta.
+* **Histórico do usuário** (decisão do streamer, 28/12/2026; entra no MVP): clicar no nome de um usuário abre um painel com as ocorrências dele nos últimos 30 dias (data, tipo, categoria, texto e observação), do mais recente para o mais antigo. Rota `GET /api/moderation/user/:nome` ([API_BOT.md](API_BOT.md)). Mesma senha, só na rede local; os dados não saem do PC.
 
 ## 5. Registro de moderação
 Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMMSS.jsonl` (mesmo nome e mesma regra de continuação de sessão das estatísticas, [STATS_BOT.md](STATS_BOT.md), seção 2), uma linha por ocorrência. O arquivo **só recebe linhas novas** (append); nada é reescrito. Schema revisado em 28/12/2026 (decisão do streamer).

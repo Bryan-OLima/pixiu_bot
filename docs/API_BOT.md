@@ -21,7 +21,7 @@ Contrato revisado e aprovado. Os pontos em aberto estão na seção 9.
 * Rotas que alteram estado (`POST`) conferem o cabeçalho `Origin` (CSRF). Origem diferente: `403 bad_origin`.
 * Páginas: `/` (dashboard), `/alerts` e `/login`. Sem sessão, as duas primeiras redirecionam para `/login`.
 * Cliente futuro (APK): `Authorization: Bearer <token>` em vez do cookie. Ver seção 9.
-* **Logout = Encerrar bot.** A rota `POST /api/logout` é a do botão **Encerrar bot**: encerra a sessão do aparelho **e fecha o bot** (seção 6). Não existe logout que só desloga. Fora isso, a sessão acaba por expiração (30 dias) ou por `npm run set-password`, que apaga todas.
+* **Não há logout; há Encerrar bot.** A rota `POST /api/shutdown` é a do botão **Encerrar bot**: encerra a sessão do aparelho **e fecha o bot** (seção 6). Não existe logout que só desloga. Fora isso, a sessão acaba por expiração (30 dias) ou por `npm run set-password`, que apaga todas.
 
 ### `POST /api/login`
 Pedido: `{ "password": "..." }`
@@ -199,12 +199,17 @@ Botão "Marcar usuário". Registra uma marcação **manual** (tipo `manual`) com
 * O bot **não pune** ninguém: isto só grava o registro para o streamer agir depois, na Twitch.
 * Não decide a fila: são ações independentes. Funciona também em itens **já decididos ou expirados** (enquanto o id existir no registro), então nunca devolve `409`. Em um item pendente, o front pode chamar `mark-user` e `reject` em qualquer ordem.
 
-Erros: as três rotas devolvem `404 not_found` (id inexistente). Só `approve` e `reject` devolvem `409 already_resolved` (o item já foi decidido ou expirou: o front remove o cartão e avisa).
+### `GET /api/moderation/user/:nome`
+Histórico de um usuário (decisão do streamer, 28/12/2026; entra no MVP). Busca nos arquivos de `data/moderation/` dos últimos 30 dias (a própria retenção), sem diferenciar maiúsculas. Devolve as ocorrências do mais recente para o mais antigo, com os campos do registro (`id`, `ts`, `type`, `category`, `direction`, `request`, `response`, `note`). Itens da fila aparecem uma vez, com o estado final.
+* `200 { "user": "fulano", "items": [ ... ] }` (lista vazia se não houver nada).
+* Dados só na rede local, com a mesma senha; nada sai do PC.
+
+Erros: as três rotas de ação (`approve`, `reject`, `mark-user`) devolvem `404 not_found` (id inexistente). Só `approve` e `reject` devolvem `409 already_resolved` (o item já foi decidido ou expirou: o front remove o cartão e avisa).
 
 ## 6. Controle
 
-### `POST /api/logout` (botão "Encerrar bot")
-**Atenção a quem implementar:** apesar do nome, esta rota **desliga o bot**, não só desloga. Apaga a sessão do aparelho que pediu (as dos outros aparelhos continuam válidas para quando o bot voltar), grava o que estiver pendente e fecha o bot com código de saída 0 (o supervisor **não** reinicia). Responde `200 { "ok": true }` **antes** de fechar. Depois disso a API deixa de responder, e o front mostra a tela "bot fora do ar".
+### `POST /api/shutdown` (botão "Encerrar bot")
+Renomeada de `/api/logout` em 28/12/2026 (decisão do streamer), porque o nome antigo sugeria só deslogar. Esta rota **desliga o bot**. Apaga a sessão do aparelho que pediu (as dos outros aparelhos continuam válidas para quando o bot voltar), grava o que estiver pendente e fecha o bot com código de saída 0 (o supervisor **não** reinicia). Responde `200 { "ok": true }` **antes** de fechar. Depois disso a API deixa de responder, e o front mostra a tela "bot fora do ar".
 
 ### `POST /api/report`
 Faz commit e push de `data/stats/` para o repositório privado. Só `data/stats/`, nunca `data/moderation/`.
@@ -229,7 +234,8 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | POST | `/api/alerts/:id/approve` | Alertas | Sim |
 | POST | `/api/alerts/:id/reject` | Alertas | Sim |
 | POST | `/api/alerts/:id/mark-user` | Alertas | Sim |
-| POST | `/api/logout` | Dashboard (Encerrar bot) | Sim |
+| GET | `/api/moderation/user/:nome` | Alertas (histórico do usuário) | Sim |
+| POST | `/api/shutdown` | Dashboard (Encerrar bot) | Sim |
 | POST | `/api/report` | Dashboard | Sim |
 
 ## 8. Códigos de erro

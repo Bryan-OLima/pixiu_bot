@@ -35,7 +35,7 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 ## 4. Execução
 * O bot roda numa janela de terminal, iniciada à mão antes da live (`npm start`). Sem `pm2`, serviço do Windows ou início automático por enquanto.
 * **Reinício automático:** `npm start` chama um script curto que reinicia o bot se ele cair, após 5s de espera. `Ctrl+C` encerra de vez.
-* **Encerramento limpo:** o bot grava o que estiver pendente (estatísticas, contador diário) antes de sair. O caminho recomendado é o botão **"Encerrar bot"** da dashboard (`POST /api/logout`, protegido pela senha; encerra a sessão e fecha o bot, ver [API_BOT.md](API_BOT.md)). `Ctrl+C` faz o mesmo, mas é a opção de reserva.
+* **Encerramento limpo:** o bot grava o que estiver pendente (estatísticas, contador diário) antes de sair. O caminho recomendado é o botão **"Encerrar bot"** da dashboard (`POST /api/shutdown`, protegido pela senha; encerra a sessão e fecha o bot, ver [API_BOT.md](API_BOT.md)). `Ctrl+C` faz o mesmo, mas é a opção de reserva.
 * **Saída intencional x queda:** o botão encerra com código de saída 0, e o script de reinício **não** reinicia nesse caso. Qualquer outro código é tratado como queda e reinicia o bot.
 * **Cuidados no Windows:**
   * Clicar ou selecionar texto dentro da janela do prompt **pausa o processo** (modo "Seleção Rápida"). Desativar esse modo nas propriedades da janela, ou usar o Windows Terminal. Se o bot parecer travado, aperte `Esc`.

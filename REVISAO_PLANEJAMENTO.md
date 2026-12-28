@@ -222,12 +222,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * Dados falsos para desenvolver o front sem Twitch nem API.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/TECH_STACK_BOT.md`, seção 4.
 
-### [ ] 30. Histórico de moderação e nomes confusos
+### [x] 30. Histórico de moderação e nomes confusos
 * O objetivo é "punir depois", mas a única tela mostra a sessão atual (no máximo 50 itens por lista). O histórico de um usuário só pode ser visto abrindo os JSONL à mão.
 * "Barrar usuário" não barra ninguém (só registra).
 * `POST /api/logout` desliga o bot.
 * **Sugestão:** tela ou rota simples de busca por usuário nos últimos 30 dias. Renomear para "Registrar ocorrência" e `POST /api/shutdown`.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/API_BOT.md`, seções 5 e 6, e `docs/MODERATION_BOT.md`, seções 4 e 6.
 
 ### [ ] 31. Repositório de relatórios
 * `data/` está no `.gitignore` do repositório de código. Não está definido onde fica o repositório de relatórios: repositório dentro de outro, clone separado, caminho no `.env`?

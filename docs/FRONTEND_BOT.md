@@ -101,8 +101,10 @@ Nesta página o seletor de sessão do cabeçalho não afeta nada: alertas são s
 
 Conteúdo definido em [MODERATION_BOT.md](MODERATION_BOT.md), seção 4: fila de aprovação com **Aprovar**, **Rejeitar** e **Marcar usuário**, bloqueios do nível 1, xingamentos comuns na entrada e ocorrências recentes; aviso sonoro e vibração (onde houver) para itens novos; faixa clara quando perder conexão ou sessão. A mesma página precisa funcionar bem **no celular**, como uma página comum: sem Wake Lock nem exigência de tela ligada. Ao abrir, um botão **"Ativar som"** libera o áudio (regra de autoplay dos navegadores); até ser tocado, aparece a faixa "som desativado". Sem notificações do navegador e sem HTTPS na primeira versão.
 
+**Histórico do usuário:** clicar no nome de um usuário em qualquer cartão abre um painel (no estilo das janelas e dos cartões existentes; não há imagem de referência) com as ocorrências dele nos últimos 30 dias: data, tipo, categoria, texto e observação, do mais recente para o mais antigo. Dados de `GET /api/moderation/user/:nome`. Fecha como os modais (clique fora, Esc ou botão de fechar).
+
 ## 5. O que ainda precisa ser desenhado
-Nada pendente: todas as telas e estados têm imagem. Se surgirem funções novas (por exemplo, edição de permissões), elas precisam de desenho próprio.
+Só o **painel de histórico do usuário** (página `/alerts`) não tem imagem: segue o estilo das janelas e cartões existentes. As demais telas e estados têm imagem. Se surgirem funções novas (por exemplo, edição de permissões), elas precisam de desenho próprio.
 
 Dashboard no celular: a imagem mostra só a parte de cima. Regra para o resto: cartões empilhados na mesma ordem do desktop, chips com rolagem lateral, botões em largura total.
 
