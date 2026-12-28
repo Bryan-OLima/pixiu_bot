@@ -30,6 +30,7 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 * Cadastrar um app de desenvolvedor na Twitch (client id e secret no `.env`).
 * Autorizar a conta `Pixiu_bot` uma vez, pelo navegador, com os escopos de chat `chat:read` e `chat:edit` (confirmar a lista ao implementar). O bot nunca vê a senha.
 * **Redirect da autorização** (28/12/2026): o app da Twitch (criado na conta `Pixiu_bot`) tem cadastrado `http://localhost:3737/auth/callback`. O código usa exatamente esse endereço. Se a `PORT` do `.env` mudar, o endereço precisa ser atualizado também no console da Twitch (dev.twitch.tv/console/apps). Só funciona no próprio PC (localhost).
+* **Como funciona** (implementado no marco 1): sem `data/auth/tokens.json`, o bot sobe um servidor local e mostra no terminal o link `http://localhost:PORT/auth/start`. Abrir numa **janela anônima**, entrar como `Pixiu_bot` e autorizar. O bot troca o código pelos tokens, **confere se a conta é a `twitch.botUsername` do `settings.json`** (se não for, descarta e pede de novo) e grava os tokens. Usa `state` aleatório e `force_verify=true`. Código em `src/bot/auth.ts`.
 * O refresh token não expira em apps com segredo, mas pode ser invalidado (troca de senha, desconexão do app). Nesse caso, basta autorizar de novo.
 * Os tokens renovados ficam em `data/auth/tokens.json` (fora do git), não no `.env`, porque mudam a cada renovação.
 

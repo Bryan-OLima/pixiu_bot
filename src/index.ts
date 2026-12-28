@@ -1,4 +1,5 @@
 // Ponto de entrada do Pixiu_bot.
+import { getAuthProvider } from "./bot/auth.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
 import { loadEnvFile, secretValues, validateEnv } from "./env.js";
 import { logger } from "./logger.js";
@@ -15,7 +16,7 @@ function fatal(lines: string[]): never {
   process.exit(EXIT_CONFIG_ERROR);
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const found = loadEnvFile();
   logger.setSecrets(secretValues(process.env));
   if (!found) logger.aviso("Arquivo .env não encontrado na raiz do projeto. Copie o .env.example para .env e preencha.");
@@ -40,9 +41,6 @@ function main(): void {
     `config/ ok: ${Object.keys(cfg.actions).length} ações, ${cfg.personas.personas.length} personas (padrão: ${cfg.personas.default}).`,
   );
 
-  store.watch();
-  logger.info("Observando config/: alterações valem sem reiniciar. Ctrl+C para sair.");
-
   const stop = (): void => {
     store.close();
     logger.info("Bot encerrado.");
@@ -50,6 +48,15 @@ function main(): void {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+
+  store.watch();
+  logger.info("Observando config/: alterações valem sem reiniciar. Ctrl+C para sair.");
+
+  const { userName } = await getAuthProvider(env, cfg.settings.twitch.botUsername, logger);
+  logger.info(`Twitch: autenticado como ${userName}. (A conexão com o chat vem na próxima etapa.)`);
 }
 
-main();
+main().catch((e: unknown) => {
+  logger.erro(`Erro inesperado: ${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+});

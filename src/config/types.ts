@@ -45,6 +45,7 @@ export interface Messages {
 }
 
 export interface Settings {
+  twitch: { botUsername: string };
   keywordWindowWords: number;
   cooldowns: { userMs: number; globalPerMinute: number };
   queue: { maxItems: number; decisionTimeoutMs: number };

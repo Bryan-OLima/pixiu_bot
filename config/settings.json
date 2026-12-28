@@ -1,4 +1,7 @@
 {
+  "twitch": {
+    "botUsername": "pixiu_bot"
+  },
   "keywordWindowWords": 5,
   "cooldowns": {
     "userMs": 60000,

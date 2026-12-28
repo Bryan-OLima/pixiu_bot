@@ -172,6 +172,9 @@ export function validateMessages(data: unknown): Report {
 export function validateSettings(data: unknown): Report {
   const c = new Checker("settings.json");
   if (!c.isObject(data, "")) return c.report();
+  if (c.isObject(data.twitch, "twitch") && c.str(data.twitch.botUsername, "twitch.botUsername")) {
+    if (!/^[a-zA-Z0-9_]{3,25}$/.test(data.twitch.botUsername)) c.err("twitch.botUsername", "precisa ser o nome da conta (letras, números e _), sem @.");
+  }
   c.int(data.keywordWindowWords, "keywordWindowWords", 1);
   const groups: Record<string, string[]> = {
     cooldowns: ["userMs", "globalPerMinute"],
