@@ -27,7 +27,7 @@
   * Revisar as frases da coleção 5 ("pedido em análise") em `MESSAGES_BOT.md`.
   * Preencher `sexual` e `canal`, hoje vazios.
   * Continuar aumentando com o tempo. O arquivo contém termos ofensivos reais.
-- [ ] **4. Revisar frases e personas.**
+- [x] **4. Revisar frases e personas.** Feito em 28/12/2026: todas as coleções revisadas, emoji por persona, personas Ironildo, Bardin e Ranzildo.
   * `MESSAGES_BOT.md`: cooldown, cota esgotada, resposta barrada, recusa por persona e opt-out.
   * `PERSONAS_BOT.md`: narrador sarcástico, NPC de taverna e velho rabugento.
 - [x] **5. Rodar o outro chat com o `INITIAL_SETUP_BOT.md`** para criar o repositório, dentro da pasta `Bot/`.
