@@ -62,7 +62,7 @@ Definições:
 * **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
 * **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
-* Os valores dos limites (60s, 45s/20s, 5/min, RPD do Gemini, 100 RPD da Groq), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
+* Os valores dos limites (60s, 45s/20s, 5/min, 500 RPD do Gemini, 100 RPD da Groq), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
 
 ### 3.3 Linhas do cartão de bloqueios
 1. Cooldowns, com detalhe (usuário · ação · global).
