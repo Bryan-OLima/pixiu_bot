@@ -15,7 +15,7 @@ Só por **marcação** (`@Pixiu_bot ...`). Não há comandos de ação com `!`. 
 2. **Fallback de pergunta.** Se nenhuma palavra-chave bater e a mensagem tiver `?`, ela é tratada como pergunta.
 3. **Caso contrário**, o bot ignora (sem gastar API).
 
-Mensagens que são **reply** nunca acionam o bot, e mensagens de outros bots são ignoradas. Dicionário de sinônimos e regras de interpretação: ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md).
+Mensagens que são **reply** nunca acionam o bot, e mensagens de outros bots são ignoradas. A marcação vale em qualquer posição da mensagem. Dicionário de sinônimos e regras de interpretação (marcações, corte em 200 caracteres, o que vai para a IA): ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 7.
 
 ### Persona por mensagem
 A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de persona precedida de `com` ou `como` (ex.: `@Pixiu_bot me dá um resumo com raiva`), o bot usa essa persona nessa resposta. Sem persona na frase, usa a persona padrão. Detalhes em [PERSONAS_BOT.md](PERSONAS_BOT.md).

@@ -102,6 +102,12 @@ Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implíc
   * Tags por persona: palavras que escolhem a persona (ex.: `raiva`, `sarcastico`). Ver [PERSONAS_BOT.md](PERSONAS_BOT.md).
   * Não há dicionário de palavras de enchimento: a janela de busca já cobre frases naturais.
 * **Persona por mensagem:** a tag só vale se as **últimas palavras** da mensagem forem `com`/`como` + tag, ignorando a pontuação final (`@Pixiu_bot explica o que é parry como narrador?`). Fora do fim, não vale (`explica como rpg funciona?` não ativa persona). Sem custo de API. Sem persona na frase, usa a persona padrão. O pedido de persona é retirado do texto enviado à IA; a persona entra pelo `systemPrompt`. Detalhes e decisões em [PERSONAS_BOT.md](PERSONAS_BOT.md), "Escolha da persona".
+* **Regras de interpretação** (decisão do streamer, 28/12/2026):
+  * **Marcação em qualquer posição:** `ei @Pixiu_bot resume aí` vale. O bot remove o `@Pixiu_bot` e trata o resto como o pedido (`ei resume aí`); a janela de 5 palavras conta a partir do início desse texto.
+  * **Várias marcações do bot** contam como uma e são todas removidas. **Marcações de outras pessoas** (`explica pro @fulano...`) ficam no texto, como parte do pedido (e passam pela máscara de nomes do filtro, [FILTERS_BOT.md](FILTERS_BOT.md), seção 3).
+  * **Ordem:** ação e persona são identificadas no **texto inteiro** (para não perder o `?` nem o `como narrador` do fim); só depois o pedido é cortado em **200 caracteres** para enviar à IA. Ninguém é ignorado por escrever muito.
+  * **O que vai para a IA:** `explica` e `pergunta` recebem o pedido limpo (sem a marcação, sem o pedido de persona, até 200 caracteres). `resumo`, `vibe` e `enquete` recebem **só o buffer**: o texto do pedido não vai, para manter as respostas previsíveis e reduzir a superfície de injeção de prompt.
+  * **Limitação aceita:** palavra-chave dentro de uma pergunta vira a ação (`qual o resumo do lore de Elden Ring?` → resumo do chat). É raro, a pessoa pode reformular, e a janela de 5 palavras é configurável.
 * **Replies no buffer:** entram com um trecho curto (~60 caracteres) da mensagem original, para dar contexto ao resumo.
 
 ## 8. Limites de Uso
@@ -132,7 +138,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
   * Abaixo do mínimo, o bot **não chama a IA** e responde com a frase "chat parado" da persona (coleção 7 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). Vale também logo depois de iniciar, com o buffer vazio.
   * A verificação fica **depois dos cooldowns e da cota** ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), então o pedido **consome o cooldown**: ninguém fica repetindo o pedido com o chat parado.
   * Não vale para `explica` e `pergunta`, que não leem o buffer.
-* **Tamanho máximo da pergunta:** 200 caracteres.
+* **Tamanho máximo da pergunta:** 200 caracteres. Pedidos maiores são cortados depois de identificar ação e persona (seção 7).
 * **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
 * Um pedido precisa passar pelas três camadas de cooldown.
 * **Regras dos cooldowns** (decisão do streamer, 28/12/2026):

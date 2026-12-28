@@ -114,13 +114,13 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** mínimo de mensagens (ex.: 10) e idade máxima (ex.: 15 min). Abaixo do mínimo, responder com uma frase fixa, sem chamar a API.
 * **Decisão:** resolvido em 28/12/2026 (idade máxima de 15 min; mínimo de 8 mensagens no resumo e 5 em vibe/enquete; frase "chat parado" por persona; consome o cooldown). Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/MESSAGES_BOT.md`, seção 7.
 
-### [ ] 15. Regras de interpretação da mensagem
+### [x] 15. Regras de interpretação da mensagem
 * Marcação no meio da frase ("ei @Pixiu_bot resume"): conta? O que é "depois da marcação"?
 * Mais de uma marcação na mesma mensagem.
 * Pergunta com mais de 200 caracteres: é cortada ou ignorada?
 * O que vai para a IA: a mensagem inteira ou só o texto depois da marcação?
 * Palavras-chave dentro de pergunta ("qual o **resumo** do lore de Elden Ring?" vira a ação resumo do chat; "como tá o **clima** em SP?" vira vibe).
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (marcação em qualquer posição; ação e persona no texto inteiro antes do corte em 200; resumo/vibe/enquete recebem só o buffer; palavra-chave em pergunta aceita como limitação). Ver `docs/ARCHITECTURE_BOT.md`, seção 7.
 
 ### [ ] 16. Fila de aprovação
 * O que acontece com os itens pendentes ao encerrar ou reiniciar o bot?
