@@ -116,7 +116,7 @@ export function runAuthorizationFlow(env: Env, botUsername: string, log: Logger)
  * Devolve um provedor de autenticação que renova o token sozinho e grava cada renovação.
  * Se não houver tokens (ou forem de outra conta), roda a autorização antes.
  */
-export async function getAuthProvider(env: Env, botUsername: string, log: Logger): Promise<{ provider: RefreshingAuthProvider; userName: string }> {
+export async function getAuthProvider(env: Env, botUsername: string, log: Logger): Promise<{ provider: RefreshingAuthProvider; userName: string; userId: string }> {
   let stored = readTokens();
   if (stored && !isExpectedAccount(stored.userName, botUsername)) {
     log.aviso(`Os tokens salvos são da conta ${stored.userName}, não da ${botUsername}. Vou pedir a autorização de novo.`);
@@ -133,6 +133,6 @@ export async function getAuthProvider(env: Env, botUsername: string, log: Logger
   provider.onRefreshFailure(() => {
     log.erro("Não consegui renovar o token da Twitch. Apague data/auth/tokens.json e rode o bot de novo para autorizar.");
   });
-  await provider.addUserForToken(stored.token, ["chat"]);
-  return { provider, userName: stored.userName };
+  const userId = await provider.addUserForToken(stored.token, ["chat"]);
+  return { provider, userName: stored.userName, userId };
 }
