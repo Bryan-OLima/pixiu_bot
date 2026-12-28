@@ -85,8 +85,8 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
     "blockedOutput":{ "total": 2 },
     "quotaError":   { "total": 1 }
   },
-  "gemini": { "calls": 112, "avgLatencyMs": 640 },
-  "groq":   { "fallbacks": 6, "errors": { "429": 1, "timeout": 2 }, "avgLatencyMs": 410 },
+  "gemini": { "calls": 115, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0 }, "skipped": 4, "avgLatencyMs": 640 },
+  "groq":   { "calls": 9, "fallbacks": 6, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0 }, "skipped": 0, "avgLatencyMs": 410 },
   "tokens": { "in": 183000, "out": 9400, "inByProvider": { "gemini": 171000, "groq": 12000 } },
   "timeline": [ { "start": "2026-12-23T22:00:00Z", "gemini": 4, "groq": 0 } ],
   "actions":  [ { "id": "resumo", "count": 40 } ],
@@ -99,7 +99,13 @@ Definições (iguais às do FRONTEND):
 * `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied`.
 * `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `queue.full` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
-* `gemini.calls` e `groq.fallbacks` contam **toda chamada que gastou cota** do provedor (eventos com aquele `provider`), qualquer que seja o resultado: inclusive as que foram para a fila, foram barradas na saída ou rejeitadas. `groq.errors` são as falhas da própria Groq. Os números do exemplo são ilustrativos.
+* Os números dos provedores vêm da lista `attempts` dos eventos ([STATS_BOT.md](STATS_BOT.md), seção 1):
+  * `calls`: **todas** as tentativas daquele provedor, com ou sem sucesso (toda chamada gasta cota), inclusive as que foram para a fila, foram barradas na saída ou rejeitadas.
+  * `errors`: falhas daquele provedor por tipo (`429`, `timeout`, `erro`, `vazia`).
+  * `skipped`: vezes em que o provedor foi pulado por estar em pausa automática.
+  * `groq.fallbacks`: pedidos em que a Groq respondeu **depois** de uma falha ou pausa do Gemini.
+  * `avgLatencyMs`: média das tentativas daquele provedor.
+* `tokens`: soma de `tokensIn`/`tokensOut` de todas as tentativas (os `null` não contam). Os números do exemplo são ilustrativos.
 * `actions` e `personas` contam só respostas enviadas (`ok`). `topUsers` já vem **sem** quem está em opt-out, no máximo 5, em ordem decrescente.
 * `timeline`: um bucket por 15 minutos, do início da sessão até agora, incluindo buckets zerados.
 * `tokens` não traz texto algum.

@@ -129,12 +129,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** pendentes ao encerrar viram `review_expired` sem mensagem ao chat. Fila cheia grava `review_rejected` (ou novo `queue_full`) e envia recusa. Acrescentar "sem palavrões" aos prompts das ações e personas.
 * **Decisão:** resolvido em 28/12/2026 (pendentes expiram em silêncio no encerramento e na queda; fila cheia → recusa da persona e `queue_full`; regra base comum em todos os prompts, sem proibir palavrões, mas proibindo ofensas). Ver `docs/MODERATION_BOT.md`, seção 2, e `docs/SPECS_BOT.md`, "Configuração das ações".
 
-### [ ] 17. Evento de estatística com um só `error`
+### [x] 17. Evento de estatística com um só `error`
 * Num fallback há duas falhas possíveis (ex.: Gemini por timeout e Groq por `429`), mas o evento tem um único campo `error`.
 * `gemini.calls` conta só eventos com `provider=gemini`. A chamada ao Gemini que falhou antes do fallback **não é contada**, mesmo tendo gastado cota.
 * A API não traz erros do Gemini, embora o ROADMAP peça "erros e `429`".
 * **Sugestão:** gravar uma lista de tentativas por evento (`attempts: [{provider, error, latencyMs, tokensIn, tokensOut}]`) e calcular tudo a partir dela.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (lista `attempts` por evento, campo `skipped` para a pausa automática, API com `calls`, `errors` e `skipped` por provedor). Ver `docs/STATS_BOT.md`, seção 1, e `docs/API_BOT.md`, seção 4.
 
 ### [ ] 18. Orçamento diário com unidade errada
 * `ARCHITECTURE_BOT.md` (seção 8) fala em "máximo de chamadas por provedor por dia", mas a Groq é limitada por **tokens** por dia (TPD), como a própria `API_BOT.md` mostra.

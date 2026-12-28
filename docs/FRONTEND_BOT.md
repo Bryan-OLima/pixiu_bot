@@ -46,10 +46,10 @@ Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE`
 | Cartão | Escopo | O que mostra | Fonte dos dados |
 | :--- | :--- | :--- | :--- |
 | **Pedidos** | Sessão | Total e quebra: OK, Cooldown, Negados, Mod/Cota | Eventos de estatística (`outcome`) |
-| **Cota Gemini** | Hoje | Chamadas hoje / limite diário, com barra e %. Abaixo: chamadas e latência média **da sessão** | Contador diário (`limits.json`) e eventos com `provider=gemini` |
-| **Orçamento Groq (fallback)** | Hoje | Tokens hoje / limite diário de tokens, com barra e %. Abaixo: fallbacks da sessão, erros (429 e timeout) e latência | Contador diário e eventos com `provider=groq` |
-| **Consumo de tokens** | Sessão | Entrada e saída totais, e a entrada por provedor. "Sem texto salvo" | `tokensIn`, `tokensOut`, `provider` |
-| **Linha do tempo** | Sessão | Barras a cada 15 min, empilhadas por provedor (Gemini e Groq) | `ts`, `provider` |
+| **Cota Gemini** | Hoje | Chamadas hoje / limite diário, com barra e %. Abaixo: chamadas, erros (429, timeout) e latência média **da sessão** | Contador diário (`limits.json`) e tentativas (`attempts`) do Gemini |
+| **Orçamento Groq (fallback)** | Hoje | Tokens hoje / limite diário de tokens, com barra e %. Abaixo: fallbacks da sessão, erros (429 e timeout) e latência | Contador diário e tentativas (`attempts`) da Groq |
+| **Consumo de tokens** | Sessão | Entrada e saída totais, e a entrada por provedor. "Sem texto salvo" | `tokensIn`, `tokensOut` e `provider` de cada tentativa (`attempts`) |
+| **Linha do tempo** | Sessão | Barras a cada 15 min, empilhadas por provedor (Gemini e Groq) | `ts` e `provider` das tentativas |
 | **Comandos respondidos** | Sessão | Rosca por ação, só respostas efetivamente enviadas | `action`, `outcome` |
 | **Personas** | Sessão | Barras por persona, com a padrão marcada | `persona`, `outcome` |
 | **Top 5: melhores amigos do Pixiu** | Sessão | Quem mais pediu ao bot, contagem de pedidos por usuário. Rodapé: nº de usuários em opt-out (fora do ranking) | `user`, `data/optout.json` |

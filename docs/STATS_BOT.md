@@ -13,11 +13,29 @@ Um **evento por interação com o bot**, sem nenhum texto de mensagem.
 | `action` | `resumo`, `vibe`, `explica`, `pergunta`, `enquete` | Comandos mais usados |
 | `persona` | `narrador`, `rabugento` | Personas mais pedidas |
 | `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `queue_full`, `quota_error` | Onde o bot está barrando |
-| `provider` | `gemini`, `groq` | Quantas vezes o fallback foi usado |
-| `error` | `429`, `timeout`, `null` | Falhas e limites |
-| `tokensIn` / `tokensOut` | `1480` / `92` | Consumo de cota |
-| `latencyMs` | `820` | Velocidade |
+| `provider` | `gemini`, `groq`, `null` | Quem **respondeu** de fato (`null` se ninguém respondeu) |
+| `attempts` | lista, ver abaixo | Cada chamada feita à IA, em ordem. Vazia quando o pedido não chamou a IA (cooldown, nível 1, chat parado...) |
+| `skipped` | `["gemini"]` | Provedores pulados por estarem em pausa automática ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 3) |
 | `user` | `fulano` | **Só para o ranking de quem mais fala com o bot** |
+
+**Cada item de `attempts`** (decisão do streamer, 28/12/2026; antes o evento tinha um só `error` e perdia a falha do primeiro provedor num fallback):
+| Campo | Exemplo | Observação |
+| :--- | :--- | :--- |
+| `provider` | `gemini` | |
+| `error` | `429`, `timeout`, `erro`, `vazia`, `null` | `null` = sucesso |
+| `latencyMs` | `820` | |
+| `tokensIn` / `tokensOut` | `1480` / `92` | `null` quando o provedor não informou (ex.: timeout) |
+
+Exemplo de fallback:
+```json
+{ "ts": "2026-12-28T21:04:12Z", "action": "resumo", "persona": "narrador", "user": "fulano",
+  "outcome": "ok", "provider": "groq",
+  "attempts": [
+    { "provider": "gemini", "error": "timeout", "latencyMs": 4000, "tokensIn": null, "tokensOut": null },
+    { "provider": "groq",   "error": null,      "latencyMs": 410,  "tokensIn": 1450, "tokensOut": 88 }
+  ],
+  "skipped": [] }
+```
 
 O ranking é só de quem mais fala **com o bot**. Ranking de quem mais fala no chat não faz parte do projeto: o StreamElements e o Streamlabs já fazem. Nada de texto de mensagem nos eventos. Ocorrências de moderação (com usuário e texto) ficam em arquivo separado: [MODERATION_BOT.md](MODERATION_BOT.md).
 
