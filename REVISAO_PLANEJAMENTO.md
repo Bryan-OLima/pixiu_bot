@@ -160,11 +160,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** ou juntar as permissões em `actions.json`, ou definir que ação sem permissão é só do broadcaster. Unificar a lista de papéis.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 6.
 
-### [ ] 21. Recarga e validação da configuração
+### [x] 21. Recarga e validação da configuração
 * Só o `permissions.json` recarrega ao mudar. Mudar o blocklist no meio da live exige reiniciar, o que perde a fila e abre uma sessão nova.
 * Não há validação: um regex inválido no blocklist ou um JSON malformado derruba o bot.
 * **Sugestão:** recarregar todos os arquivos de `config/`. Validar ao iniciar e ao recarregar; se o arquivo novo for inválido, manter o anterior e avisar no terminal.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 11.
 
 ---
 

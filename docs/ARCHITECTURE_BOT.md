@@ -73,7 +73,7 @@ Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_t
 * **Regras de conduta:** o bot não responde a si mesmo nem a outros bots.
 
 ## 6. Acesso e Cooldown
-* **Permissões configuráveis:** cada ação tem uma lista de papéis permitidos (`todos`, `inscritos`, `vips`, `mods`, `broadcaster`), guardada em um **JSON versionado no repositório do projeto** (`config/permissions.json`), sem banco de dados. O bot lê o arquivo ao iniciar e o recarrega quando ele muda. O painel futuro apenas edita esse arquivo (como o painel grava nele fica para o roadmap). O **broadcaster tem permissão em todas as ações, sempre**, sem precisar constar no JSON. Ele é reconhecido pelo papel `broadcaster` que a própria Twitch envia com a mensagem; como reforço, o `.env` pode declarar o usuário (`BROADCASTER_USER=siujoga`). Quem não se encaixa nos papéis da ação é ignorado, sem resposta.
+* **Permissões configuráveis:** cada ação tem uma lista de papéis permitidos (`todos`, `inscritos`, `vips`, `mods`, `broadcaster`), guardada em um **JSON versionado no repositório do projeto** (`config/permissions.json`), sem banco de dados. O bot lê o arquivo ao iniciar e o recarrega quando ele muda, como todos os de `config/` (seção 11). O painel futuro apenas edita esse arquivo (como o painel grava nele fica para o roadmap). O **broadcaster tem permissão em todas as ações, sempre**, sem precisar constar no JSON. Ele é reconhecido pelo papel `broadcaster` que a própria Twitch envia com a mensagem; como reforço, o `.env` pode declarar o usuário (`BROADCASTER_USER=siujoga`). Quem não se encaixa nos papéis da ação é ignorado, sem resposta.
 * **Valores iniciais:** resumo, vibe, explica e pergunta → `vips`, `inscritos`, `mods`. Enquete → `mods` (e broadcaster).
 ```json
 {
@@ -206,6 +206,13 @@ Conteúdo do `settings.json`:
 | Som do nível 1 mudo depois do primeiro | 60 min |
 | Retenção: moderação / logs | 30 / 14 dias |
 | Regra base comum dos prompts | Texto em [SPECS_BOT.md](SPECS_BOT.md) |
+
+* **Recarga e validação** (decisão do streamer, 28/12/2026):
+  * **Todos** os arquivos de `config/` recarregam quando mudam, sem reiniciar. O novo vale só para os próximos pedidos; o que está em andamento termina com a configuração antiga.
+  * **Validação ao iniciar e a cada recarga:** JSON com erro de sintaxe, campo obrigatório faltando, regex que não compila e referência quebrada (persona padrão inexistente, ação sem prompt).
+  * **Inválido na recarga:** o bot mantém a versão anterior e avisa no terminal qual arquivo falhou e por quê.
+  * **Inválido ao iniciar:** o bot não sobe e mostra o erro com clareza (não há versão anterior).
+  * **Contadores não zeram:** recarregar `limits.json` ou `settings.json` não zera o orçamento do dia (`data/usage.json`) nem os cooldowns em andamento.
 * **`data/` fora do repositório do código** (`.gitignore`): tem nomes de usuários e só `data/stats/` vai para o repositório privado de relatórios, pelo botão "Enviar relatório". `data/moderation/` e `data/optout.json` ficam só no PC.
 
 ## 12. Moderação
