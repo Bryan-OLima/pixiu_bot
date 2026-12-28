@@ -47,7 +47,7 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** limitar cada mensagem no buffer (por exemplo, 150 caracteres) e refazer a conta com esse teto.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/SPECS_BOT.md` (ações e `config/actions.json`).
 
-### [ ] 6. Opt-out e permissão vêm antes do filtro e furam a moderação
+### [x] 6. Opt-out e permissão vêm antes do filtro e furam a moderação
 * No fluxo do `SPECS_BOT.md` ("Fluxo Técnico"), o opt-out (passo 2) e a permissão (passo 4) vêm antes do filtro de entrada (passo 5).
 * Consequências:
   * Quem deu `!ignorar` nunca tem um pedido de nível 1 registrado. Isso contradiz "A moderação continua valendo para quem está na lista".
@@ -55,7 +55,7 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
   * Um troll escapa do registro dando `!ignorar`.
 * Também não está escrito se mensagens comuns do chat (fora de pedidos ao bot) com termo de nível 1 geram registro, ou se só deixam de entrar no buffer.
 * **Sugestão:** mover o filtro de nível 1 para logo depois do passo 1 (antes do opt-out e da permissão), só para registrar. Definir explicitamente o que acontece com mensagens comuns do chat.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (o bot só modera quem ele atenderia; o nível 2 desceu para depois dos cooldowns e da cota). Ver `docs/SPECS_BOT.md`, "Fluxo Técnico" e "Opt-out".
 
 ### [ ] 7. Registro de moderação não sustenta a API
 * A API usa `id` (`q_0192`, `m_0431`), `direction` e `flagged`, mas o schema do registro (`MODERATION_BOT.md`, seção 5) não tem nenhum desses campos.

@@ -2,7 +2,7 @@
 
 Três momentos de filtragem: **entrada** (o que o usuário escreve e o que entra no buffer), **saída** (o que a IA gerou) e **revisão** (o streamer decide). Revisão, alertas e registro estão em [MODERATION_BOT.md](MODERATION_BOT.md). Os valores ficam em arquivos de configuração, não no código.
 
-**Escopo:** o filtro cuida só do que passa pelo bot (pedidos ao bot, respostas da IA e o buffer). A moderação do chat em geral continua com o streamer.
+**Escopo:** o filtro cuida só do que passa pelo bot (pedidos que o bot atenderia, respostas da IA e o buffer). Pedidos de quem está em opt-out, de quem não tem permissão e marcações sem ação reconhecida não são filtrados nem registrados. A moderação do chat em geral continua com o streamer, na Twitch. Ordem exata das etapas: [SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico".
 
 ---
 

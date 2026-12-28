@@ -25,14 +25,17 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 2. Cada mensagem útil (filtrada contra spam/emotes puros) entra em um array circular em memória (últimas 25 mensagens, o maior `historySize` das ações), cortada em 150 caracteres. Replies entram com um trecho curto da mensagem original, como contexto.
 3. A cada mensagem com marcação, a ordem de verificação é esta (a etapa que falhar encerra o processamento):
    1. Ignorar mensagens de bots, do próprio bot, replies e mensagens vazias.
-   2. Usuário na lista de opt-out → ignora.
+   2. Usuário na lista de opt-out → ignora **por completo** (sem filtro e sem registro).
    3. Identificar a ação (palavra-chave ou fallback de `?`) e a persona. Sem ação → ignora.
    4. Permissão da ação (seção Acesso) → sem permissão, ignora em silêncio.
-   5. Filtro de entrada: nível 1 → bloqueia, registra e alerta, sem chamar a API; nível 2 `ofensas` → segura o pedido na fila de aprovação antes da API e avisa que foi para análise; nível 2 `xingamentos` → alerta e segue.
+   5. Filtro de entrada, nível 1 → bloqueia, registra e alerta, sem chamar a API e **sem responder no chat**.
    6. Cooldowns (individual, por ação e global) → se bloquear, responde com a frase de cooldown (no máximo uma vez por usuário na janela).
    7. Orçamento diário → se esgotado, responde com a frase de cota esgotada.
-   8. Monta o prompt (`systemPrompt` da ação e da persona escolhida, a pedida na mensagem ou a padrão) e chama o **Gemini (Flash-Lite)**. Em erro, timeout ou `429`, **fallback para a Groq**.
-   9. Filtro de saída: nível 1 → barra (frase de resposta barrada); nível 2 → fila de aprovação; limpa → segue.
+   8. Filtro de entrada, nível 2 → `ofensas`: segura o pedido na fila de aprovação antes da API e avisa que foi para análise; `xingamentos`: alerta e segue. Fica **depois** dos cooldowns e da cota, para ninguém encher a fila com pedidos seguidos e para não segurar pedido sem cota.
+   9. Monta o prompt (`systemPrompt` da ação e da persona escolhida, a pedida na mensagem ou a padrão) e chama o **Gemini (Flash-Lite)**. Em erro, timeout ou `429`, **fallback para a Groq**.
+   10. Filtro de saída: nível 1 → barra (frase de resposta barrada); nível 2 → fila de aprovação; limpa → segue.
+
+**Escopo da moderação do bot** (decisão do streamer, 28/12/2026): o bot é focado em interação. Ele só filtra e registra pedidos de quem ele atenderia (fora do opt-out, com ação reconhecida e com permissão). Todo o resto (opt-out, sem permissão, marcação sem ação e o chat em geral) fica com a moderação do canal, na Twitch.
 4. Envia a resposta curta (1 a 2 frases, até 500 caracteres) ao chat.
 
 ## Ações (palavras-chave)
@@ -100,7 +103,7 @@ Cada ação define um `replyStyle`:
 Qualquer pessoa do chat pode sair das interações com o bot, independentemente de papel:
 * **`!ignorar`**: entra na lista `data/optout.json`. O bot passa a ignorar as marcações dessa pessoa, tira as mensagens dela do buffer e não a cita em resumos nem a conta nos rankings. O bot confirma uma vez (ver [MESSAGES_BOT.md](MESSAGES_BOT.md)).
 * **`!voltar`**: sai da lista.
-* Não consome cota de IA. A moderação continua valendo para quem está na lista.
+* Não consome cota de IA. Quem está na lista é **ignorado por completo**, inclusive pelos filtros; a moderação dessa pessoa fica com o canal, na Twitch.
 
 ## Moderação
 * Conteúdo de **nível 1** (ódio, ameaças etc.) é barrado automaticamente, na entrada e na saída.
