@@ -40,7 +40,8 @@ Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_B
 
 **Limites encontrados (23/12/2026).** Nenhum número foi confirmado em fonte oficial. Pesquisa em fontes de terceiros, que divergem entre si:
 * **Gemini Flash-Lite (grátis):** verificações recentes (set/out 2026) apontam ~15 RPM, ~250k TPM e **~500 RPD**; fontes mais antigas falam em 1.000 a 1.500 RPD. Um modelo Flash maior aparece com apenas 5 RPM e 20 RPD. Há relato de que o Google não publica mais uma tabela fixa por modelo; o valor válido é o que o **AI Studio** mostra na conta.
-* **Groq (grátis):** `gpt-oss-120b`, `gpt-oss-20b` e `qwen`: 30 RPM, 1.000 RPD, 8.000 TPM e **200.000 TPD** (tokens por dia). Um único relato diz que modelos Llama saíram do plano grátis. A fonte é a página de limites do console da Groq.
+* **Groq (grátis), confirmado em 28/12/2026 na página Limits da conta do streamer:** `openai/gpt-oss-20b`, `openai/gpt-oss-120b` e `qwen/qwen3.8-27b`: **10 RPM, 100 RPD, 8.000 TPM e 200.000 TPD**. Os Llama de chat (3.1 8B, 3.3 70B) **não estão mais no plano grátis** ("Contact Sales"). O Qwen está como "Preview" (pode ser retirado sem aviso).
+* **Decisão (streamer, 28/12/2026): modelo da Groq = `openai/gpt-oss-20b`**, raciocínio `low` (seção 3.1). Orçamento diário da Groq em **pedidos (100/dia)**: com ~1.500 a 2.000 tokens por chamada (buffer + raciocínio), os 100 pedidos acabam antes dos 200k tokens. O TPM (8.000 ≈ 4 chamadas/min) fica como está: a Groq só entra no fallback, e um `429` aciona a pausa automática.
 * **Privacidade dos prompts:** o streamer aceita que os provedores usem os prompts do plano grátis para treino.
 * **Google AI Pro do streamer:** a assinatura **não inclui** uso da API. Ela dá **créditos mensais do Google Cloud** (US$ 10/mês segundo o blog do Google, válidos por 12 meses cada), resgatáveis no AI Studio, aplicáveis a uma chave paga. Exige conta de faturamento vinculada, saldo mínimo (relatos: US$ 5) e ser o assinante principal. Disponibilidade no Brasil **não verificada**.
 * **Decisão:** começar no plano grátis, sem faturamento. Se a cota não bastar, resgatar os créditos e trocar chave e limites no `config/limits.json`, sem mudar código. No plano pago o orçamento diário passa a proteger também **dinheiro**; alertas de orçamento do Google Cloud não cortam o gasto sozinhos. Confirmar nos termos se os prompts do plano pago ficam fora do treino.
@@ -53,14 +54,15 @@ Decisão do streamer (28/12/2026). Modelos que raciocinam gastam tokens do mesmo
   * raciocínio **opcional** no modelo → **desligado** (`off`);
   * raciocínio **obrigatório** no modelo → **mínimo** (`low`).
   * O código só lê o valor configurado; trocar de modelo não exige mudar código.
-* **O que se sabe hoje (não confirmado):** Gemini Flash-Lite costuma vir sem raciocínio; Gemini Flash vem com raciocínio ligado por padrão; `gpt-oss-*` da Groq raciocinam sempre (só dá para reduzir); Qwen 3 é híbrido (raciocina por padrão, mas permite desligar). Nomes exatos de parâmetro (`thinkingBudget`, `reasoning_effort` etc.) dependem do modelo.
+* **O que se sabe hoje (não confirmado):** Gemini Flash-Lite costuma vir sem raciocínio; Gemini Flash vem com raciocínio ligado por padrão. Nomes exatos de parâmetro do Gemini (`thinkingBudget` etc.) dependem do modelo.
+* **Groq, pela documentação oficial (28/12/2026):** `gpt-oss-20b` **sempre raciocina**: `reasoning_effort` aceita só `low`, `medium` e `high` → usar **`low`**. `include_reasoning: false` só tira o raciocínio da resposta, não evita os tokens. Janela de 131.072 tokens. (O `qwen/qwen3.8-27b` permitiria `reasoning_effort: "none"`, mas é Preview; fica como alternativa no `limits.json`.)
 * **Folga no `maxTokens` para modelos que raciocinam:** o limite precisa caber raciocínio + resposta (ordem de grandeza: 512). O tamanho da resposta continua controlado pelo `systemPrompt` (1 a 2 frases) e pelo corte em 500 caracteres. Os valores de `config/actions.json` (100 a 150) valem para modelos sem raciocínio.
-* **Custo:** a folga gasta mais tokens na Groq (limite de **200k TPD**). Entra na conta do orçamento diário (seção 8) quando os valores forem definidos.
+* **Custo:** a folga gasta mais tokens na Groq, mas o limite que acaba primeiro é o de **100 pedidos/dia** (seção 3). Se as respostas do `gpt-oss-20b` vierem cortadas, aumentar o `maxTokens` no `limits.json`.
 
 **PENDENTE: testes obrigatórios ao criar as chaves** (item 1 de [TODO_USUARIO_BOT.md](../TODO_USUARIO_BOT.md)). Antes de fechar o `limits.json`:
 1. Para cada modelo candidato (Gemini e Groq), verificar se o raciocínio é opcional ou obrigatório, e o nome do parâmetro que o controla.
-2. Confirmar se o Qwen disponível no plano grátis da Groq permite desligar o raciocínio.
-3. Medir quantos tokens de raciocínio aparecem no modo `low`, para fixar o `maxTokens` com folga.
+2. ~~Confirmar se o Qwen permite desligar o raciocínio.~~ Feito pela documentação (permite), mas o modelo escolhido é o `gpt-oss-20b`.
+3. Medir quantos tokens de raciocínio o `gpt-oss-20b` gera no modo `low`, para fixar o `maxTokens` com folga.
 4. Registrar os resultados nesta seção e os valores em `config/limits.json`.
 
 ## 4. Filtros e Cooldowns
@@ -159,7 +161,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2b |
 | **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `auto_output_n1` com categoria `provedor` |
 * **Orçamento diário** (revisado em 28/12/2026, decisão do streamer): `config/limits.json` guarda, por provedor, o limite do dia **na unidade daquele provedor**:
-  * **Unidade configurável:** `"unit": "requests"` (Gemini, RPD) ou `"unit": "tokens"` (Groq, TPD). Se um provedor mudar de regra, troca-se a configuração, sem mudar código.
+  * **Unidade configurável:** `"unit": "requests"` ou `"unit": "tokens"`. Hoje os **dois** usam `requests`: Gemini (RPD) e Groq (100 RPD, que acaba antes dos 200k TPD; decisão de 28/12/2026). Se um provedor mudar de regra, troca-se a configuração, sem mudar código.
   * **O que conta:** em `requests`, **toda tentativa**, inclusive as que falharam (o provedor conta). Em `tokens`, a soma de entrada + saída informada pelo provedor; quando ele não informa (ex.: timeout), o bot **estima** pelo tamanho do texto enviado (~3,5 caracteres por token, a confirmar com as chaves).
   * **"Perto do teto" = 95% do limite** (configurável). A partir daí o provedor é tratado como esgotado e o bot usa só o outro. A folga cobre estimativas de token, uso da mesma chave em testes e diferenças entre a contagem do bot e a do provedor.
   * **Os dois esgotados:** avisa o chat com a frase de cota esgotada (coleção 2a, aviso global) e ignora os pedidos em silêncio até o reset.

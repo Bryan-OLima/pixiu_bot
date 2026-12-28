@@ -47,7 +47,7 @@ Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE`
 | :--- | :--- | :--- | :--- |
 | **Pedidos** | Sessão | Total e quebra: OK, Cooldown, Negados, Mod/Cota | Eventos de estatística (`outcome`) |
 | **Cota Gemini** | Hoje | Chamadas hoje / limite diário, com barra e %. Abaixo: chamadas, erros (429, timeout) e latência média **da sessão** | Contador diário (`data/usage.json`), limite (`limits.json`) e tentativas (`attempts`) do Gemini |
-| **Orçamento Groq (fallback)** | Hoje | Tokens hoje / limite diário de tokens, com barra e %. Abaixo: fallbacks da sessão, erros (429 e timeout) e latência | Contador diário (`data/usage.json`), limite (`limits.json`) e tentativas (`attempts`) da Groq |
+| **Orçamento Groq (fallback)** | Hoje | Uso hoje / limite diário **na unidade configurada** (hoje: pedidos, 100/dia; a imagem mostra tokens), com barra e %. Abaixo: fallbacks da sessão, erros (429 e timeout) e latência | Contador diário (`data/usage.json`), limite (`limits.json`) e tentativas (`attempts`) da Groq |
 | **Consumo de tokens** | Sessão | Entrada e saída totais, e a entrada por provedor. "Sem texto salvo" | `tokensIn`, `tokensOut` e `provider` de cada tentativa (`attempts`) |
 | **Linha do tempo** | Sessão | Barras a cada 15 min, empilhadas por provedor (Gemini e Groq) | `ts` e `provider` das tentativas |
 | **Comandos respondidos** | Sessão | Rosca por ação, só respostas efetivamente enviadas | `action`, `outcome` |
@@ -62,7 +62,7 @@ Definições:
 * **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
 * **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
-* Os valores dos limites (60s, 45s/20s, 5/min, 500 RPD, 200k TPD), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
+* Os valores dos limites (60s, 45s/20s, 5/min, RPD do Gemini, 100 RPD da Groq), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
 
 ### 3.3 Linhas do cartão de bloqueios
 1. Cooldowns, com detalhe (usuário · ação · global).
