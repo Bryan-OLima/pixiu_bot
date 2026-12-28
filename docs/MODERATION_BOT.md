@@ -30,12 +30,14 @@ Em `config/messages.json`, uma lista de frases **por persona** (a chave é o `Id
 
 ## 4. Página de alertas
 Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha da dashboard.
-* Pensada para ficar **sempre aberta**, no PC ou em um celular velho dedicado, com a tela ligada.
-* Tempo real, com aviso sonoro e vibração quando chega algo novo.
+* Aberta no PC ou no celular, como uma página comum. **Sem exigência de tela ligada** (sem Wake Lock): a tela segue o próprio aparelho (decisão do streamer, 28/12/2026).
+* Tempo real, com aviso sonoro e vibração (onde o aparelho suportar) quando chega algo novo.
+* **Botão "Ativar som"** ao abrir a página: os navegadores bloqueiam áudio até um toque na página. Enquanto ninguém tocar, aparece a faixa "som desativado".
+* Sem notificações do navegador e sem HTTPS na primeira versão (acesso por `http://IP:PORTA` na rede local).
 * **Som do nível 1 uma vez por usuário a cada 1 hora** (decisão do streamer, 28/12/2026; configurável). O primeiro nível 1 de um usuário apita; os seguintes, na 1 hora seguinte, chegam **sem som**. Nada mais muda: o bot continua atendendo a pessoa normalmente, os pedidos de nível 1 continuam barrados em silêncio e **todos são registrados**. É só para evitar spam de alerta. Fica em memória: reiniciar o bot zera o prazo.
 * Lista: fila de aprovação, bloqueios automáticos do nível 1, xingamentos comuns na entrada e ocorrências recentes.
-* Botões: **Aprovar**, **Rejeitar** e **Barrar usuário**.
-* Limitação: só notifica enquanto a página está aberta e a tela ligada.
+* Botões: **Aprovar**, **Rejeitar** e **Marcar usuário**.
+* Limitação: só avisa enquanto a página está aberta.
 
 ## 5. Registro de moderação
 Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`, uma linha por ocorrência. O arquivo **só recebe linhas novas** (append); nada é reescrito. Schema revisado em 28/12/2026 (decisão do streamer).
@@ -52,7 +54,7 @@ Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`,
 | `action` / `persona` | `pergunta` / `narrador` | |
 | `request` | Texto que o usuário enviou ao bot | |
 | `response` | Resposta gerada pela IA, ou `null` | `null` quando não houve chamada (entrada) |
-| `ref` | id do item barrado | Só no tipo `manual` |
+| `ref` | id do item marcado | Só no tipo `manual` |
 | `note` | observação opcional | Só no tipo `manual` |
 
 **Tipos (`type`):**
@@ -64,10 +66,10 @@ Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`,
 | `review_pending` | Item entrou na fila de aprovação |
 | `review_approved` / `review_rejected` / `review_expired` | Decisão de um item da fila |
 | `queue_full` | Fila cheia: item recusado na hora |
-| `manual` | Barragem manual pela página de alertas |
+| `manual` | Marcação manual pela página de alertas (botão "Marcar usuário") |
 
 * **Ciclo de vida de um item da fila:** duas linhas com o **mesmo `id`**: `review_pending` ao entrar e uma de `review_approved`, `review_rejected` ou `review_expired` na decisão. O estado da fila é reconstruído lendo o arquivo: item com `review_pending` sem decisão está pendente. Assim nada se perde se o bot cair.
-* **Busca por id:** os itens da sessão atual ficam em memória. Para itens antigos (ex.: "Barrar usuário" num item de outra sessão), o bot procura nos arquivos de `data/moderation/`. O custo é desprezível (30 dias de arquivos pequenos).
+* **Busca por id:** os itens da sessão atual ficam em memória. Para itens antigos (ex.: "Marcar usuário" num item de outra sessão), o bot procura nos arquivos de `data/moderation/`. O custo é desprezível (30 dias de arquivos pequenos).
 * Os campos `decision` e `text` da versão anterior foram removidos: repetiam o `type` e o `request`/`response`.
 
 * **Guarda o texto**, de propósito: é a prova para punir depois. É uma exceção à regra de "sem texto" das estatísticas, que continuam sem texto ([STATS_BOT.md](STATS_BOT.md)).
@@ -75,8 +77,8 @@ Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`,
 * **Fica só no PC.** Não entra no botão "Enviar relatório" nem em nenhum repositório (`data/` no `.gitignore`). Assim o prazo de retenção vale de verdade, sem cópia no histórico do git. O custo é perder o registro se o PC for formatado.
 * Aprovações também são registradas (`review_approved`), para ter o histórico completo do que passou pela fila.
 
-## 6. Barrar manualmente
-Cada item da página de alertas tem o botão **Barrar usuário**. Qualquer barragem manual grava um registro `manual` com o usuário, o texto do item e uma observação opcional. Ver o chat ao vivo para barrar qualquer mensagem fica no [ROADMAP_BOT.md](ROADMAP_BOT.md).
+## 6. Marcar usuário manualmente
+Cada item da página de alertas tem o botão **Marcar usuário** (antes "Barrar usuário"; renomeado em 28/12/2026 para não parecer punição). Ele **não pune nem bane**: só grava um registro `manual` com o usuário, o texto do item e uma observação opcional, para a moderação do canal decidir depois, na Twitch. Ver o chat ao vivo para marcar qualquer mensagem fica no [ROADMAP_BOT.md](ROADMAP_BOT.md).
 
 ## 7. Dois arquivos com o nome do usuário
 * **Estatísticas:** nome só para o ranking de quem mais fala com o bot.

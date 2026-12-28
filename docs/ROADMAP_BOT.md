@@ -19,7 +19,7 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
 ## Moderação
-* **Ver o chat ao vivo** na página de alertas, para barrar manualmente qualquer mensagem, não só as sinalizadas.
+* **Ver o chat ao vivo** na página de alertas, para marcar manualmente qualquer mensagem, não só as sinalizadas.
 * **Timeout automático** depois de N ocorrências do mesmo usuário (hoje o bot só registra e avisa).
 * **Alerta com a tela apagada**, via app Android nativo (APK).
 

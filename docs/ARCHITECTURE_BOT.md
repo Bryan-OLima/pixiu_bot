@@ -228,7 +228,7 @@ Conteúdo do `settings.json`:
 * **Sessão:** identificador aleatório em cookie `HttpOnly` e `SameSite=Strict`. Guardada em `data/auth/sessions.json` (só o hash do identificador), então sobrevive ao reinício do bot. Duração de **30 dias**, renovada a cada uso.
 * **Tentativas erradas:** no máximo 5 por IP a cada 15 minutos, com bloqueio temporário e registro no log.
 * **Recuperação de senha:** só local, no PC. `npm run set-password` pede a nova senha (entrada oculta), grava o novo hash no `.env` e apaga `sessions.json`, o que desloga todos os aparelhos. Serve também para definir a senha inicial. Não há recuperação remota nem por e-mail.
-* **Requisições que alteram estado** (aprovar, rejeitar, barrar, encerrar) exigem sessão válida e conferem a origem da requisição (proteção contra CSRF).
+* **Requisições que alteram estado** (aprovar, rejeitar, marcar usuário, encerrar) exigem sessão válida e conferem a origem da requisição (proteção contra CSRF).
 * **APK futuro:** a API também aceita `Authorization: Bearer <token>`, e o login devolve o token.
 * **Encerrar o bot:** modal de confirmação avisando que o bot vai gravar tudo e fechar sem reiniciar. Não pede a senha de novo.
 * **Página de alertas:** mostra aviso visual e sonoro ao perder a conexão ou a sessão, e reconecta sozinha.

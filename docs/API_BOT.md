@@ -194,10 +194,10 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 ### `POST /api/alerts/:id/reject`
 Envia ao chat uma frase de recusa da persona. `200 { "ok": true }`.
 
-### `POST /api/alerts/:id/block-user`
-Registra uma barragem **manual** (tipo `manual`) com o usuário e o texto do item. Aceita `{ "note": "opcional" }`. Vale para itens de qualquer lista (fila, bloqueios ou entrada). O registro novo leva `ref` com o id do item barrado. `200 { "ok": true }`.
+### `POST /api/alerts/:id/mark-user`
+Botão "Marcar usuário". Registra uma marcação **manual** (tipo `manual`) com o usuário e o texto do item; não pune ninguém. Aceita `{ "note": "opcional" }`. Vale para itens de qualquer lista (fila, bloqueios ou entrada). O registro novo leva `ref` com o id do item marcado. `200 { "ok": true }`.
 * O bot **não pune** ninguém: isto só grava o registro para o streamer agir depois, na Twitch.
-* Não decide a fila: são ações independentes. Funciona também em itens **já decididos ou expirados** (enquanto o id existir no registro), então nunca devolve `409`. Em um item pendente, o front pode chamar `block-user` e `reject` em qualquer ordem.
+* Não decide a fila: são ações independentes. Funciona também em itens **já decididos ou expirados** (enquanto o id existir no registro), então nunca devolve `409`. Em um item pendente, o front pode chamar `mark-user` e `reject` em qualquer ordem.
 
 Erros: as três rotas devolvem `404 not_found` (id inexistente). Só `approve` e `reject` devolvem `409 already_resolved` (o item já foi decidido ou expirou: o front remove o cartão e avisa).
 
@@ -228,7 +228,7 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | GET | `/api/alerts/stream` | Alertas | Sim |
 | POST | `/api/alerts/:id/approve` | Alertas | Sim |
 | POST | `/api/alerts/:id/reject` | Alertas | Sim |
-| POST | `/api/alerts/:id/block-user` | Alertas | Sim |
+| POST | `/api/alerts/:id/mark-user` | Alertas | Sim |
 | POST | `/api/logout` | Dashboard (Encerrar bot) | Sim |
 | POST | `/api/report` | Dashboard | Sim |
 
