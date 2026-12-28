@@ -115,6 +115,8 @@ Cada ação define um `replyStyle`:
 Qualquer pessoa do chat pode sair das interações com o bot, independentemente de papel:
 * **`!ignorar`**: entra na lista `data/optout.json`. O bot passa a ignorar as marcações dessa pessoa, tira as mensagens dela do buffer e não a cita em resumos nem a conta nos rankings. O bot confirma uma vez (ver [MESSAGES_BOT.md](MESSAGES_BOT.md)).
 * **`!voltar`**: sai da lista.
+* Os comandos valem só como **primeira palavra** da mensagem (`!ignorar`, `!voltar`), sem diferenciar maiúsculas.
+* **Formato do arquivo** (marco 2, 28/12/2026): `{ "users": { "<id da Twitch>": "<nome>" } }`. A chave é o id, porque o nome pode mudar; o nome fica só para facilitar a leitura à mão. Gravação atômica.
 * A mudança vale na hora; a confirmação sai no máximo 1 vez a cada 5 minutos por usuário, e comando repetido é ignorado em silêncio ([MESSAGES_BOT.md](MESSAGES_BOT.md), seção 6).
 * Não consome cota de IA. Quem está na lista é **ignorado por completo**, inclusive pelos filtros; a moderação dessa pessoa fica com o canal, na Twitch.
 
