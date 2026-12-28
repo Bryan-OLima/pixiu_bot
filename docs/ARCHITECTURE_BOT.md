@@ -54,7 +54,7 @@ Decisão do streamer (28/12/2026). Modelos que raciocinam gastam tokens do mesmo
 Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_tokens` na seção 8.
 
 ## 5. Execução, Plataforma e Conta
-* **Onde roda:** localmente no PC gamer, numa janela de terminal (ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)). O impacto é desprezível (só rede e ~50 mensagens em memória). Migração para o moto g8 está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
+* **Onde roda:** localmente no PC gamer, numa janela de terminal (ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)). O impacto é desprezível (só rede e ~25 mensagens em memória). Migração para o moto g8 está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
 * **Plataforma:** apenas Twitch por enquanto. Kick fica no roadmap.
 * **Conta:** conta própria da Twitch chamada **`Pixiu_bot`**, com token OAuth dedicado e permissão de moderador no canal (isenta do limite mais restrito de mensagens por segundo da Twitch). O bot só reconhece a marcação `@Pixiu_bot` (sem diferenciar maiúsculas). Sem apelido por enquanto.
 * **Regras de conduta:** o bot não responde a si mesmo nem a outros bots.
@@ -93,7 +93,16 @@ Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implíc
 ## 8. Limites de Uso
 > Valores iniciais, baseados nas cotas da seção 3. Confirmar os limites atuais dos provedores antes de fechar, pois mudam.
 
-O gargalo é a Groq no fallback (~8.000 TPM). Um resumo com 50 mensagens usa cerca de 1.650 tokens. Resumo, vibe e enquete têm cooldown próprio de 45s, então no máximo ~4 chamadas pesadas por minuto (~6.600 tokens). Somadas a 1 chamada leve (explica ou pergunta, ~400 tokens) para completar o teto global de 5, o pior caso fica em ~7.000 TPM, abaixo do limite.
+O gargalo é a Groq no fallback (~8.000 TPM). Revisado em 28/12/2026 (decisão do streamer): a conta antiga supunha mensagens curtas, e uma mensagem da Twitch pode ter até 500 caracteres. Agora o tamanho da entrada tem teto fixo:
+* **Cada mensagem é cortada em 150 caracteres** ao entrar no buffer.
+* **Resumo:** últimas 25 mensagens, sem teto extra (25 × 150 ≈ 4.100 caracteres no pior caso).
+* **Vibe e enquete:** últimas 20 mensagens, até **2.500 caracteres** somados (as mais recentes até encher o teto).
+
+Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as chaves):
+* Resumo ≈ 1.200 tokens de buffer + ~150 de prompt + ~150 de saída ≈ **1.500**.
+* Vibe ou enquete ≈ 700 + 150 + 100 ≈ **950**.
+* Com cooldown de 45s, cada ação pode rodar **2 vezes** em 60s; quem limita é o teto global de 5. Pior combinação: 2 resumos + 3 vibes/enquetes ≈ **5.900 TPM**, abaixo dos 8.000, com margem de ~2.000 para a folga de raciocínio (seção 3.1).
+* **Teste pendente ao criar as chaves:** medir caracteres por token reais e confirmar se a Groq conta os tokens de saída (incluindo raciocínio) no TPM. Registrar o resultado aqui.
 
 | Camada | Valor | Observação |
 | :--- | :--- | :--- |
@@ -102,7 +111,7 @@ O gargalo é a Groq no fallback (~8.000 TPM). Um resumo com 50 mensagens usa cer
 | **Por comando: explica e pergunta** | 20s | Chamadas pequenas, sem buffer |
 | **Global** | 5 chamadas por minuto | Em 4h, o teto de 5 por minuto permitiria até ~1.200 chamadas, mais do que o limite diário provável do Gemini grátis (~500). Quem segura isso é o orçamento diário abaixo |
 
-* **Buffer:** o chat é coletado continuamente em memória (sem chamar API). Só quando alguém aciona o bot, ele lê as últimas N mensagens daquele momento: 50 (resumo), 30 (vibe e enquete).
+* **Buffer:** o chat é coletado continuamente em memória (sem chamar API). Só quando alguém aciona o bot, ele lê as últimas N mensagens daquele momento: 25 (resumo), 20 (vibe e enquete, até 2.500 caracteres). Valores em `config/actions.json` (`historySize` e `maxChars`).
 * **Tamanho máximo da pergunta:** 200 caracteres.
 * **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
 * Um pedido precisa passar pelas três camadas de cooldown.

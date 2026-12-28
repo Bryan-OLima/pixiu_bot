@@ -42,10 +42,10 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** fixar `thinkingBudget: 0` no Gemini e `reasoning_effort: low` (ou modelo sem raciocínio) na Groq. Resposta cortada: enviar até a última frase completa. Bloqueio de segurança: tratar como "resposta barrada" (coleção 3), sem fallback.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seções 3.1 (com testes pendentes ao criar as chaves) e 8.
 
-### [ ] 5. Conta de tokens por minuto não se sustenta
+### [x] 5. Conta de tokens por minuto não se sustenta
 * `ARCHITECTURE_BOT.md` (seção 8) estima ~1.650 tokens por resumo de 50 mensagens, supondo mensagens curtas. Uma mensagem da Twitch pode ter até 500 caracteres: 50 mensagens longas dão ~7.000 tokens, e um único resumo estoura os ~8.000 TPM da Groq.
 * **Sugestão:** limitar cada mensagem no buffer (por exemplo, 150 caracteres) e refazer a conta com esse teto.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/SPECS_BOT.md` (ações e `config/actions.json`).
 
 ### [ ] 6. Opt-out e permissão vêm antes do filtro e furam a moderação
 * No fluxo do `SPECS_BOT.md` ("Fluxo Técnico"), o opt-out (passo 2) e a permissão (passo 4) vêm antes do filtro de entrada (passo 5).
