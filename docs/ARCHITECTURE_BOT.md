@@ -72,7 +72,7 @@ Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_t
 }
 ```
 Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implícito em todas as ações).
-* **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**. Pedidos repetidos são ignorados em silêncio, para não gerar spam.
+* **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**, e no máximo **1 frase a cada 10s somando todos os usuários** (vale também para a frase de cota esgotada). Pedidos repetidos e o excedente são ignorados em silêncio, para não gerar spam. Limites de todas as coleções em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Cota esgotada ou falha dos dois provedores:** usa uma coleção própria, separada da do cooldown.
 * **Resposta barrada pelo filtro de saída:** usa uma terceira coleção.
 * **Pedido segurado para análise** (ofensa do nível 2 na entrada): usa uma quarta coleção.

@@ -4,6 +4,13 @@ Frases prontas, sem chamada de IA. O bot sorteia uma da coleção correspondente
 
 Variáveis: `{usuario}` (`@` seguido do nome de exibição de quem pediu) e `{segundos}` (tempo restante do cooldown, arredondado para cima).
 
+**Limites de envio** (decisão do streamer, 28/12/2026). Valores na configuração geral:
+| Coleção | Limite |
+| :--- | :--- |
+| 1. Cooldown e 2. Cota esgotada | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
+| 3. Resposta barrada, 4. Recusa e 5. Pedido em análise | Sem teto extra: já são limitadas pela API (5 por minuto) ou pela fila (no máximo 5 itens) |
+| 6. Opt-out | Confirmação no máximo **1 vez a cada 5 minutos por usuário** (ver seção 6) |
+
 ---
 
 ## 1. Cooldown (qualquer uma das três camadas)
@@ -73,5 +80,9 @@ Enviada quando o pedido contém um termo de `ofensas` (nível 2) e vai para a fi
 3. Segura aí, {usuario}, pedido na fila de inspeção. Aguarde o veredito.
 
 ## 6. Opt-out
+* A mudança na lista **sempre vale na hora**, a cada comando.
+* A confirmação no chat sai no máximo 1 vez a cada 5 minutos por usuário: quem alterna sem parar muda de estado, mas não gera spam.
+* Comando repetido (`!ignorar` de quem já está na lista, `!voltar` de quem não está): silêncio, nada muda.
+
 * `!ignorar`: Beleza, {usuario}, a partir de agora eu te ignoro. Pra voltar, digite !voltar.
 * `!voltar`: Bem-vindo de volta, {usuario}! Pode me chamar quando quiser.

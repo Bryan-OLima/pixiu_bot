@@ -83,12 +83,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** aceitar a tag só no fim da mensagem, ou só depois de `com`, ou só numa forma fixa ("como narrador", "com raiva"). Revisar as tags para evitar substantivos comuns.
 * **Decisão:** resolvido em 28/12/2026 (tag só no fim da mensagem; `rpg` e `velho` mantidas de propósito; pedido de persona retirado do texto enviado à IA). Ver `docs/PERSONAS_BOT.md`, "Escolha da persona".
 
-### [ ] 10. Mensagens fixas viram spam no total
+### [x] 10. Mensagens fixas viram spam no total
 * O limite é "uma vez por usuário durante a janela". Com 20 pessoas batendo no cooldown global, saem 20 frases seguidas.
 * `!ignorar` e `!voltar` alternados não têm cooldown: o bot responde a cada mensagem.
 * Não está definido o que acontece com `!ignorar` vindo de quem já está na lista.
 * **Sugestão:** teto global para frases fixas (ex.: no máximo 1 a cada 10s). Cooldown por usuário no opt-out. Repetição do mesmo comando: silêncio.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (teto global de 1 frase a cada 10s para cooldown e cota; confirmação de opt-out no máximo 1 vez a cada 5 min por usuário). Ver `docs/MESSAGES_BOT.md`, "Limites de envio" e seção 6.
 
 ### [ ] 11. Regras de cooldown incompletas
 * Um pedido barrado no cooldown global inicia o cooldown individual?
