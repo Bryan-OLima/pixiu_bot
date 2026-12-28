@@ -108,11 +108,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** depois de um `429` ou de N timeouts seguidos, marcar o Gemini como indisponível por alguns minutos e ir direto à Groq.
 * **Decisão:** resolvido em 28/12/2026 (pausa automática nos dois provedores; `429` → `retry-after` ou 2 min; 3 falhas seguidas → 2 min; os dois em pausa → frase de falha na hora). Ver `docs/ARCHITECTURE_BOT.md`, seção 3.
 
-### [ ] 14. Buffer sem mínimo e sem idade máxima
+### [x] 14. Buffer sem mínimo e sem idade máxima
 * Logo depois de iniciar, o buffer está vazio. Num chat lento, 50 mensagens podem cobrir horas.
 * Sem regra, o resumo sai inventado ou velho, e ainda gasta API.
 * **Sugestão:** mínimo de mensagens (ex.: 10) e idade máxima (ex.: 15 min). Abaixo do mínimo, responder com uma frase fixa, sem chamar a API.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (idade máxima de 15 min; mínimo de 8 mensagens no resumo e 5 em vibe/enquete; frase "chat parado" por persona; consome o cooldown). Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/MESSAGES_BOT.md`, seção 7.
 
 ### [ ] 15. Regras de interpretação da mensagem
 * Marcação no meio da frase ("ei @Pixiu_bot resume"): conta? O que é "depois da marcação"?

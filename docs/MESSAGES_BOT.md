@@ -7,7 +7,7 @@ Variáveis: `{usuario}` (`@` seguido do nome de exibição de quem pediu) e `{se
 **Limites de envio** (decisão do streamer, 28/12/2026). Valores na configuração geral:
 | Coleção | Limite |
 | :--- | :--- |
-| 1. Cooldown | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
+| 1. Cooldown e 7. Chat parado | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
 | 2a. Cota esgotada | **Aviso global**, não por usuário: uma vez quando a cota acaba; depois, no máximo **1 vez a cada 15 minutos**, só se alguém continuar pedindo. Os demais pedidos são ignorados em silêncio |
 | 2b. Falha dos provedores | Uma vez por usuário dentro do **cooldown individual dele (60s)** **e** o teto global de 1 frase a cada 10s |
 | 3. Resposta barrada, 4. Recusa e 5. Pedido em análise | Sem teto extra: já são limitadas pela API (5 por minuto) ou pela fila (no máximo 5 itens) |
@@ -91,3 +91,23 @@ Enviada quando o pedido contém um termo de `ofensas` (nível 2) e vai para a fi
 
 * `!ignorar`: Beleza, {usuario}, a partir de agora eu te ignoro. Pra voltar, digite !voltar.
 * `!voltar`: Bem-vindo de volta, {usuario}! Pode me chamar quando quiser.
+
+## 7. Chat parado (por persona)
+Enviada quando resumo, vibe ou enquete são pedidos, mas o buffer tem menos mensagens recentes que o mínimo da ação ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8). Sem chamada de IA. Mesmo formato das recusas (seção 4): frases por persona, com a genérica para persona sem frases próprias. Mesmos limites da coleção 1. Rascunho, a revisar pelo streamer (decisão de 28/12/2026).
+
+**Narrador sarcástico**
+1. Ainda não tem história pra contar, {usuario}. O chat acabou de carregar a fase.
+2. O documentário de hoje ainda não tem material, {usuario}. Volte quando o chat fizer alguma besteira.
+
+**NPC de taverna**
+1. A taverna ainda está vazia, viajante {usuario}. Volte quando os bardos chegarem.
+2. Nenhuma história correu pelas mesas ainda, {usuario}. Pede outra rodada e espera um pouco.
+
+**Velho rabugento**
+1. Resumir o quê, {usuario}? Ninguém falou nada ainda. No meu tempo o chat pelo menos reclamava.
+2. Quieto demais por aqui, {usuario}. Volta quando esse povo abrir a boca.
+
+**Genérica (persona sem frases próprias)**
+1. Ainda não tem história pra contar, {usuario}. O chat acabou de carregar a fase.
+2. O chat tá mais quieto que save point, {usuario}. Conversem mais um pouco e me chama de novo!
+3. Pouca mensagem por aqui, {usuario}. Me dá mais uns minutinhos de conversa.

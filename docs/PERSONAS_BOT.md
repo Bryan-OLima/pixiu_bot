@@ -50,6 +50,7 @@ Cada persona define o tom das respostas. A persona escolhida (a pedida na mensag
 * **Como a persona chega na IA:** pelo `systemPrompt` (prompt da persona + prompt da ação). O pedido de persona (`como narrador`) é **retirado** do texto enviado à IA, que recebe só o pedido (`explica isso?`). Evita que a IA confunda o pedido e economiza tokens.
 * **Padrão:** sem tag, vale a persona padrão.
 * **Só personas cadastradas:** o usuário escolhe entre as personas desta lista, nunca define o tom livremente. Isso evita que alguém peça um tom ofensivo.
+* **Frases fixas por persona:** além do `systemPrompt`, cada persona pode ter frases próprias que não passam pela IA: recusa (coleção 4) e chat parado (coleção 7) de [MESSAGES_BOT.md](MESSAGES_BOT.md). Sem frases próprias, usa a genérica.
 * **Regras de segurança comuns:** o filtro de saída e as instruções contra injeção de prompt valem para todas as personas.
 
 ## Persona padrão

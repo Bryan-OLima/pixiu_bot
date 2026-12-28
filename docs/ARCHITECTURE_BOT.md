@@ -126,12 +126,18 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | **Global** | 5 chamadas por minuto | Em 4h, o teto de 5 por minuto permitiria até ~1.200 chamadas, mais do que o limite diário provável do Gemini grátis (~500). Quem segura isso é o orçamento diário abaixo |
 
 * **Buffer:** o chat é coletado continuamente em memória (sem chamar API). Só quando alguém aciona o bot, ele lê as últimas N mensagens daquele momento: 25 (resumo), 20 (vibe e enquete, até 2.500 caracteres). Valores em `config/actions.json` (`historySize` e `maxChars`).
+* **Idade máxima e mínimo de mensagens** (decisão do streamer, 28/12/2026):
+  * Só contam mensagens dos **últimos 15 minutos** (`maxAgeMin`); as mais antigas são descartadas na leitura, mesmo que caibam no `historySize`.
+  * **Mínimo** de mensagens válidas (`minMessages`): **8** no resumo, **5** em vibe e enquete.
+  * Abaixo do mínimo, o bot **não chama a IA** e responde com a frase "chat parado" da persona (coleção 7 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). Vale também logo depois de iniciar, com o buffer vazio.
+  * A verificação fica **depois dos cooldowns e da cota** ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), então o pedido **consome o cooldown**: ninguém fica repetindo o pedido com o chat parado.
+  * Não vale para `explica` e `pergunta`, que não leem o buffer.
 * **Tamanho máximo da pergunta:** 200 caracteres.
 * **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
 * Um pedido precisa passar pelas três camadas de cooldown.
 * **Regras dos cooldowns** (decisão do streamer, 28/12/2026):
   * **Só o pedido que passa pelas três camadas inicia os cooldowns.** Pedido barrado (em qualquer camada) não inicia nem estende nada.
-  * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~8s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 8) também já consumiu o cooldown.
+  * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~8s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 9) também já consumiu o cooldown.
   * **Broadcaster:** isento do cooldown individual e do por ação, mas **conta no global** (que protege o TPM da Groq).
   * **Mods:** sem isenção.
 * **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md).
