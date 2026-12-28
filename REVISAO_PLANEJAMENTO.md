@@ -229,8 +229,8 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** tela ou rota simples de busca por usuário nos últimos 30 dias. Renomear para "Registrar ocorrência" e `POST /api/shutdown`.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/API_BOT.md`, seções 5 e 6, e `docs/MODERATION_BOT.md`, seções 4 e 6.
 
-### [ ] 31. Repositório de relatórios
+### [x] 31. Repositório de relatórios
 * `data/` está no `.gitignore` do repositório de código. Não está definido onde fica o repositório de relatórios: repositório dentro de outro, clone separado, caminho no `.env`?
 * Nomes de quem deu opt-out continuam nos relatórios antigos já enviados.
 * Já em aberto (não é buraco novo): envio síncrono ou em segundo plano e mensagens de erro reais.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/STATS_BOT.md`, seção 3.1.

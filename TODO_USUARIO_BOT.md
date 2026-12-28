@@ -44,7 +44,11 @@
 
 ## Para depois
 
-- [ ] **7. Criar o repositório privado de relatórios** no GitHub, quando chegarmos ao botão "Enviar relatório".
+- [ ] **7. Criar o repositório privado de relatórios** no GitHub, quando chegarmos ao botão "Enviar relatório" (marco 7 do MVP).
+  * Repositório **privado**.
+  * Clonar no PC **fora da pasta do código** (ex.: uma pasta `pixiu_reports` ao lado de `Bot/`).
+  * Pôr o caminho do clone em `REPORTS_REPO_PATH` no `.env`. O envio usa o login do git que já está no PC; nenhum token vai para o `.env`.
+  * Detalhes em `STATS_BOT.md`, seção 3.1.
 - [ ] **8. Escolher a senha da dashboard** quando o código existir (a IA explica como gerar o hash).
 - [x] **9. Comentar a observação sobre o uso dos prompts para treino pelos provedores.** Feito: o streamer assina o Google AI Pro. Ver `ARCHITECTURE_BOT.md`, seção 3.
 - [ ] **10. Verificar os créditos do Google AI Pro no AI Studio.** Conferir se o resgate de créditos está disponível para a sua conta no Brasil e qual é o valor atual. Só resgatar se a cota grátis não bastar.

@@ -68,6 +68,12 @@ Tudo roda localmente, em um único processo (o bot), sem nuvem e sem Netlify.
 * **O repositório deve ser privado**, porque os arquivos têm nomes de usuários (para o ranking). Em repositório público, esses nomes ficariam expostos.
 * Se o envio falhar, os arquivos continuam locais e nada se perde.
 * **Só `data/stats/` é enviada.** O registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md)) nunca entra no envio.
+* **Onde fica o repositório** (decisão do streamer, 28/12/2026): um **clone separado, fora da pasta do código**, de um repositório **privado** no GitHub. O caminho vem da variável `REPORTS_REPO_PATH` do `.env`.
+* **Como envia:** copia os arquivos de `data/stats/` para esse clone, faz commit e push. Nunca copia `data/moderation/`, `data/optout.json` nem outro arquivo.
+* **Credenciais:** as do git já configurado no PC. **Nenhum token no `.env`** nem no bot.
+* **Opt-out:** a cada envio, antes do commit, o nome de quem deu opt-out vira `null` em todos os arquivos copiados. O histórico do git não é reescrito (commits antigos podem conter o nome); aceitável porque o repositório é privado.
+* **Envio síncrono:** a chamada espera o fim (contrato em [API_BOT.md](API_BOT.md)), com `409` se já houver envio em andamento.
+* **Sem configuração:** se `REPORTS_REPO_PATH` não existir ou não for um repositório git, o botão aparece desabilitado com o aviso "repositório de relatórios não configurado". O bot funciona normalmente.
 
 ## 4. SQLite
 Não é necessário agora. Um arquivo SQLite é um binário: no git ele gera conflitos e não mostra diferenças, o que complica o envio pelo botão. Se os JSONL ficarem pesados, a dashboard pode importá-los para SQLite localmente, sem mexer no formato da coleta.

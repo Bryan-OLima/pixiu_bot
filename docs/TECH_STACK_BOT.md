@@ -88,5 +88,5 @@ Diferentes das estatísticas e da moderação: registram o funcionamento do bot,
 ## 7. Ainda a decidir
 * **Telas:** todas desenhadas e documentadas em [FRONTEND_BOT.md](FRONTEND_BOT.md).
 * **Estrutura do `limits.json`:** depois de estudar o funcionamento de cada provedor.
-* **Dependências do botão "Enviar relatório":** adiado até o ambiente de produção. A máquina de desenvolvimento atual não usa o git do streamer.
+* **Dependências do botão "Enviar relatório":** decidido em 28/12/2026 ([STATS_BOT.md](STATS_BOT.md), seção 3.1): clone separado do repositório privado, caminho em `REPORTS_REPO_PATH` no `.env`, credenciais do git do PC. Falta só o streamer criar o repositório e o clone.
 * **Contrato da API (endpoints):** definido em [API_BOT.md](API_BOT.md). O login está definido em [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 13.

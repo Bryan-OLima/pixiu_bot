@@ -212,12 +212,13 @@ Erros: as três rotas de ação (`approve`, `reject`, `mark-user`) devolvem `404
 Renomeada de `/api/logout` em 28/12/2026 (decisão do streamer), porque o nome antigo sugeria só deslogar. Esta rota **desliga o bot**. Apaga a sessão do aparelho que pediu (as dos outros aparelhos continuam válidas para quando o bot voltar), grava o que estiver pendente e fecha o bot com código de saída 0 (o supervisor **não** reinicia). Responde `200 { "ok": true }` **antes** de fechar. Depois disso a API deixa de responder, e o front mostra a tela "bot fora do ar".
 
 ### `POST /api/report`
-Faz commit e push de `data/stats/` para o repositório privado. Só `data/stats/`, nunca `data/moderation/`.
+Copia `data/stats/` para o clone do repositório privado (`REPORTS_REPO_PATH`), troca por `null` os nomes de quem deu opt-out e faz commit e push. Só `data/stats/`, nunca `data/moderation/`. Detalhes em [STATS_BOT.md](STATS_BOT.md), seção 3.1.
+* `503 { "error": "report_not_configured" }` se `REPORTS_REPO_PATH` não existir (o front já mostra o botão desabilitado).
 * `200 { "ok": true, "sentAt": "2026-12-23T21:40:00Z" }`
 * `500 { "error": "report_failed", "message": "Falha ao enviar. Veja o terminal do bot.", "detail": "git push recusado (sem acesso ao repositório)" }`
 * `409 { "error": "report_busy" }` se já houver um envio em andamento.
 
-A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Se o ambiente de produção exigir outro comportamento (por exemplo, envio em segundo plano), este contrato muda.
+A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Envio síncrono confirmado em 28/12/2026.
 
 ## 7. Resumo das rotas
 

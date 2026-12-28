@@ -177,7 +177,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * Formato, campos e privacidade em [STATS_BOT.md](STATS_BOT.md).
 
 ## 11. Segredos e Configuração
-* **Segredos em `.env`**, nunca versionado (`.gitignore`). Variáveis previstas: `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_CHANNEL`, `BROADCASTER_USER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `DASHBOARD_PASSWORD_HASH`, `PORT` e `LOG_LEVEL`. Os tokens da Twitch (que se renovam) ficam em `data/auth/tokens.json`, não no `.env`.
+* **Segredos em `.env`**, nunca versionado (`.gitignore`). Variáveis previstas: `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TWITCH_CHANNEL`, `BROADCASTER_USER`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `DASHBOARD_PASSWORD_HASH`, `PORT`, `LOG_LEVEL` e `REPORTS_REPO_PATH` (opcional: caminho do clone do repositório privado de relatórios, [STATS_BOT.md](STATS_BOT.md), seção 3.1). Os tokens da Twitch (que se renovam) ficam em `data/auth/tokens.json`, não no `.env`.
 * **`.env.example` versionado**, só com os nomes das variáveis, sem valores.
 * **Senha da dashboard:** o `.env` guarda o **hash** da senha, não o texto. O bot compara o hash do que foi digitado. Não há validação externa: se o `.env` se perder (ex.: formatar o PC), basta criar outro e definir uma nova senha.
 * **Backup dos valores reais:** gerenciador de senhas do streamer. As chaves de API e o token da Twitch podem ser regenerados nos provedores.
