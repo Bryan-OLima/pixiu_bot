@@ -122,12 +122,12 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * Palavras-chave dentro de pergunta ("qual o **resumo** do lore de Elden Ring?" vira a ação resumo do chat; "como tá o **clima** em SP?" vira vibe).
 * **Decisão:** resolvido em 28/12/2026 (marcação em qualquer posição; ação e persona no texto inteiro antes do corte em 200; resumo/vibe/enquete recebem só o buffer; palavra-chave em pergunta aceita como limitação). Ver `docs/ARCHITECTURE_BOT.md`, seção 7.
 
-### [ ] 16. Fila de aprovação
+### [x] 16. Fila de aprovação
 * O que acontece com os itens pendentes ao encerrar ou reiniciar o bot?
 * Fila cheia: qual `outcome` é gravado? Alguma frase é enviada ao chat?
 * Os `systemPrompt` não dizem "não use palavrões". O rabugento vai xingar, e a maioria dos itens deve expirar enquanto o streamer joga.
 * **Sugestão:** pendentes ao encerrar viram `review_expired` sem mensagem ao chat. Fila cheia grava `review_rejected` (ou novo `queue_full`) e envia recusa. Acrescentar "sem palavrões" aos prompts das ações e personas.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (pendentes expiram em silêncio no encerramento e na queda; fila cheia → recusa da persona e `queue_full`; regra base comum em todos os prompts, sem proibir palavrões, mas proibindo ofensas). Ver `docs/MODERATION_BOT.md`, seção 2, e `docs/SPECS_BOT.md`, "Configuração das ações".
 
 ### [ ] 17. Evento de estatística com um só `error`
 * Num fallback há duas falhas possíveis (ex.: Gemini por timeout e Groq por `429`), mas o evento tem um único campo `error`.

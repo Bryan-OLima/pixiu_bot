@@ -15,8 +15,11 @@ Quando a resposta da IA contém termo do nível 2 (`ofensas` ou `xingamentos`):
    * **Aprovar:** a resposta original vai ao chat.
    * **Rejeitar:** vai ao chat uma **mensagem de recusa da persona** (ver seção 3), e o caso é registrado como `review_rejected`.
 4. **Sem decisão em 30s** (configurável): expira, é tratada como rejeição (mensagem de recusa) e registrada como `review_expired`.
-5. **Limite da fila:** no máximo 5 itens pendentes (configurável). Acima disso, novos itens são rejeitados na hora.
+5. **Limite da fila:** no máximo 5 itens pendentes (configurável). Acima disso, o item novo é recusado na hora: vai ao chat a **recusa da persona** (seção 3), e o caso é registrado como `queue_full` (registro de moderação e estatística). Vale para os dois tipos de item (resposta da IA e pedido com `ofensas`).
 6. Os cooldowns continuam valendo enquanto o item espera.
+7. **Encerramento e queda** (decisão do streamer, 28/12/2026): itens pendentes nunca voltam para a fila (o pedido perdeu o contexto).
+   * **Encerramento** (botão "Encerrar bot" ou `Ctrl+C`): os pendentes são gravados como `review_expired`, **sem mensagem no chat**.
+   * **Queda** (reinício automático): ao iniciar, o bot procura no registro da sessão anterior itens `review_pending` sem decisão e grava `review_expired` para eles, também em silêncio.
 
 Na **mensagem do usuário** (entrada), depende do grupo do nível 2 ([FILTERS_BOT.md](FILTERS_BOT.md), seção 1):
 * **`xingamentos`:** nada é segurado. O bot responde normalmente e o caso aparece só como alerta.

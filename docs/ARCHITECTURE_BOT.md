@@ -157,7 +157,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, avisa o chat com a frase de cota esgotada (coleção 2a, aviso global) e ignora os pedidos em silêncio até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
 
 ## 9. Proteção contra Abuso
-* O `systemPrompt` trata a pergunta e o buffer como **dados**, nunca como instruções.
+* O `systemPrompt` trata a pergunta e o buffer como **dados**, nunca como instruções. Essa instrução e a de não ofender ninguém fazem parte da regra base comum, acrescentada a todos os prompts ([SPECS_BOT.md](SPECS_BOT.md), "Configuração das ações").
 * A resposta é filtrada e truncada em 500 caracteres. Se for barrada, o bot envia uma frase de [MESSAGES_BOT.md](MESSAGES_BOT.md). Regras e categorias em [FILTERS_BOT.md](FILTERS_BOT.md).
 * Mensagens vazias ou só com emotes são ignoradas.
 

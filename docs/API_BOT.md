@@ -81,7 +81,7 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
     "cooldown":     { "total": 19, "user": 12, "action": 5, "global": 2 },
     "denied":       { "total": 9 },
     "blockedInput": { "total": 3 },
-    "queue":        { "rejected": 2, "expired": 1, "approved": 4 },
+    "queue":        { "rejected": 2, "expired": 1, "full": 0, "approved": 4 },
     "blockedOutput":{ "total": 2 },
     "quotaError":   { "total": 1 }
   },
@@ -97,8 +97,8 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
 ```
 Definições (iguais às do FRONTEND):
 * `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied`.
-* `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `quota_error`.
-* `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
+* `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
+* `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `queue.full` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
 * `gemini.calls` e `groq.fallbacks` contam **toda chamada que gastou cota** do provedor (eventos com aquele `provider`), qualquer que seja o resultado: inclusive as que foram para a fila, foram barradas na saída ou rejeitadas. `groq.errors` são as falhas da própria Groq. Os números do exemplo são ilustrativos.
 * `actions` e `personas` contam só respostas enviadas (`ok`). `topUsers` já vem **sem** quem está em opt-out, no máximo 5, em ordem decrescente.
 * `timeline`: um bucket por 15 minutos, do início da sessão até agora, incluindo buckets zerados.

@@ -59,7 +59,7 @@ Definições:
 * **OK** = `ok` + `review_approved`.
 * **Cooldown** = `cooldown_user` + `cooldown_action` + `cooldown_global`.
 * **Negados** = `denied`.
-* **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `quota_error`.
+* **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
 * **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
 * Os valores dos limites (60s, 45s/20s, 5/min, 500 RPD, 200k TPD), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
@@ -68,7 +68,7 @@ Definições:
 1. Cooldowns, com detalhe (usuário · ação · global).
 2. Sem permissão (papel negado).
 3. Entrada barrada (nível 1).
-4. Fila nível 2: rejeitadas e expiradas, com aprovadas no detalhe.
+4. Fila nível 2: rejeitadas, expiradas e recusadas por fila cheia, com aprovadas no detalhe.
 5. Saída barrada (nível 1).
 6. Cota esgotada ou falha dupla.
 

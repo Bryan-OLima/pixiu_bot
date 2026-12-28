@@ -12,7 +12,7 @@ Um **evento por interação com o bot**, sem nenhum texto de mensagem.
 | `ts` | `2026-12-23T21:04:12Z` | Linha do tempo da live |
 | `action` | `resumo`, `vibe`, `explica`, `pergunta`, `enquete` | Comandos mais usados |
 | `persona` | `narrador`, `rabugento` | Personas mais pedidas |
-| `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `quota_error` | Onde o bot está barrando |
+| `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `queue_full`, `quota_error` | Onde o bot está barrando |
 | `provider` | `gemini`, `groq` | Quantas vezes o fallback foi usado |
 | `error` | `429`, `timeout`, `null` | Falhas e limites |
 | `tokensIn` / `tokensOut` | `1480` / `92` | Consumo de cota |
