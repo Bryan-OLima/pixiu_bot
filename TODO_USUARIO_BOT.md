@@ -29,7 +29,7 @@
 - [ ] **4. Revisar frases e personas.**
   * `MESSAGES_BOT.md`: cooldown, cota esgotada, resposta barrada, recusa por persona e opt-out.
   * `PERSONAS_BOT.md`: narrador sarcástico, NPC de taverna e velho rabugento.
-- [ ] **5. Rodar o outro chat com o `INITIAL_SETUP_BOT.md`** para criar o repositório, dentro da pasta `Bot/`.
+- [x] **5. Rodar o outro chat com o `INITIAL_SETUP_BOT.md`** para criar o repositório, dentro da pasta `Bot/`.
 - [x] **6. Gerar as imagens de referência das telas.** Feito: login, dashboard, alertas, celular e estados em `design/`. Spec em `FRONTEND_BOT.md`.
 
 ## Antes da primeira live
