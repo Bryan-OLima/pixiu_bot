@@ -38,6 +38,8 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 * **Reinício automático:** `npm start` chama um script curto que reinicia o bot se ele cair, após 5s de espera. `Ctrl+C` encerra de vez.
 * **Encerramento limpo:** o bot grava o que estiver pendente (estatísticas, contador diário) antes de sair. O caminho recomendado é o botão **"Encerrar bot"** da dashboard (`POST /api/shutdown`, protegido pela senha; encerra a sessão e fecha o bot, ver [API_BOT.md](API_BOT.md)). `Ctrl+C` faz o mesmo, mas é a opção de reserva.
 * **Saída intencional x queda:** o botão encerra com código de saída 0, e o script de reinício **não** reinicia nesse caso. Qualquer outro código é tratado como queda e reinicia o bot.
+* **Erro de configuração ao iniciar** (implementado no marco 1): `.env` ou `config/` inválidos fazem o bot sair com **código 2**, depois de mostrar o erro. O supervisor (`scripts/supervisor.mjs`) **não** reinicia nesse caso, para não entrar em loop; basta corrigir e rodar `npm start` de novo.
+* **Execução:** `npm start` compila (`tsc`, saída em `dist/`) e sobe o supervisor. `npm run start:once` roda uma vez, sem supervisor. O `.env` é lido com `process.loadEnvFile` do Node (sem biblioteca extra); Node **22 ou mais novo** (`engines` do `package.json`).
 * **Cuidados no Windows:**
   * Clicar ou selecionar texto dentro da janela do prompt **pausa o processo** (modo "Seleção Rápida"). Desativar esse modo nas propriedades da janela, ou usar o Windows Terminal. Se o bot parecer travado, aperte `Esc`.
   * Fechar a janela encerra o bot.
