@@ -5,7 +5,7 @@ Como o bot lida com conteúdo problemático e como o streamer decide. Níveis e 
 ---
 
 ## 1. Princípio
-O bot **nunca pune ninguém**. Ele barra, avisa e **registra**. Qualquer punição (timeout, ban) é decisão do streamer, feita depois, com base nos registros.
+O bot **nunca pune ninguém**. Ele barra, avisa e **registra**. Qualquer punição (timeout, ban) é decisão do streamer e da moderação do canal, feita na Twitch, com base nos registros.
 
 ## 2. Fila de aprovação (nível 2 na saída)
 Quando a resposta da IA contém termo do nível 2 (`ofensas` ou `xingamentos`):
@@ -29,6 +29,7 @@ Em `config/refusals.json`, uma lista de frases **por persona** (a chave é o `Id
 Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha da dashboard.
 * Pensada para ficar **sempre aberta**, no PC ou em um celular velho dedicado, com a tela ligada.
 * Tempo real, com aviso sonoro e vibração quando chega algo novo.
+* **Som do nível 1 uma vez por usuário a cada 1 hora** (decisão do streamer, 28/12/2026; configurável). O primeiro nível 1 de um usuário apita; os seguintes, na 1 hora seguinte, chegam **sem som**. Nada mais muda: o bot continua atendendo a pessoa normalmente, os pedidos de nível 1 continuam barrados em silêncio e **todos são registrados**. É só para evitar spam de alerta. Fica em memória: reiniciar o bot zera o prazo.
 * Lista: fila de aprovação, bloqueios automáticos do nível 1, xingamentos comuns na entrada e ocorrências recentes.
 * Botões: **Aprovar**, **Rejeitar** e **Barrar usuário**.
 * Limitação: só notifica enquanto a página está aberta e a tela ligada.

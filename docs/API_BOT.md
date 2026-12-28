@@ -178,6 +178,7 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 | `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
 
 * Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
+* **Exceção para `block.new`:** o som toca só no **primeiro** nível 1 de cada usuário; os seguintes do mesmo usuário ficam **sem som por 1 hora** (configurável). O evento continua chegando e o item aparece na lista normalmente. O evento traz `"sound": true | false`, decidido pelo servidor (ver [MODERATION_BOT.md](MODERATION_BOT.md), seção 4).
 * O front mostra "Sem conexão com o bot. Tentando reconectar..." quando o SSE cai ou o `ping` para de chegar por mais de 45s.
 * Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.
 

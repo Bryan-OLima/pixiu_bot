@@ -115,6 +115,11 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * **Tamanho máximo da pergunta:** 200 caracteres.
 * **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
 * Um pedido precisa passar pelas três camadas de cooldown.
+* **Regras dos cooldowns** (decisão do streamer, 28/12/2026):
+  * **Só o pedido que passa pelas três camadas inicia os cooldowns.** Pedido barrado (em qualquer camada) não inicia nem estende nada.
+  * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~8s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 8) também já consumiu o cooldown.
+  * **Broadcaster:** isento do cooldown individual e do por ação, mas **conta no global** (que protege o TPM da Groq).
+  * **Mods:** sem isenção.
 * **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2 de [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Respostas problemáticas** (decisão do streamer, 28/12/2026):
 

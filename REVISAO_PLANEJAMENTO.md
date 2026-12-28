@@ -90,13 +90,13 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** teto global para frases fixas (ex.: no máximo 1 a cada 10s). Cooldown por usuário no opt-out. Repetição do mesmo comando: silêncio.
 * **Decisão:** resolvido em 28/12/2026 (teto global de 1 frase a cada 10s para cooldown e cota; confirmação de opt-out no máximo 1 vez a cada 5 min por usuário). Ver `docs/MESSAGES_BOT.md`, "Limites de envio" e seção 6.
 
-### [ ] 11. Regras de cooldown incompletas
+### [x] 11. Regras de cooldown incompletas
 * Um pedido barrado no cooldown global inicia o cooldown individual?
 * Broadcaster e mods ficam isentos de cooldown?
 * O cooldown é reservado no **início** do pedido? Sem isso, dois pedidos que chegam durante os até 8s de API furam o limite.
 * Pedidos de nível 1 na entrada não passam por cooldown nenhum: um troll pode inundar a página de alertas com sons.
 * **Sugestão:** reservar as três camadas no início do pedido e só contar pedidos que passaram. Isentar o broadcaster. Limitar alertas por usuário (ex.: 1 alerta sonoro por usuário a cada minuto, o resto só registrado).
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (só pedido aprovado nas três camadas inicia cooldown; reserva antes da IA; broadcaster isento do individual e do por ação; som do nível 1 uma vez por usuário a cada 1h). Ver `docs/ARCHITECTURE_BOT.md`, seção 8, e `docs/MODERATION_BOT.md`, seção 4.
 
 ### [ ] 12. Janela da frase de cota esgotada
 * `MESSAGES_BOT.md` (seção 2) diz "no máximo uma vez por usuário durante a janela", mas não existe cooldown aplicável nesse ponto.
