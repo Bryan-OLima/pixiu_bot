@@ -154,11 +154,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** `config/personas.json`, `config/messages.json` e `config/settings.json`.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 11.
 
-### [ ] 20. Permissões separadas das ações
+### [x] 20. Permissões separadas das ações
 * `permissions.json` e `actions.json` descrevem as mesmas ações em dois lugares. Não está definido o que acontece se uma ação existir num arquivo e não no outro.
 * Papéis válidos divergem: `SPECS_BOT.md` inclui `broadcaster`; `ARCHITECTURE_BOT.md` (seção 6) não.
 * **Sugestão:** ou juntar as permissões em `actions.json`, ou definir que ação sem permissão é só do broadcaster. Unificar a lista de papéis.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 6.
 
 ### [ ] 21. Recarga e validação da configuração
 * Só o `permissions.json` recarrega ao mudar. Mudar o blocklist no meio da live exige reiniciar, o que perde a fila e abre uma sessão nova.

@@ -15,7 +15,7 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Suporte à Kick.** API e autenticação diferentes das da Twitch, e as regras de bot da plataforma ainda precisam ser verificadas.
 
 ## Controle de acesso
-* **Painel simples em HTML/CSS** para gerir as permissões por ação, com checkboxes (`[x] todos`, `[ ] inscritos`, `[ ] vips`, `[ ] mods`). Ele edita o `config/permissions.json`, que já existe desde a primeira versão.
+* **Painel simples em HTML/CSS** para gerir as permissões por ação, com checkboxes (`[x] todos`, `[ ] inscritos`, `[ ] vips`, `[ ] mods`; o broadcaster é sempre liberado). Ele edita o `config/permissions.json`, que já existe desde a primeira versão.
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
 ## Moderação

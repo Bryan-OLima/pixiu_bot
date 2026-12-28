@@ -84,7 +84,10 @@ Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_t
   "enquete":  ["mods"]
 }
 ```
-Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implícito em todas as ações).
+Papéis válidos (lista única em todos os documentos): `todos`, `inscritos`, `vips`, `mods` e `broadcaster`. O broadcaster sempre pode usar tudo, mesmo sem estar marcado.
+* **Dois arquivos separados** (decisão do streamer, 28/12/2026): `actions.json` define as ações e `permissions.json` só os papéis. O painel do roadmap edita apenas o `permissions.json`, sem tocar em prompts e cooldowns. Quando os arquivos não batem:
+  * ação no `actions.json` sem permissão definida → **só o broadcaster** pode usar (na dúvida, fechada), com aviso no terminal ao iniciar;
+  * permissão para ação que não existe no `actions.json` → ignorada, com aviso no terminal.
 * **Cooldown (qualquer das três camadas):** o bot responde com uma mensagem divertida de uma coleção ("meu motor esquentou, volto em Xs"), no máximo **uma vez por usuário durante a janela**, e no máximo **1 frase a cada 10s somando todos os usuários** (vale também para a frase de falha dos provedores). Pedidos repetidos e o excedente são ignorados em silêncio, para não gerar spam. Limites de todas as coleções em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Cota esgotada:** coleção 2a, com aviso **global** (uma vez quando acaba; repete no máximo a cada 15 minutos se alguém continuar pedindo).
 * **Falha dos dois provedores:** coleção 2b, uma vez por usuário dentro do cooldown individual dele.
