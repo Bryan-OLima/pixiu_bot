@@ -8,6 +8,7 @@ import {
   type Blocklist,
   type BlocklistCategory,
   type Config,
+  type Limits,
   type Messages,
   type Permissions,
   type Personas,
@@ -243,7 +244,67 @@ export function validateBlocklist(data: unknown): Report {
   return c.report();
 }
 
+const KINDS = ["gemini", "groq"];
+const THINKING = ["default", "off", "low", "medium", "high"];
+
+function validTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function validateLimits(data: unknown): Report {
+  const c = new Checker("limits.json");
+  if (!c.isObject(data, "")) return c.report();
+  if (typeof data.charsPerToken !== "number" || data.charsPerToken <= 0) c.err("charsPerToken", "precisa ser um número maior que 0.");
+  const list = data.providers;
+  if (!Array.isArray(list) || list.length === 0) {
+    c.err("providers", "precisa ser uma lista com pelo menos um provedor.");
+    return c.report();
+  }
+  const ids = new Set<string>();
+  list.forEach((p: unknown, i) => {
+    const path = `providers[${i}]`;
+    if (!c.isObject(p, path)) return;
+    if (c.str(p.id, `${path}.id`)) {
+      if (ids.has(p.id)) c.err(`${path}.id`, `id "${p.id}" repetido.`);
+      ids.add(p.id);
+    }
+    if (!KINDS.includes(String(p.kind))) c.err(`${path}.kind`, `precisa ser um destes: ${KINDS.join(", ")}.`);
+    c.strList(p.models, `${path}.models`, { nonEmpty: true });
+    if (!THINKING.includes(String(p.thinking))) c.err(`${path}.thinking`, `precisa ser um destes: ${THINKING.join(", ")}.`);
+    if (p.maxTokens !== null) c.int(p.maxTokens, `${path}.maxTokens`, 1);
+    c.int(p.timeoutMs, `${path}.timeoutMs`, 500);
+    if (c.isObject(p.daily, `${path}.daily`)) {
+      const d = p.daily;
+      if (d.unit !== "requests" && d.unit !== "tokens") c.err(`${path}.daily.unit`, 'precisa ser "requests" ou "tokens".');
+      c.int(d.limit, `${path}.daily.limit`, 1);
+      if (typeof d.thresholdPct !== "number" || d.thresholdPct <= 0 || d.thresholdPct > 100) {
+        c.err(`${path}.daily.thresholdPct`, "precisa ser um número entre 1 e 100.");
+      }
+      if (c.isObject(d.reset, `${path}.daily.reset`)) {
+        const r = d.reset;
+        if (r.type === "daily") {
+          if (!c.str(r.timeZone, `${path}.daily.reset.timeZone`) || !validTimeZone(String(r.timeZone))) {
+            c.err(`${path}.daily.reset.timeZone`, 'fuso inválido (ex.: "America/Los_Angeles").');
+          }
+        } else if (r.type !== "rolling24h") c.err(`${path}.daily.reset.type`, 'precisa ser "daily" ou "rolling24h".');
+      }
+    }
+    if (c.isObject(p.pause, `${path}.pause`)) {
+      c.int(p.pause.on429Ms, `${path}.pause.on429Ms`, 1000);
+      c.int(p.pause.failuresInRow, `${path}.pause.failuresInRow`, 1);
+      c.int(p.pause.failurePauseMs, `${path}.pause.failurePauseMs`, 1000);
+    }
+  });
+  return c.report();
+}
+
 export const FILE_VALIDATORS: Record<keyof Config, (data: unknown) => Report> = {
+  limits: validateLimits,
   actions: validateActions,
   permissions: validatePermissions,
   personas: validatePersonas,
@@ -285,5 +346,13 @@ export function normalizeConfig(cfg: Config): Config {
     ...cfg.personas,
     personas: cfg.personas.personas.map((p) => ({ ...p, properName: normalize(p.properName), tags: p.tags.map(normalize) })),
   };
-  return { ...cfg, actions, personas, permissions: cfg.permissions as Permissions, messages: cfg.messages as Messages, blocklist: cfg.blocklist as Blocklist };
+  return {
+    ...cfg,
+    actions,
+    personas,
+    permissions: cfg.permissions as Permissions,
+    messages: cfg.messages as Messages,
+    blocklist: cfg.blocklist as Blocklist,
+    limits: cfg.limits as Limits,
+  };
 }

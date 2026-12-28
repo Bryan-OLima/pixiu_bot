@@ -70,6 +70,31 @@ export interface Blocklist {
   nivel2: Record<string, BlocklistCategory>;
 }
 
+// limits.json (ARCHITECTURE_BOT.md, seções 3, 3.1 e 8).
+export type ProviderKind = "gemini" | "groq";
+/** "default": não envia parâmetro de raciocínio. Outros valores vão como estão (ex.: reasoning_effort da Groq). */
+export type Thinking = "default" | "off" | "low" | "medium" | "high";
+/** daily: zera num horário fixo do fuso indicado. rolling24h: janela deslizante de 24 h. */
+export type QuotaReset = { type: "daily"; timeZone: string } | { type: "rolling24h" };
+export interface ProviderLimits {
+  id: string;
+  kind: ProviderKind;
+  /** O primeiro é o principal; os seguintes são reserva (usados se o modelo não existir mais). */
+  models: string[];
+  thinking: Thinking;
+  /** Teto de tokens de saída deste provedor; null = usa o maxTokens da ação. */
+  maxTokens: number | null;
+  timeoutMs: number;
+  daily: { unit: "requests" | "tokens"; limit: number; thresholdPct: number; reset: QuotaReset };
+  pause: { on429Ms: number; failuresInRow: number; failurePauseMs: number };
+}
+export interface Limits {
+  /** Ordem de tentativa: o primeiro é o principal, o seguinte é o fallback. */
+  providers: ProviderLimits[];
+  /** Estimativa de tokens quando o provedor não informa (unit "tokens"). */
+  charsPerToken: number;
+}
+
 export interface Config {
   actions: Actions;
   permissions: Permissions;
@@ -77,6 +102,7 @@ export interface Config {
   messages: Messages;
   settings: Settings;
   blocklist: Blocklist;
+  limits: Limits;
 }
 
 export const CONFIG_FILES = {
@@ -86,4 +112,5 @@ export const CONFIG_FILES = {
   messages: "messages.json",
   settings: "settings.json",
   blocklist: "blocklist.json",
+  limits: "limits.json",
 } as const satisfies Record<keyof Config, string>;

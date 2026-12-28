@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "id": "gemini",
+      "kind": "gemini",
+      "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+      "thinking": "default",
+      "maxTokens": null,
+      "timeoutMs": 4000,
+      "daily": { "unit": "requests", "limit": 500, "thresholdPct": 95, "reset": { "type": "daily", "timeZone": "America/Los_Angeles" } },
+      "pause": { "on429Ms": 120000, "failuresInRow": 3, "failurePauseMs": 120000 }
+    },
+    {
+      "id": "groq",
+      "kind": "groq",
+      "models": ["openai/gpt-oss-20b"],
+      "thinking": "low",
+      "maxTokens": 300,
+      "timeoutMs": 4000,
+      "daily": { "unit": "requests", "limit": 100, "thresholdPct": 95, "reset": { "type": "rolling24h" } },
+      "pause": { "on429Ms": 120000, "failuresInRow": 3, "failurePauseMs": 120000 }
+    }
+  ],
+  "charsPerToken": 2.7
+}
