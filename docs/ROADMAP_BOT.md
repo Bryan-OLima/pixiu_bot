@@ -19,6 +19,7 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
 ## Moderação
+* **Emotes de terceiros (7TV, BTTV, FFZ):** baixar as listas dessas plataformas para tratá-los como emotes no buffer, se na prática eles poluírem o contexto.
 * **Ver o chat ao vivo** na página de alertas, para marcar manualmente qualquer mensagem, não só as sinalizadas.
 * **Timeout automático** depois de N ocorrências do mesmo usuário (hoje o bot só registra e avisa).
 * **Alerta com a tela apagada**, via app Android nativo (APK).

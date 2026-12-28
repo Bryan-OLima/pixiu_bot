@@ -176,9 +176,9 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** botão "ativar som" ao abrir a página. Configurar a tela ligada direto no aparelho. Registrar essas limitações no `FRONTEND_BOT.md`.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/MODERATION_BOT.md`, seções 4 e 6, e `docs/FRONTEND_BOT.md` (página `/alerts`).
 
-### [ ] 23. Emotes de terceiros
+### [x] 23. Emotes de terceiros
 * Emotes do 7TV, BTTV e FFZ chegam como texto comum ("KEKW", "OMEGALUL"). O filtro de "só emotes" e de spam curto não os detecta sem baixar as listas dessas plataformas.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/FILTERS_BOT.md`, seção 2, e `docs/ROADMAP_BOT.md` (Moderação).
 
 ### [ ] 24. Shared Chat da Twitch
 * Em lives em colaboração, mensagens (e papéis) de outro canal aparecem no chat. Decidir se o bot responde, se elas entram no buffer e quais papéis valem.
