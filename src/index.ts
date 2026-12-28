@@ -1,6 +1,8 @@
 // Ponto de entrada do Pixiu_bot.
 import { getAuthProvider } from "./bot/auth.js";
 import { connectChat } from "./bot/chat.js";
+import { OptOutStore } from "./bot/optout.js";
+import { Pipeline } from "./bot/pipeline.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
 import { loadEnvFile, secretValues, validateEnv } from "./env.js";
 import { logger } from "./logger.js";
@@ -60,7 +62,11 @@ async function main(): Promise<void> {
   logger.info(`Twitch: autenticado como ${auth.userName}.`);
 
   const { provider } = auth;
-  const chat = connectChat(provider, env.twitchChannel, cfg.settings.twitch.botUsername, logger);
+  const optout = new OptOutStore();
+  if (optout.size > 0) logger.info(`Opt-out: ${optout.size} usuário(s) na lista.`);
+  // O pipeline lê store.config a cada mensagem: alterações em config/ valem na hora.
+  const pipeline = new Pipeline(() => store.config, optout);
+  const chat = connectChat(provider, env.twitchChannel, cfg.settings.twitch.botUsername, pipeline, logger);
   stopChat = () => chat.quit();
 }
 
