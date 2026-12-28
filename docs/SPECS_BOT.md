@@ -135,7 +135,7 @@ Decisão do streamer, 28/12/2026. O **MVP é a primeira versão inteira**: o bot
 Marcos, nesta ordem, cada um testável sozinho (stack em [TECH_STACK_BOT.md](TECH_STACK_BOT.md)):
 1. Esqueleto, configuração (carga, validação e recarga) e conexão com a Twitch, só lendo o chat.
 2. Interpretação de mensagens, permissões, opt-out e cooldowns, com testes.
-3. Gemini e Groq respondendo num canal de teste, com orçamento diário e pausa automática.
+3. Gemini e Groq respondendo no canal de teste (o do próprio `Pixiu_bot`), com orçamento diário e pausa automática.
 4. Filtros e registro de moderação.
 5. Servidor, login e `/alerts` com a fila de aprovação.
 6. Estatísticas na dashboard.

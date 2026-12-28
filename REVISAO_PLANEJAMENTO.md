@@ -216,11 +216,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
   7. Botão "Enviar relatório".
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/SPECS_BOT.md`, seção "MVP e marcos de implementação".
 
-### [ ] 29. Falta um jeito de testar sem ir ao ar
+### [x] 29. Falta um jeito de testar sem ir ao ar
 * Canal de teste (ex.: o próprio canal do `Pixiu_bot`) definido por `TWITCH_CHANNEL`.
 * Modo "só registrar", que gera a resposta mas não envia ao chat.
 * Dados falsos para desenvolver o front sem Twitch nem API.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/TECH_STACK_BOT.md`, seção 4.
 
 ### [ ] 30. Histórico de moderação e nomes confusos
 * O objetivo é "punir depois", mas a única tela mostra a sessão atual (no máximo 50 itens por lista). O histórico de um usuário só pode ser visto abrindo os JSONL à mão.

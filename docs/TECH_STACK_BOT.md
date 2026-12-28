@@ -13,7 +13,7 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 | **Servidor HTTP** | Express | Serve a API, o front estático e a página `/alerts` |
 | **Tempo real (alertas)** | SSE (Server-Sent Events) | Fluxo único: bot → página |
 | **Front-end** | HTML, CSS e JavaScript simples, sem framework | Servido pelo Express. Angular só se um dia for preciso desacoplar |
-| **Testes** | Vitest | Só lógica pura: interpretador de mensagens, filtros, cooldowns e orçamento diário. Sem chamar APIs reais |
+| **Testes** | Vitest | Só lógica pura: interpretador de mensagens, filtros, cooldowns, orçamento diário e fila. Sem chamar APIs reais (Twitch e provedores simulados) |
 | **Armazenamento** | Arquivos JSON/JSONL | Sem banco de dados |
 | **LLM principal / fallback** | Gemini Flash-Lite / Groq | Modelos e cotas a confirmar ao criar as chaves |
 | **Timeouts** | 4s no Gemini e 4s na Groq | Pior caso ~8s; erros registrados nas estatísticas |
@@ -44,7 +44,12 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 * **Consumo esperado:** CPU perto de zero e algumas dezenas de MB de RAM. Estimativa a medir quando houver código.
 * O terminal mostra o IP da rede, os logs e os erros ao vivo.
 * **Endereços mostrados** (decisão do streamer, 28/12/2026): todos os IPv4 privados (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`), cada um com o nome do adaptador (ex.: `Wi-Fi: http://192.168.0.15:3000`). Adaptadores com cara de virtual (`vEthernet`, `WSL`, `VirtualBox`, `VPN`, `Hyper-V`) vão para o fim, marcados "(virtual)"; nenhum é escondido. Sem variável para fixar o endereço por enquanto.
-* **Comandos npm previstos:** `npm start` (bot com reinício automático), `npm run set-password` (define ou redefine a senha da dashboard) e `npm test` (Vitest).
+* **Comandos npm previstos:** `npm start` (bot com reinício automático), `npm run set-password` (define ou redefine a senha da dashboard), `npm test` (Vitest) e `npm run dev:mock` (ver abaixo).
+* **Como testar sem ir ao ar** (decisão do streamer, 28/12/2026):
+  * **Canal de teste:** o próprio canal da conta `Pixiu_bot`, apontado pelo `TWITCH_CHANNEL` do `.env`. O streamer testa ali por conta própria (o chat funciona mesmo com o canal offline; transmissões de teste também servem). Trocar de canal é só mudar essa linha.
+  * **Sem modo "só registrar" (`DRY_RUN`):** descartado; os testes reais acontecem no canal do `Pixiu_bot`.
+  * **`npm run dev:mock`:** sobe o servidor com estatísticas, fila e alertas de exemplo, sem Twitch e sem chave de API, para desenvolver e revisar o front sem gastar nada. Nomes e textos inventados e inofensivos.
+  * **Vitest sem rede:** interpretação, filtros, cooldowns, orçamento e fila, com Twitch e provedores simulados.
 
 ## 5. Estrutura do repositório
 O código do bot fica em um **repositório próprio, separado do HUD**. Um único `package.json`, com o front como subpasta; se o front crescer demais, separa-se depois.
