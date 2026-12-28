@@ -15,6 +15,7 @@ Commits:
 - Nunca assinar commits: sem `Co-Authored-By` e sem qualquer menção à IA. O autor é o streamer.
 - Mensagem no padrão `tipo: descrição`, em português, minúsculas (ex.: `docs: alinha blocklist e docs de filtro (item 1 da revisão)`).
 - Só commitar ou dar push quando o streamer pedir ou aprovar.
+- Antes de cada commit, conferir o diff (`git diff --staged`) contra as regras: nenhum segredo ou token, nada de `.env` nem de `data/`, nenhum texto de mensagem do chat em log ou estatística, nenhum termo de ódio escrito no blocklist. Se algo violar, parar e avisar o streamer.
 
 Revisão do planejamento (REVISAO_PLANEJAMENTO.md, na raiz):
 - Concluída em 28/12/2026: os 31 itens estão resolvidos e as decisões estão nos .md de docs/. O arquivo fica como registro histórico; não reabrir itens. Decisão nova vai direto para o .md permanente em docs/.
