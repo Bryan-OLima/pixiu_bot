@@ -15,9 +15,11 @@ export interface IncomingInfo {
   /** Canal de origem no Shared Chat; null quando a mensagem é do próprio canal. */
   sourceChannelId: string | null;
   channelId: string | null;
+  /** Resposta nativa (reply) da Twitch: nunca aciona o bot. */
+  isReply: boolean;
 }
 
-export type Classified = { ignore: "own" | "shared" } | { ignore: null; userName: string; role: Role };
+export type Classified = { ignore: "own" | "shared" | "reply" } | { ignore: null; userName: string; role: Role };
 
 /** Papel mais alto do usuário, na ordem broadcaster > mods > vips > inscritos > todos. */
 export function roleOf(info: IncomingInfo): Role {
@@ -33,6 +35,7 @@ export function classify(info: IncomingInfo, botUsername: string): Classified {
   const userName = info.userName.toLowerCase();
   if (userName === botUsername.toLowerCase()) return { ignore: "own" };
   if (info.sourceChannelId && info.sourceChannelId !== info.channelId) return { ignore: "shared" };
+  if (info.isReply) return { ignore: "reply" };
   return { ignore: null, userName, role: roleOf(info) };
 }
 
@@ -46,6 +49,7 @@ function toInfo(msg: ChatMessage): IncomingInfo {
     isSubscriber: u.isSubscriber,
     sourceChannelId: msg.sourceChannelId,
     channelId: msg.channelId,
+    isReply: msg.isReply,
   };
 }
 

@@ -9,6 +9,7 @@ const base: IncomingInfo = {
   isSubscriber: false,
   sourceChannelId: null,
   channelId: "123",
+  isReply: false,
 };
 
 describe("roleOf", () => {
@@ -28,6 +29,10 @@ describe("classify", () => {
 
   it("ignora mensagens de outro canal no Shared Chat", () => {
     expect(classify({ ...base, sourceChannelId: "999" }, "pixiu_bot")).toEqual({ ignore: "shared" });
+  });
+
+  it("ignora replies", () => {
+    expect(classify({ ...base, isReply: true }, "pixiu_bot")).toEqual({ ignore: "reply" });
   });
 
   it("aceita mensagem do próprio canal, com sourceChannelId igual ao canal", () => {
