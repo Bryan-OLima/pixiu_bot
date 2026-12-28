@@ -32,6 +32,13 @@ O comportamento de cada grupo do nível 2 na entrada vem do campo `entrada` da c
 
 Mensagens de acionamento do bot (marcações) também não entram no buffer.
 
+**Como ficou no código** (marco 3, 28/12/2026):
+* **Spam curto:** menos de 3 letras ou números depois de tirar emotes e pontuação (`F`, `+1`, `gg`), risada (`kkkk`, `hahaha`, `rsrs`) ou um caractere repetido (`aaaa`). `KEKW` e frases curtas como `gg wp` entram.
+* **Link:** `http://`, `https://`, `www.` ou palavra terminada em domínio comum (`.com`, `.br`, `.tv`, `.gg` etc.).
+* **Repetição:** texto igual (depois do corte de 150) a uma mensagem do mesmo usuário que ainda está no buffer.
+* **Formato enviado à IA:** uma linha por mensagem, `nome: texto`; reply vira `nome (respondendo fulano: "trecho"): texto`.
+* O termo do nível 1 fora do buffer entra no marco 4, junto com os filtros.
+
 **Pedido ao bot.** O texto depois da marcação passa pela lista antes de qualquer chamada de API, com a mesma verificação da saída (seção 3):
 * Termo do nível 1 → o bot não chama a IA, grava o registro e alerta.
 * Termo de `ofensas` (nível 2) → o pedido vai para a fila de aprovação **antes** da API, e o bot avisa que ele foi para análise.
