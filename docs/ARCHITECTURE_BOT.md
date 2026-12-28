@@ -207,6 +207,7 @@ Conteúdo do `settings.json`:
 | Som do nível 1 mudo depois do primeiro | 60 min |
 | Retenção: moderação / logs | 30 / 14 dias |
 | Intervalo da consulta do jogo atual (Helix) | 5 min |
+| Janela para continuar a sessão depois de uma queda | 10 min |
 | Regra base comum dos prompts | Texto em [SPECS_BOT.md](SPECS_BOT.md) |
 
 * **Recarga e validação** (decisão do streamer, 28/12/2026):

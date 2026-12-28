@@ -189,10 +189,10 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** a API Helix da Twitch dá a categoria e o título da live com o client id e o secret que já serão criados, sem depender do HUD.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 7.
 
-### [ ] 26. Sessões fragmentadas por quedas
+### [x] 26. Sessões fragmentadas por quedas
 * O nome `AAAA-MM-DD_HHMM` mais o reinício em 5s faz cada queda abrir uma sessão nova, às vezes **no mesmo minuto** (nome de arquivo igual). As estatísticas de uma live ficam espalhadas.
 * **Sugestão:** acrescentar segundos ao nome, ou continuar a sessão anterior se o reinício acontecer em poucos minutos.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/STATS_BOT.md`, seção 2.
 
 ### [ ] 27. IP impresso no terminal
 * No Windows com WSL, Hyper-V ou VPN há vários adaptadores de rede. Falta definir qual IP o bot mostra (ou mostrar todos os IPv4 privados).

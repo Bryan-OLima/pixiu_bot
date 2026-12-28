@@ -40,7 +40,7 @@ Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha
 * Limitação: só avisa enquanto a página está aberta.
 
 ## 5. Registro de moderação
-Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMM.jsonl`, uma linha por ocorrência. O arquivo **só recebe linhas novas** (append); nada é reescrito. Schema revisado em 28/12/2026 (decisão do streamer).
+Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMMSS.jsonl` (mesmo nome e mesma regra de continuação de sessão das estatísticas, [STATS_BOT.md](STATS_BOT.md), seção 2), uma linha por ocorrência. O arquivo **só recebe linhas novas** (append); nada é reescrito. Schema revisado em 28/12/2026 (decisão do streamer).
 
 | Campo | Exemplo | Observação |
 | :--- | :--- | :--- |

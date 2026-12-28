@@ -40,8 +40,13 @@ Exemplo de fallback:
 O ranking é só de quem mais fala **com o bot**. Ranking de quem mais fala no chat não faz parte do projeto: o StreamElements e o Streamlabs já fazem. Nada de texto de mensagem nos eventos. Ocorrências de moderação (com usuário e texto) ficam em arquivo separado: [MODERATION_BOT.md](MODERATION_BOT.md).
 
 ## 2. Gravação em tempo real
-* **Eventos:** cada evento é anexado como uma linha (JSONL) em `data/stats/AAAA-MM-DD_HHMM.jsonl`. Se a energia cair, só se perde o evento que estava sendo escrito.
-* **Uma sessão por execução do bot.** Um arquivo novo a cada vez que o bot inicia.
+* **Eventos:** cada evento é anexado como uma linha (JSONL) em `data/stats/AAAA-MM-DD_HHMMSS.jsonl` (com segundos, para dois arquivos nunca terem o mesmo nome). Se a energia cair, só se perde o evento que estava sendo escrito.
+* **Sessão e quedas** (decisão do streamer, 28/12/2026):
+  * Uma sessão nova a cada início do bot, **exceto depois de uma queda**: se o bot reiniciar até **10 minutos** (configurável no `settings.json`) depois da última atividade e a sessão anterior **não foi encerrada** pelo botão "Encerrar bot", ele **continua a mesma sessão**, acrescentando linhas aos mesmos arquivos de estatísticas e de moderação.
+  * `data/session.json` guarda o id da sessão, a última atividade (atualizada a cada minuto) e se ela foi encerrada.
+  * "Encerrar bot" sempre fecha a sessão; o próximo início abre outra.
+  * A continuação grava um evento `{ "ts": "...", "type": "restart" }` (sem texto), para a dashboard poder contar as quedas.
+  * Na queda, a fila de aprovação expira em silêncio e os cooldowns zeram (ficam em memória); o orçamento diário não zera (`data/usage.json`).
 * **Sem banco de dados.** Arquivos simples bastam. O resumo da live é calculado a partir dos eventos, na hora de exibir.
 * **Sem apagamento automático.** As estatísticas são o histórico de uso e ficam guardadas.
 
