@@ -131,12 +131,19 @@ Existe um **rascunho** em `config/blocklist.json`, gerado por script a partir de
 * **`candidatos` (inativo):** 883 termos do MOL que são ofensivos em geral, mas muitos só em certos contextos, como palavras comuns (`ator`, `perdedor`...). O bot **não os usa**; o streamer promove manualmente os que quiser.
 * Rótulos políticos (partidarismo e apologia à ditadura) ficaram de fora.
 * Busca por palavra inteira, termos normalizados (minúsculas, sem acentos). Nunca incluir termos de identidade.
-* Ameaças, automutilação e dados pessoais têm um conjunto inicial **escrito por nós** (frases e padrões, sem xingamentos), a revisar.
+* Ameaças, automutilação e dados pessoais têm um conjunto inicial **escrito por nós** (frases e padrões, sem xingamentos).
+
+**Revisão de 28/12/2026 (item 3 do TODO, decisões do streamer):**
+* **Ameaças e automutilação:** frases ambíguas em live de jogo foram **apagadas** (`vou te matar`, `vou te achar`, `vou te pegar`, `tomara que morra`, `se mata`, `se suicida`): no nível 1 elas barrariam brincadeira sem revisão. Ficaram só as de certeza: ameaças 1 frase, automutilação 4.
+* **`ofensas` passa a 22 termos:** entram `acefalo`, `anticristo`, `bichona`, `boiola`, `cachorrona`, `cusao`, `putaria` e os de carga misógina que estavam em `xingamentos` (`puta`, `biscate`, `vadia`). Pedido com eles é segurado; se aprovado, segue para a IA.
+* **`xingamentos` passa a 17 termos:** saem `foda` e `corno` (elogio/brincadeira comuns, gerariam ruído de alerta) e os termos de Portugal (`cona`, `cabrao`, `colhoes`, `esporra`, `vai-te foder`).
+* **`canal`:** fica para **termos específicos do canal** (nomes reais, apelidos proibidos, assuntos vetados), preenchida pelo streamer quando quiser. Nível 1: barra sem revisão.
+* **Para o código (marco 4):** termos com hífen (`foda-se`) também devem bater sem o hífen ("foda se").
 
 **Limitação importante:** o nível 1 não tem nenhum termo de discriminação até o streamer preenchê-lo. Até lá, ataques discriminatórios só são pegos se estiverem em `ofensas` (nível 2: pedido segurado e resposta na fila).
 
 **Pendências** (não bloqueiam o código):
 * Preencher as 5 categorias de ódio do nível 1 com termos que são preconceito em 100% das vezes.
 * Preencher `sexual` e `canal`, hoje vazios.
-* Revisar `ofensas` (12 termos) e `xingamentos` (27 termos). Use `permitidos` para exceções.
+* ~~Revisar `ofensas` e `xingamentos`.~~ Feito em 28/12/2026 (22 e 17 termos). Use `permitidos` para exceções.
 * Variações de palavra (plural, gênero, diminutivo) não são pegas pela busca por palavra inteira; avaliar busca por prefixo nos termos de ódio.

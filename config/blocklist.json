@@ -40,19 +40,13 @@
     "ameacas": {
       "match": "trecho",
       "termos": [
-        "vou te matar",
-        "vou te achar",
-        "vou te pegar",
-        "tomara que voce morra",
-        "tomara que morra"
+        "tomara que voce morra"
       ]
     },
     "automutilacao": {
       "match": "trecho",
       "termos": [
-        "se mata",
         "vai se matar",
-        "se suicida",
         "vai se suicidar",
         "corta os pulsos",
         "se enforca"
@@ -80,13 +74,23 @@
       "match": "palavra",
       "entrada": "segurar",
       "termos": [
+        "acefalo",
+        "anticristo",
         "bicha",
+        "bichona",
+        "biscate",
+        "boiola",
+        "cachorrona",
         "chita",
+        "cusao",
         "macaca",
         "macaco imundo",
+        "puta",
+        "putaria",
         "puteiro",
         "sapatao",
         "seu macaco",
+        "vadia",
         "veadao",
         "veadinho",
         "viadao",
@@ -98,31 +102,21 @@
       "match": "palavra",
       "entrada": "alertar",
       "termos": [
-        "biscate",
         "boceta",
         "bosta",
-        "cabrao",
         "cacete",
         "caralho",
         "chochota",
-        "colhoes",
-        "cona",
-        "corno",
         "cu",
         "dar o rabo",
-        "esporra",
         "filho da puta",
-        "foda",
         "foda-se",
         "foder",
         "merda",
         "porra",
-        "puta",
         "puta que pariu",
         "puta que te pariu",
-        "vadia",
         "vai tomar no cu",
-        "vai-te foder",
         "xana",
         "xochota"
       ]

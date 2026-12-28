@@ -20,10 +20,10 @@
   * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
   * Valores só no `.env`, nunca no repositório.
   * **Progresso (28/12/2026):** app criado na conta `Pixiu_bot`, client id e secret no `.env`, redirect `http://localhost:3737/auth/callback` cadastrado. Falta a autorização pelo navegador, quando o bot rodar (marco 1).
-- [ ] **3. Revisar a lista de bloqueio** (`config/blocklist.json`).
+- [x] **3. Revisar a lista de bloqueio** (`config/blocklist.json`). Revisão feita em 28/12/2026: a lista está pronta para o início. O preenchimento do nível 1, de `sexual` e de `canal` é contínuo, feito pelo streamer quando quiser (regras em `FILTERS_BOT.md`, seção 6).
   * **Nível 1 (ódio): as 5 categorias estão VAZIAS** (racismo, sexismo, gordofobia, homofobia, intolerância religiosa). Preencher só com termos que são preconceito **em 100% das vezes**. Na dúvida, o termo vai para `ofensas` (nível 2). Decisão de 27/12/2026; ver `FILTERS_BOT.md`, seção 6.
-  * Nível 2 `ofensas` (pedido segurado antes da API): 12 termos, revisar.
-  * Nível 2 `xingamentos` (só alerta): 27 termos, revisar.
+  * ~~Nível 2 `ofensas` e `xingamentos`: revisar.~~ Feito em 28/12/2026 (22 e 17 termos), com ameaças e automutilação. Ver `FILTERS_BOT.md`, seção 6.
+  * `canal`: para termos específicos do canal (nomes reais, apelidos proibidos, assuntos vetados). Preencher quando quiser.
   * Revisar as frases da coleção 5 ("pedido em análise") em `MESSAGES_BOT.md`.
   * Preencher `sexual` e `canal`, hoje vazios.
   * Continuar aumentando com o tempo. O arquivo contém termos ofensivos reais.
@@ -52,7 +52,6 @@
   * Detalhes em `STATS_BOT.md`, seção 3.1.
 - [ ] **8. Escolher a senha da dashboard** quando o código existir (a IA explica como gerar o hash).
 - [x] **9. Comentar a observação sobre o uso dos prompts para treino pelos provedores.** Feito: o streamer assina o Google AI Pro. Ver `ARCHITECTURE_BOT.md`, seção 3.
-- [ ] **10. Verificar os créditos do Google AI Pro no AI Studio.** Conferir se o resgate de créditos está disponível para a sua conta no Brasil e qual é o valor atual. Só resgatar se a cota grátis não bastar.
 
 ---
 
