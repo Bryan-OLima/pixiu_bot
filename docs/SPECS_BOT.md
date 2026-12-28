@@ -24,7 +24,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 1. O bot escuta o chat da Twitch via Twurple.
 2. Cada mensagem útil (filtrada contra spam/emotes puros) entra em um array circular em memória (últimas 25 mensagens, o maior `historySize` das ações), cortada em 150 caracteres. Replies entram com um trecho curto da mensagem original, como contexto.
 3. A cada mensagem com marcação, a ordem de verificação é esta (a etapa que falhar encerra o processamento):
-   1. Ignorar mensagens de bots, do próprio bot, replies e mensagens vazias.
+   1. Ignorar mensagens de bots, do próprio bot, replies, mensagens vazias e mensagens de **outros canais no Shared Chat** (decisão do streamer, 28/12/2026: ignoradas por completo, sem resposta, sem buffer, sem filtro e sem registro; papéis de outro canal nunca valem).
    2. Usuário na lista de opt-out → ignora **por completo** (sem filtro e sem registro).
    3. Identificar a ação (palavra-chave ou fallback de `?`) e a persona. Sem ação → ignora.
    4. Permissão da ação (seção Acesso) → sem permissão, ignora em silêncio.

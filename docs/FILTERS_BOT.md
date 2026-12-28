@@ -25,6 +25,7 @@ O comportamento de cada grupo do nível 2 na entrada vem do campo `entrada` da c
 * for repetição exata de uma mensagem recente do mesmo usuário;
 * for spam curto (`kkk`, `F`, `+1`, emotes isolados);
 * vier de um bot ou do próprio bot;
+* vier de **outro canal no Shared Chat** (a Twitch marca o canal de origem). Essas mensagens são ignoradas por completo: sem buffer, sem filtro e sem registro. A moderação delas é do canal de origem. Incluí-las no buffer fica no [ROADMAP_BOT.md](ROADMAP_BOT.md);
 * for vazia ou só com emotes;
   * **"Emotes" aqui são só os nativos da Twitch** (decisão do streamer, 28/12/2026), detectados pela posição que a Twitch envia junto com a mensagem, sem lista. Emotes do 7TV, BTTV e FFZ ("KEKW", "OMEGALUL") chegam como texto comum e **entram no buffer** como palavras: custam pouco (corte de 150 caracteres) e a IA entende o sentido. Baixar as listas dessas plataformas fica no [ROADMAP_BOT.md](ROADMAP_BOT.md).
 * contiver termo do **nível 1** (assim o resumo nunca cita esse conteúdo).

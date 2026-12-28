@@ -180,9 +180,9 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * Emotes do 7TV, BTTV e FFZ chegam como texto comum ("KEKW", "OMEGALUL"). O filtro de "só emotes" e de spam curto não os detecta sem baixar as listas dessas plataformas.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/FILTERS_BOT.md`, seção 2, e `docs/ROADMAP_BOT.md` (Moderação).
 
-### [ ] 24. Shared Chat da Twitch
+### [x] 24. Shared Chat da Twitch
 * Em lives em colaboração, mensagens (e papéis) de outro canal aparecem no chat. Decidir se o bot responde, se elas entram no buffer e quais papéis valem.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/SPECS_BOT.md` (fluxo, etapa 1) e `docs/FILTERS_BOT.md`, seção 2.
 
 ### [ ] 25. O bot não sabe qual jogo está rodando
 * "Explica" e "pergunta" ficam genéricas. O ROADMAP liga o nome do jogo ao HUD.

@@ -16,6 +16,7 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 
 ## Controle de acesso
 * **Painel simples em HTML/CSS** para gerir as permissões por ação, com checkboxes (`[x] todos`, `[ ] inscritos`, `[ ] vips`, `[ ] mods`; o broadcaster é sempre liberado). Ele edita o `config/permissions.json`, que já existe desde a primeira versão.
+* **Shared Chat:** incluir no buffer as mensagens dos outros canais em lives em colaboração (hoje são ignoradas por completo), se fizer falta no resumo e na vibe.
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
 ## Moderação
