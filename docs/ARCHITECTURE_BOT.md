@@ -185,7 +185,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * **`.env.example` versionado**, só com os nomes das variáveis, sem valores.
 * **Senha da dashboard:** o `.env` guarda o **hash** da senha, não o texto. O bot compara o hash do que foi digitado. Não há validação externa: se o `.env` se perder (ex.: formatar o PC), basta criar outro e definir uma nova senha.
 * **Backup dos valores reais:** gerenciador de senhas do streamer. As chaves de API e o token da Twitch podem ser regenerados nos provedores.
-* **Config versionada** em `config/` (revisado em 28/12/2026, decisão do streamer), um assunto por arquivo. O JSON exato de cada um é escrito na fase de código, a partir destes documentos:
+* **Config versionada** em `config/` (revisado em 28/12/2026, decisão do streamer), um assunto por arquivo. **Criados no marco 1** (28/12/2026), exceto o `limits.json`, que vem no marco 3; desde então o arquivo é a fonte de verdade do formato. Validação em `src/config/validate.ts`. Nos JSON, as chaves das coleções de frases estão em inglês (`cooldown`, `quotaExhausted`, `providerFailure`, `blockedResponse`, `refusal`, `underReview`, `optout`, `chatIdle`) e a recusa genérica fica em `refusal.generica`:
 
 | Arquivo | Conteúdo |
 | :--- | :--- |

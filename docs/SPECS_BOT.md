@@ -47,9 +47,9 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 | **Vibe** | `vibe`, `clima` | Analisa a "temperatura" da live (ex.: *"Chat 80% rindo da morte e 20% pedindo pra você usar cura"*). | Últimas 20 msgs (até 2.500 caracteres) |
 | **Explica** | `explica`, `explique` | Explica gírias, mecânicas de jogo ou conceitos de programação/RPG de forma direta e sem spoiler. | Nenhum |
 | **Pergunta** | *(fallback com `?`)* | Responde usando a persona escolhida (a pedida na mensagem ou a padrão). | Nenhum |
+| **Enquete** | `enquete`, `votacao`, `poll` | Sugere uma enquete divertida (pergunta e 2 a 4 opções) baseada no assunto atual do chat. O bot só escreve a sugestão no chat; ele não cria a enquete na Twitch. | Últimas 20 msgs (até 2.500 caracteres) |
 
 `Explica` e `Pergunta` recebem também o **jogo atual e o título da live**, vindos da Twitch (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 7).
-| **Enquete** | `enquete`, `votacao`, `poll` | Sugere uma enquete divertida (pergunta e 2 a 4 opções) baseada no assunto atual do chat. O bot só escreve a sugestão no chat; ele não cria a enquete na Twitch. | Últimas 20 msgs (até 2.500 caracteres) |
 
 `!ideia` / `!desafio` está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
 
@@ -61,7 +61,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 * **Mensagens divertidas:** quando um cooldown bloqueia, o bot responde com uma frase de uma coleção ("meu motor esquentou..."), no máximo uma vez por usuário durante a janela. Há coleções separadas para cooldown, cota esgotada, falha dos provedores, resposta barrada, recusa e pedido em análise, em [MESSAGES_BOT.md](MESSAGES_BOT.md).
 
 ## Configuração das ações (`config/actions.json`)
-As ações vivem em JSON, não no código. Os `systemPrompt` abaixo são rascunhos; o tom final vem da persona.
+As ações vivem em JSON, não no código. Os `systemPrompt` abaixo são rascunhos; o tom final vem da persona. **O arquivo real é a fonte de verdade** desde o marco 1 (28/12/2026): o exemplo abaixo resume o formato. No `explica`, o "sem spoilers" saiu do prompt porque já está na regra base comum.
 ```json
 {
   "resumo": {
@@ -82,7 +82,7 @@ As ações vivem em JSON, não no código. Os `systemPrompt` abaixo são rascunh
   "explica": {
     "keywords": ["explica", "explique"],
     "cooldownMs": 20000, "maxTokens": 120, "historySize": 0, "replyStyle": "mention",
-    "systemPrompt": "Explique o termo pedido de forma direta, sem spoilers, em até 2 frases curtas."
+    "systemPrompt": "Explique o termo pedido de forma direta, em até 2 frases curtas."
   },
   "pergunta": {
     "keywords": [],

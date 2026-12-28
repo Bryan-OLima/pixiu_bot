@@ -1,0 +1,286 @@
+// Validação dos arquivos de config/ (ARCHITECTURE_BOT.md, seção 11, "Recarga e validação").
+// Regra: mensagens de erro do blocklist nunca citam termos, só categoria e posição.
+import { normalize } from "../text.js";
+import {
+  ROLES,
+  type Action,
+  type Actions,
+  type Blocklist,
+  type BlocklistCategory,
+  type Config,
+  type Messages,
+  type Permissions,
+  type Personas,
+  type Settings,
+} from "./types.js";
+
+export interface Report {
+  errors: string[];
+  warnings: string[];
+}
+
+class Checker {
+  readonly errors: string[] = [];
+  readonly warnings: string[] = [];
+  constructor(private readonly file: string) {}
+
+  err(path: string, msg: string): void {
+    this.errors.push(`${this.file}${path ? ` > ${path}` : ""}: ${msg}`);
+  }
+  warn(path: string, msg: string): void {
+    this.warnings.push(`${this.file}${path ? ` > ${path}` : ""}: ${msg}`);
+  }
+
+  isObject(v: unknown, path: string): v is Record<string, unknown> {
+    if (typeof v === "object" && v !== null && !Array.isArray(v)) return true;
+    this.err(path, "precisa ser um objeto.");
+    return false;
+  }
+  str(v: unknown, path: string, { allowEmpty = false } = {}): v is string {
+    if (typeof v === "string" && (allowEmpty || v.trim().length > 0)) return true;
+    this.err(path, "precisa ser um texto não vazio.");
+    return false;
+  }
+  int(v: unknown, path: string, min = 0): v is number {
+    if (typeof v === "number" && Number.isInteger(v) && v >= min) return true;
+    this.err(path, `precisa ser um número inteiro maior ou igual a ${min}.`);
+    return false;
+  }
+  strList(v: unknown, path: string, { nonEmpty = false } = {}): v is string[] {
+    if (!Array.isArray(v) || v.some((x) => typeof x !== "string" || x.trim() === "")) {
+      this.err(path, "precisa ser uma lista de textos não vazios.");
+      return false;
+    }
+    if (nonEmpty && v.length === 0) {
+      this.err(path, "precisa ter pelo menos um item.");
+      return false;
+    }
+    return true;
+  }
+  report(): Report {
+    return { errors: this.errors, warnings: this.warnings };
+  }
+}
+
+export function validateActions(data: unknown): Report {
+  const c = new Checker("actions.json");
+  if (!c.isObject(data, "")) return c.report();
+  if (!("pergunta" in data)) c.err("", 'falta a ação "pergunta" (fallback de mensagens com "?").');
+  const seen = new Map<string, string>();
+  for (const [id, raw] of Object.entries(data)) {
+    if (!c.isObject(raw, id)) continue;
+    const a = raw as Partial<Action>;
+    if (c.strList(a.keywords, `${id}.keywords`)) {
+      if (id !== "pergunta" && a.keywords!.length === 0) c.err(`${id}.keywords`, "precisa ter pelo menos uma palavra-chave.");
+      for (const k of a.keywords!) {
+        const n = normalize(k);
+        if (n !== k) c.warn(`${id}.keywords`, `"${k}" será usada como "${n}" (minúsculas, sem acento).`);
+        const other = seen.get(n);
+        if (other && other !== id) c.err(`${id}.keywords`, `"${n}" já é palavra-chave de "${other}".`);
+        seen.set(n, id);
+      }
+    }
+    c.int(a.cooldownMs, `${id}.cooldownMs`, 0);
+    c.int(a.maxTokens, `${id}.maxTokens`, 1);
+    c.int(a.historySize, `${id}.historySize`, 0);
+    if (a.maxChars !== undefined && a.maxChars !== null) c.int(a.maxChars, `${id}.maxChars`, 1);
+    if ((a.historySize ?? 0) > 0) {
+      c.int(a.maxAgeMin, `${id}.maxAgeMin`, 1);
+      c.int(a.minMessages, `${id}.minMessages`, 0);
+    }
+    if (a.replyStyle !== "mention" && a.replyStyle !== "none") c.err(`${id}.replyStyle`, 'precisa ser "mention" ou "none".');
+    c.str(a.systemPrompt, `${id}.systemPrompt`);
+  }
+  return c.report();
+}
+
+export function validatePermissions(data: unknown): Report {
+  const c = new Checker("permissions.json");
+  if (!c.isObject(data, "")) return c.report();
+  for (const [id, roles] of Object.entries(data)) {
+    if (!Array.isArray(roles)) {
+      c.err(id, "precisa ser uma lista de papéis.");
+      continue;
+    }
+    for (const r of roles) {
+      if (!(ROLES as readonly unknown[]).includes(r)) c.err(id, `papel inválido "${String(r)}". Válidos: ${ROLES.join(", ")}.`);
+    }
+  }
+  return c.report();
+}
+
+export function validatePersonas(data: unknown): Report {
+  const c = new Checker("personas.json");
+  if (!c.isObject(data, "")) return c.report();
+  const list = data.personas;
+  if (!Array.isArray(list) || list.length === 0) {
+    c.err("personas", "precisa ser uma lista com pelo menos uma persona.");
+    return c.report();
+  }
+  const ids = new Set<string>();
+  const triggers = new Map<string, string>();
+  list.forEach((p: unknown, i) => {
+    const path = `personas[${i}]`;
+    if (!c.isObject(p, path)) return;
+    if (c.str(p.id, `${path}.id`)) {
+      if (ids.has(p.id)) c.err(`${path}.id`, `id "${p.id}" repetido.`);
+      ids.add(p.id);
+    }
+    c.str(p.name, `${path}.name`);
+    c.str(p.emoji, `${path}.emoji`);
+    c.str(p.systemPrompt, `${path}.systemPrompt`);
+    const words: string[] = [];
+    if (c.str(p.properName, `${path}.properName`)) words.push(p.properName);
+    if (c.strList(p.tags, `${path}.tags`)) words.push(...p.tags);
+    for (const w of words) {
+      const n = normalize(w);
+      const other = triggers.get(n);
+      if (other && other !== p.id) c.err(path, `a palavra "${n}" ativa duas personas ("${other}" e "${String(p.id)}").`);
+      triggers.set(n, String(p.id));
+    }
+  });
+  if (c.str(data.default, "default") && !ids.has(data.default)) c.err("default", `a persona padrão "${data.default}" não existe.`);
+  return c.report();
+}
+
+export function validateMessages(data: unknown): Report {
+  const c = new Checker("messages.json");
+  if (!c.isObject(data, "")) return c.report();
+  for (const key of ["cooldown", "quotaExhausted", "providerFailure", "blockedResponse", "underReview"] as const) {
+    c.strList(data[key], key, { nonEmpty: true });
+  }
+  if (c.isObject(data.refusal, "refusal")) {
+    for (const [k, v] of Object.entries(data.refusal)) c.strList(v, `refusal.${k}`, { nonEmpty: true });
+    if (!("generica" in data.refusal)) c.err("refusal", 'falta a lista "generica" (reserva para persona sem frases).');
+  }
+  if (c.isObject(data.chatIdle, "chatIdle")) {
+    for (const [k, v] of Object.entries(data.chatIdle)) c.strList(v, `chatIdle.${k}`, { nonEmpty: true });
+  }
+  if (c.str(data.chatIdleFallback, "chatIdleFallback") && c.isObject(data.chatIdle, "chatIdle")) {
+    if (!(data.chatIdleFallback in data.chatIdle)) c.err("chatIdleFallback", `"${data.chatIdleFallback}" não tem frases em chatIdle.`);
+  }
+  if (c.isObject(data.optout, "optout")) {
+    c.str(data.optout.ignore, "optout.ignore");
+    c.str(data.optout.back, "optout.back");
+  }
+  if (Array.isArray(data.cooldown) && data.cooldown.some((s) => typeof s === "string" && !s.includes("{segundos}"))) {
+    c.warn("cooldown", "há frase sem {segundos}.");
+  }
+  return c.report();
+}
+
+export function validateSettings(data: unknown): Report {
+  const c = new Checker("settings.json");
+  if (!c.isObject(data, "")) return c.report();
+  c.int(data.keywordWindowWords, "keywordWindowWords", 1);
+  const groups: Record<string, string[]> = {
+    cooldowns: ["userMs", "globalPerMinute"],
+    queue: ["maxItems", "decisionTimeoutMs"],
+    text: ["requestMaxChars", "bufferMessageMaxChars", "replyContextChars", "responseMaxChars"],
+    messages: ["globalMinIntervalMs", "quotaNoticeIntervalMin", "optoutConfirmIntervalMin"],
+    alerts: ["level1SoundMuteMin"],
+    retention: ["moderationDays", "logsDays"],
+    helix: ["pollIntervalMin"],
+    session: ["resumeWindowMin"],
+  };
+  for (const [group, keys] of Object.entries(groups)) {
+    const g = data[group];
+    if (!c.isObject(g, group)) continue;
+    for (const k of keys) c.int(g[k], `${group}.${k}`, 1);
+  }
+  const text = data.text as Settings["text"] | undefined;
+  if (text && typeof text.responseMaxChars === "number" && text.responseMaxChars > 500) {
+    c.err("text.responseMaxChars", "a Twitch aceita no máximo 500 caracteres por mensagem.");
+  }
+  c.strList(data.baseRule, "baseRule", { nonEmpty: true });
+  return c.report();
+}
+
+const MATCH_TYPES = ["palavra", "trecho", "regex"];
+
+export function validateBlocklist(data: unknown): Report {
+  const c = new Checker("blocklist.json");
+  if (!c.isObject(data, "")) return c.report();
+  for (const level of ["nivel1", "nivel2"] as const) {
+    const cats = data[level];
+    if (!c.isObject(cats, level)) continue;
+    for (const [name, raw] of Object.entries(cats)) {
+      const path = `${level}.${name}`;
+      if (!c.isObject(raw, path)) continue;
+      const cat = raw as Partial<BlocklistCategory>;
+      if (!MATCH_TYPES.includes(String(cat.match))) c.err(`${path}.match`, `precisa ser um destes: ${MATCH_TYPES.join(", ")}.`);
+      if (level === "nivel2" && cat.entrada !== "segurar" && cat.entrada !== "alertar") {
+        c.err(`${path}.entrada`, 'precisa ser "segurar" ou "alertar".');
+      }
+      for (const field of ["termos", "permitidos"] as const) {
+        const list = cat[field];
+        if (list === undefined && field === "permitidos") continue;
+        if (!Array.isArray(list) || list.some((t) => typeof t !== "string" || t.trim() === "")) {
+          c.err(`${path}.${field}`, "precisa ser uma lista de textos não vazios.");
+          continue;
+        }
+        // Nunca citar o termo: só a posição.
+        const seen = new Set<string>();
+        list.forEach((t, i) => {
+          if (cat.match === "regex") {
+            try {
+              new RegExp(t, "iu");
+            } catch {
+              c.err(`${path}.${field}[${i}]`, "regex que não compila.");
+            }
+            return;
+          }
+          if (normalize(t) !== t) c.warn(`${path}.${field}[${i}]`, "termo não está em minúsculas/sem acento; será normalizado.");
+          if (seen.has(normalize(t))) c.warn(`${path}.${field}[${i}]`, "termo repetido na categoria.");
+          seen.add(normalize(t));
+        });
+      }
+    }
+  }
+  return c.report();
+}
+
+export const FILE_VALIDATORS: Record<keyof Config, (data: unknown) => Report> = {
+  actions: validateActions,
+  permissions: validatePermissions,
+  personas: validatePersonas,
+  messages: validateMessages,
+  settings: validateSettings,
+  blocklist: validateBlocklist,
+};
+
+/** Regras entre arquivos (itens 19 e 20 da revisão). Avisos, não erros. */
+export function crossCheck(cfg: Config): Report {
+  const warnings: string[] = [];
+  const errors: string[] = [];
+  for (const id of Object.keys(cfg.actions)) {
+    if (!(id in cfg.permissions)) {
+      warnings.push(`permissions.json: a ação "${id}" não tem permissão definida; só o broadcaster pode usar.`);
+    }
+  }
+  for (const id of Object.keys(cfg.permissions)) {
+    if (!(id in cfg.actions)) warnings.push(`permissions.json: a ação "${id}" não existe em actions.json; a permissão será ignorada.`);
+  }
+  const personaIds = new Set(cfg.personas.personas.map((p) => p.id));
+  for (const id of Object.keys(cfg.messages.refusal)) {
+    if (id !== "generica" && !personaIds.has(id)) warnings.push(`messages.json > refusal: "${id}" não é uma persona cadastrada.`);
+  }
+  for (const id of Object.keys(cfg.messages.chatIdle)) {
+    if (!personaIds.has(id)) warnings.push(`messages.json > chatIdle: "${id}" não é uma persona cadastrada.`);
+  }
+  if (!personaIds.has(cfg.messages.chatIdleFallback)) {
+    errors.push(`messages.json > chatIdleFallback: "${cfg.messages.chatIdleFallback}" não é uma persona cadastrada.`);
+  }
+  return { errors, warnings };
+}
+
+/** Normaliza palavras-chave, tags e nomes, para o resto do bot comparar direto. */
+export function normalizeConfig(cfg: Config): Config {
+  const actions: Actions = {};
+  for (const [id, a] of Object.entries(cfg.actions)) actions[id] = { ...a, keywords: a.keywords.map(normalize) };
+  const personas: Personas = {
+    ...cfg.personas,
+    personas: cfg.personas.personas.map((p) => ({ ...p, properName: normalize(p.properName), tags: p.tags.map(normalize) })),
+  };
+  return { ...cfg, actions, personas, permissions: cfg.permissions as Permissions, messages: cfg.messages as Messages, blocklist: cfg.blocklist as Blocklist };
+}

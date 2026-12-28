@@ -1,0 +1,51 @@
+{
+  "resumo": {
+    "keywords": ["resuma", "resumo", "resumir"],
+    "cooldownMs": 45000,
+    "maxTokens": 150,
+    "historySize": 25,
+    "maxChars": null,
+    "maxAgeMin": 15,
+    "minMessages": 8,
+    "replyStyle": "none",
+    "systemPrompt": "Resuma as mensagens abaixo de um chat da Twitch em até 2 frases curtas e bem-humoradas."
+  },
+  "vibe": {
+    "keywords": ["vibe", "clima"],
+    "cooldownMs": 45000,
+    "maxTokens": 100,
+    "historySize": 20,
+    "maxChars": 2500,
+    "maxAgeMin": 15,
+    "minMessages": 5,
+    "replyStyle": "none",
+    "systemPrompt": "Analise a energia/humor do chat abaixo em 1 frase curta com porcentagens estimadas."
+  },
+  "enquete": {
+    "keywords": ["enquete", "votacao", "poll"],
+    "cooldownMs": 45000,
+    "maxTokens": 150,
+    "historySize": 20,
+    "maxChars": 2500,
+    "maxAgeMin": 15,
+    "minMessages": 5,
+    "replyStyle": "none",
+    "systemPrompt": "Sugira uma enquete divertida (uma pergunta e de 2 a 4 opções) sobre o assunto do chat abaixo."
+  },
+  "explica": {
+    "keywords": ["explica", "explique"],
+    "cooldownMs": 20000,
+    "maxTokens": 120,
+    "historySize": 0,
+    "replyStyle": "mention",
+    "systemPrompt": "Explique o termo pedido de forma direta, em até 2 frases curtas."
+  },
+  "pergunta": {
+    "keywords": [],
+    "cooldownMs": 20000,
+    "maxTokens": 120,
+    "historySize": 0,
+    "replyStyle": "mention",
+    "systemPrompt": "Responda a pergunta abaixo em até 2 frases curtas."
+  }
+}

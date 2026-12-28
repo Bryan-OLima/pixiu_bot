@@ -1,11 +1,19 @@
 // Ponto de entrada do Pixiu_bot.
+import { ConfigError, ConfigStore } from "./config/store.js";
 import { loadEnvFile, secretValues, validateEnv } from "./env.js";
 import { logger } from "./logger.js";
+import { paths } from "./paths.js";
 
 /** Marco atual do projeto: define quais variáveis do .env são obrigatórias. */
 const MILESTONE = 1;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
-export const EXIT_CONFIG_ERROR = 2;
+const EXIT_CONFIG_ERROR = 2;
+
+function fatal(lines: string[]): never {
+  for (const l of lines) logger.erro(l);
+  logger.erro("O bot não pode subir com a configuração assim. Corrija e rode de novo.");
+  process.exit(EXIT_CONFIG_ERROR);
+}
 
 function main(): void {
   const found = loadEnvFile();
@@ -14,13 +22,34 @@ function main(): void {
 
   const { env, errors, warnings } = validateEnv(process.env, MILESTONE);
   for (const w of warnings) logger.aviso(w);
-  if (!env) {
-    for (const e of errors) logger.erro(e);
-    logger.erro("O bot não pode subir com o .env assim. Corrija e rode de novo.");
-    process.exit(EXIT_CONFIG_ERROR);
-  }
+  if (!env) fatal(errors);
   logger.setLevel(env.logLevel);
   logger.info(`.env ok. Canal: ${env.twitchChannel}. Porta: ${env.port}.`);
+
+  let store: ConfigStore;
+  try {
+    store = new ConfigStore(paths.config, logger);
+  } catch (e) {
+    if (e instanceof ConfigError) fatal(e.problems);
+    throw e;
+  }
+  const cfg = store.config;
+  const removed = logger.cleanup(cfg.settings.retention.logsDays);
+  if (removed > 0) logger.info(`${removed} arquivo(s) de log antigo(s) apagado(s).`);
+  logger.info(
+    `config/ ok: ${Object.keys(cfg.actions).length} ações, ${cfg.personas.personas.length} personas (padrão: ${cfg.personas.default}).`,
+  );
+
+  store.watch();
+  logger.info("Observando config/: alterações valem sem reiniciar. Ctrl+C para sair.");
+
+  const stop = (): void => {
+    store.close();
+    logger.info("Bot encerrado.");
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
 }
 
 main();

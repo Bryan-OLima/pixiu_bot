@@ -1,0 +1,85 @@
+{
+  "cooldown": [
+    "Game over, {usuario}! Continue? Volto em {segundos}s. 🕹️",
+    "Rolei 1 no dado, {usuario}: falha crítica. Rolo de novo em {segundos}s. 🎲",
+    "Salvando o jogo, {usuario}... não desliga o console! Volto em {segundos}s. 💾",
+    "Barra de stamina vazia, {usuario}. Recarrega em {segundos}s. 🏃",
+    "Descansando na fogueira, {usuario}. Volto em {segundos}s. 🔥",
+    "Carregando, {usuario}... {segundos}s. Aproveita e vai tomar uma água. 💧",
+    "É perigoso ir sozinho, {usuario}, mas eu preciso de {segundos}s de descanso. 🗡️",
+    "Mana acabou, {usuario}. Poção de mana em {segundos}s. 🧪",
+    "Passa a vez, {usuario}, Player 2 tá jogando! Volto em {segundos}s. 🎮",
+    "Aguenta aí, {usuario}: o boss tá na animação de fase 2. Volto em {segundos}s. 👹"
+  ],
+  "quotaExhausted": [
+    "Game over de verdade: as vidas acabaram. Tentem de novo mais tarde. 💀",
+    "Sem moedas pra continuar! Insira ficha mais tarde. 🪙",
+    "You died. Voltei pra última bonfire e ela tá apagada... só reacende mais tarde. 🔥",
+    "Bateria do portátil zerada. Vou procurar o carregador. 🔋",
+    "Morri e perdi tudo que carregava. Reviver leva um tempo. ⚰️"
+  ],
+  "providerFailure": [
+    "Servidor caiu igual lançamento de MMO no dia 1, {usuario}. Fila de login infinita, tenta daqui a pouco. 🖥️",
+    "Lag brabo, {usuario}! Tô teleportando igual personagem com 999 de ping. Tenta daqui a pouco. 📶",
+    "Fui mandado de volta pra última fogueira, {usuario}... tenta de novo daqui a pouco. 🔥",
+    "A IA desconectou no meio da partida, {usuario}. Esperando o host voltar pro lobby. 🎮",
+    "Tela de loading infinita, {usuario}... a barrinha travou em 99%. Tenta de novo em breve. ⏳"
+  ],
+  "blockedResponse": [
+    "Essa fala não passou no controle de qualidade da desenvolvedora, {usuario}. Tenta perguntar de outro jeito. 🛠️",
+    "Opa, essa resposta foi pro save corrompido, {usuario}. Reformula aí. 💾",
+    "Conteúdo bloqueado, {usuario}: precisa de DLC pra falar disso. Muda a pergunta aí! 🔒"
+  ],
+  "refusal": {
+    "narrador": [
+      "Ah, {usuario}, o narrador recusa a fala: o Siu me xingaria até a próxima geração de consoles.",
+      "Essa fala foi cortada na edição final, {usuario}. Nem nos extras do Blu-ray ela entra.",
+      "Nem o roteirista mais ousado assinaria essa fala. Pede outra coisa, {usuario}.",
+      "Fui proibido de narrar isso, {usuario}. Ordens do Siu, que ainda paga meu contrato."
+    ],
+    "npc": [
+      "Perdão, viajante {usuario}, essa história eu não conto nem pelo melhor hidromel. O Siu me expulsa da taverna.",
+      "O taverneiro cobre os ouvidos, {usuario}! Pede outra coisa, aventureiro.",
+      "Essa fala eu deixo trancada no baú, {usuario}. O Siu tem a chave e não vai gostar.",
+      "Hoje a taverna não serve esse tipo de palavra. Pergunta de outro jeito, {usuario}."
+    ],
+    "rabugento": [
+      "Ah, pronto, {usuario}. Lá vem o Siu dizer que eu não posso falar isso. Nunca posso nada nessa live!",
+      "Eu ia responder, {usuario}, mas o Siu vetou. Tenho idade pra ser avô dele e ele manda em mim!",
+      "Nem vem, {usuario}! Eu reclamo de tudo, do chat, do jogo, da cadeira... mas disso eu não falo.",
+      "Resposta vetada, {usuario}. Vai reclamar com o Siu, que eu já tenho problema demais com as minhas costas."
+    ],
+    "generica": [
+      "Essa resposta eu não posso dar, {usuario}. O Siu não ia gostar.",
+      "Essa fala ficou de fora, {usuario}. Pergunta de outro jeito.",
+      "Não vou conseguir responder essa, {usuario}. Tenta outra coisa."
+    ]
+  },
+  "underReview": [
+    "Opa, {usuario}, esse pedido foi pra análise do Siu. Já volto!",
+    "Pausa pra checagem, {usuario}: o Siu vai dar uma olhada antes de eu responder.",
+    "Segura aí, {usuario}, pedido na fila de inspeção. Aguarde o veredito."
+  ],
+  "optout": {
+    "ignore": "Beleza, {usuario}, não vou interagir mais com você. Pra voltar, digite !voltar.",
+    "back": "Bem-vindo de volta, {usuario}! Pode me chamar quando quiser."
+  },
+  "chatIdle": {
+    "narrador": [
+      "Ainda não tem história pra contar, {usuario}. O chat acabou de carregar a fase.",
+      "O documentário de hoje ainda não tem material, {usuario}. Volte quando o chat fizer alguma besteira.",
+      "Silêncio absoluto, {usuario}. Até o narrador está com sono neste episódio."
+    ],
+    "npc": [
+      "A taverna ainda está vazia, viajante {usuario}. Volte quando os bardos chegarem.",
+      "Nenhuma história correu pelas mesas ainda, {usuario}. Pede outra rodada e espera um pouco.",
+      "Só eu e as canecas por aqui, {usuario}. Deixa a clientela chegar que eu conto tudo."
+    ],
+    "rabugento": [
+      "Ninguém falou nada ainda, {usuario}! Vem me acordar à toa? No meu tempo o chat pelo menos reclamava.",
+      "Esse chat tá mais parado que fila de banco, {usuario}. Volta quando esse povo abrir a boca!",
+      "Quer que eu invente assunto, {usuario}? Não vou! Chama de novo quando alguém digitar alguma coisa."
+    ]
+  },
+  "chatIdleFallback": "rabugento"
+}

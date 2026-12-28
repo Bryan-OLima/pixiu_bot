@@ -76,7 +76,7 @@ pixiu-bot/
 └── .gitignore
 ```
 
-**Situação atual (28/12/2026):** a pasta `Bot/` (dentro do workspace `live/`, ao lado de `docs/hud/`) é a raiz do repositório, já no GitHub (`github.com/Bryan-OLima/pixiu_bot`). Tem `docs/`, `config/` (só o `blocklist.json`), `design/` e, na raiz, `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `REVISAO_PLANEJAMENTO.md` e `TODO_USUARIO_BOT.md` (os dois últimos ficam fora de `docs/` porque são acompanhamento do projeto). As demais pastas (com `.gitkeep`) e o `.env.example` foram criados em 28/12/2026; a tarefa de setup inicial foi concluída e o arquivo dela, apagado. `data/` é criada pelo bot ao rodar.
+**Situação atual (28/12/2026):** a pasta `Bot/` (dentro do workspace `live/`, ao lado de `docs/hud/`) é a raiz do repositório, já no GitHub (`github.com/Bryan-OLima/pixiu_bot`). Tem `docs/`, `config/` (desde o marco 1: actions, permissions, personas, messages, settings e blocklist), `design/` e, na raiz, `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `REVISAO_PLANEJAMENTO.md` e `TODO_USUARIO_BOT.md` (os dois últimos ficam fora de `docs/` porque são acompanhamento do projeto). As demais pastas (com `.gitkeep`) e o `.env.example` foram criados em 28/12/2026; a tarefa de setup inicial foi concluída e o arquivo dela, apagado. `data/` é criada pelo bot ao rodar.
 
 **Visibilidade:** o repositório é **público** por decisão do streamer: serve de portfólio e mostra como o projeto foi pensado. Consequências: nunca commitar segredos (o `.gitignore` cobre `.env` e `data/`), e a lista de bloqueio fica visível. Se isso virar problema, o repositório passa a privado e as regras são revistas. O repositório de **relatórios** ([STATS_BOT.md](STATS_BOT.md)) é outro e privado: `github.com/Bryan-OLima/pixiu_reports`.
 
