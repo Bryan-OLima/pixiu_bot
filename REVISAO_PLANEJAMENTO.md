@@ -77,11 +77,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 
 ## 🟠 Regras de comportamento não definidas
 
-### [ ] 9. A palavra `como` aciona persona por engano
+### [x] 9. A palavra `como` aciona persona por engano
 * "@Pixiu_bot explica como **rpg** funciona" ativa a persona NPC (`rpg` é tag dela). O mesmo vale para "como **velho** joga" e "como **npc** reage".
 * `como` é palavra comum em pergunta, e `rpg`, `velho` e `npc` são substantivos comuns.
 * **Sugestão:** aceitar a tag só no fim da mensagem, ou só depois de `com`, ou só numa forma fixa ("como narrador", "com raiva"). Revisar as tags para evitar substantivos comuns.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (tag só no fim da mensagem; `rpg` e `velho` mantidas de propósito; pedido de persona retirado do texto enviado à IA). Ver `docs/PERSONAS_BOT.md`, "Escolha da persona".
 
 ### [ ] 10. Mensagens fixas viram spam no total
 * O limite é "uma vez por usuário durante a janela". Com 20 pessoas batendo no cooldown global, saem 20 frases seguidas.

@@ -87,7 +87,7 @@ Papéis válidos: `todos`, `inscritos`, `vips`, `mods` (o broadcaster é implíc
   * Sinônimos por ação: `resumo`/`resuma`/`resumir`, `vibe`/`clima`, `explica`/`explique`.
   * Tags por persona: palavras que escolhem a persona (ex.: `raiva`, `sarcastico`). Ver [PERSONAS_BOT.md](PERSONAS_BOT.md).
   * Não há dicionário de palavras de enchimento: a janela de busca já cobre frases naturais.
-* **Persona por mensagem:** a tag é procurada na **mensagem inteira** (não só na janela da palavra-chave), porque costuma vir no fim da frase (`@Pixiu_bot explica o que é parry como narrador`). Sem custo de API. A tag só vale se vier logo depois de `com` ou `como`. Sem persona na frase, usa a persona padrão.
+* **Persona por mensagem:** a tag só vale se as **últimas palavras** da mensagem forem `com`/`como` + tag, ignorando a pontuação final (`@Pixiu_bot explica o que é parry como narrador?`). Fora do fim, não vale (`explica como rpg funciona?` não ativa persona). Sem custo de API. Sem persona na frase, usa a persona padrão. O pedido de persona é retirado do texto enviado à IA; a persona entra pelo `systemPrompt`. Detalhes e decisões em [PERSONAS_BOT.md](PERSONAS_BOT.md), "Escolha da persona".
 * **Replies no buffer:** entram com um trecho curto (~60 caracteres) da mensagem original, para dar contexto ao resumo.
 
 ## 8. Limites de Uso

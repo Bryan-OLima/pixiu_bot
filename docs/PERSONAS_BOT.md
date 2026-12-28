@@ -43,8 +43,11 @@ Cada persona define o tom das respostas. A persona escolhida (a pedida na mensag
 * **systemPrompt base:** "Você é um velho rabugento que reclama de tudo, mas responde de verdade. Responda em português, em até 2 frases curtas."
 
 ## Escolha da persona
-* **Por mensagem:** se a mensagem tiver uma tag de persona **precedida de `com` ou `como`** (ex.: `@Pixiu_bot me dá um resumo com raiva`, `@Pixiu_bot explica isso como narrador`), essa persona vale só para aquela resposta.
+* **Por mensagem:** se a mensagem **terminar** com `com` ou `como` + uma tag de persona (ex.: `@Pixiu_bot me dá um resumo com raiva`, `@Pixiu_bot explica isso como narrador?`), essa persona vale só para aquela resposta. A pontuação final (`?`, `!`, `.`) é ignorada.
+* **Só no fim da mensagem** (decisão do streamer, 28/12/2026): `como` é palavra comum em pergunta. `@Pixiu_bot explica como rpg funciona?` **não** ativa o NPC, porque a tag não está no fim.
 * **Tag solta não vale:** `@Pixiu_bot por que o boss tem tanta raiva de mim?` não ativa a persona "raiva", porque falta o `com`/`como` antes.
+* **Tags comuns mantidas de propósito:** `rpg` e `velho` podem dar falso positivo (ex.: `explica isso como rpg`). O streamer aceita: num contexto de RPG, o NPC respondendo também é divertido.
+* **Como a persona chega na IA:** pelo `systemPrompt` (prompt da persona + prompt da ação). O pedido de persona (`como narrador`) é **retirado** do texto enviado à IA, que recebe só o pedido (`explica isso?`). Evita que a IA confunda o pedido e economiza tokens.
 * **Padrão:** sem tag, vale a persona padrão.
 * **Só personas cadastradas:** o usuário escolhe entre as personas desta lista, nunca define o tom livremente. Isso evita que alguém peça um tom ofensivo.
 * **Regras de segurança comuns:** o filtro de saída e as instruções contra injeção de prompt valem para todas as personas.
