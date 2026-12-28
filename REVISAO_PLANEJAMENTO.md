@@ -103,10 +103,10 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** com cota esgotada, avisar o chat uma vez a cada N minutos (global) e ignorar o resto em silêncio.
 * **Decisão:** resolvido em 28/12/2026 (coleção 2 separada em 2a, cota esgotada com aviso global a cada 15 min, e 2b, falha dos provedores com janela no cooldown individual). Ver `docs/MESSAGES_BOT.md`, "Limites de envio" e seção 2.
 
-### [ ] 13. Falta circuit breaker para o Gemini
+### [x] 13. Falta circuit breaker para o Gemini
 * Depois de um `429`, cada pedido seguinte ainda tenta o Gemini e espera até 4s antes de cair para a Groq.
 * **Sugestão:** depois de um `429` ou de N timeouts seguidos, marcar o Gemini como indisponível por alguns minutos e ir direto à Groq.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (pausa automática nos dois provedores; `429` → `retry-after` ou 2 min; 3 falhas seguidas → 2 min; os dois em pausa → frase de falha na hora). Ver `docs/ARCHITECTURE_BOT.md`, seção 3.
 
 ### [ ] 14. Buffer sem mínimo e sem idade máxima
 * Logo depois de iniciar, o buffer está vazio. Num chat lento, 50 mensagens podem cobrir horas.

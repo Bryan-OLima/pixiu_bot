@@ -25,6 +25,19 @@ Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_B
 * Resposta quase instantânea, mas com limite menor de TPM.
 * **Regra:** se o Gemini falhar ou retornar `429`, o `catch` reenvia a mesma requisição para a Groq.
 
+**Pausa automática por provedor ("circuit breaker")** (decisão do streamer, 28/12/2026). Evita esperar ~4s num provedor que está falhando:
+
+| Estado | O que acontece |
+| :--- | :--- |
+| **Normal** | O provedor é tentado normalmente |
+| **Em pausa** | O provedor é **pulado**: o bot vai direto ao outro, sem esperar |
+| **Teste** | Acabou a pausa: o próximo pedido tenta o provedor. Deu certo → normal. Falhou → nova pausa |
+
+* **Gatilhos:** `429` → pausa pelo tempo informado pelo provedor (`retry-after`, quando existe) ou **2 minutos**; **3 falhas seguidas** (timeout ou erro) → pausa de **2 minutos**.
+* **Vale para os dois provedores.** Gemini em pausa → direto à Groq. Groq em pausa → só o Gemini, sem fallback. **Os dois em pausa** → frase de falha (coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md)) **na hora**, sem a espera de ~8s.
+* **Não é a cota diária:** a pausa cobre falhas momentâneas (minutos). Cota do dia esgotada é tratada pelo orçamento diário (seção 8).
+* Tempos e número de falhas configuráveis por provedor. Fica em memória: reiniciar o bot volta tudo ao estado normal.
+
 **Limites encontrados (23/12/2026).** Nenhum número foi confirmado em fonte oficial. Pesquisa em fontes de terceiros, que divergem entre si:
 * **Gemini Flash-Lite (grátis):** verificações recentes (set/out 2026) apontam ~15 RPM, ~250k TPM e **~500 RPD**; fontes mais antigas falam em 1.000 a 1.500 RPD. Um modelo Flash maior aparece com apenas 5 RPM e 20 RPD. Há relato de que o Google não publica mais uma tabela fixa por modelo; o valor válido é o que o **AI Studio** mostra na conta.
 * **Groq (grátis):** `gpt-oss-120b`, `gpt-oss-20b` e `qwen`: 30 RPM, 1.000 RPD, 8.000 TPM e **200.000 TPD** (tokens por dia). Um único relato diz que modelos Llama saíram do plano grátis. A fonte é a página de limites do console da Groq.
