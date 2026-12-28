@@ -202,7 +202,7 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 
 ## 🔵 Escopo e processo
 
-### [ ] 28. O que entra no MVP é contraditório
+### [x] 28. O que entra no MVP é contraditório
 * `ROADMAP_BOT.md` diz que a dashboard é a "primeira implementação **depois** do MVP".
 * `API_BOT.md`, `FRONTEND_BOT.md` e `TECH_STACK_BOT.md` tratam a dashboard como parte da primeira versão. A página `/alerts`, que o MVP precisa por causa da fila de aprovação, divide cabeçalho e login com ela.
 * "Próximos Passos" do `SPECS_BOT.md` tem um único item.
@@ -214,7 +214,7 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
   5. Servidor, login e `/alerts` com a fila de aprovação.
   6. Estatísticas e dashboard.
   7. Botão "Enviar relatório".
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/SPECS_BOT.md`, seção "MVP e marcos de implementação".
 
 ### [ ] 29. Falta um jeito de testar sem ir ao ar
 * Canal de teste (ex.: o próprio canal do `Pixiu_bot`) definido por `TWITCH_CHANNEL`.

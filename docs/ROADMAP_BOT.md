@@ -4,9 +4,6 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 
 ---
 
-## Prioridade alta
-* **Dashboard de uso.** Primeira implementação depois do MVP. Lê os arquivos de [STATS_BOT.md](STATS_BOT.md) e mostra: comandos e personas mais usados, bloqueios por camada de cooldown, uso do fallback (Groq), erros e `429`, consumo estimado de tokens, ranking de quem mais fala com o bot. Spec visual em [FRONTEND_BOT.md](FRONTEND_BOT.md). O objetivo é afinar cooldowns e limites com dados reais.
-
 ## Hospedagem
 * **Rodar o bot no moto g8 (Termux).** Desenvolvimento e testes acontecem no PC gamer; depois o mesmo código Node.js é levado para o celular.
   * Pontos de atenção: wakelock, desativar a otimização de bateria para o Termux, proteger a tela (as chaves de API ficam no aparelho).

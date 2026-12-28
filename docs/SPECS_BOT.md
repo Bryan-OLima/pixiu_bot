@@ -124,10 +124,19 @@ Qualquer pessoa do chat pode sair das interações com o bot, independentemente 
 * Detalhes em [MODERATION_BOT.md](MODERATION_BOT.md) e [FILTERS_BOT.md](FILTERS_BOT.md).
 
 ## Estatísticas
-O bot grava, em tempo real e sem texto de mensagens, um registro por interação (ação, persona, resultado, provedor usado, erros, tokens). Uma página local tem o botão "Enviar relatório", que sobe os arquivos para um repositório privado. Detalhes em [STATS_BOT.md](STATS_BOT.md). A dashboard fica no [ROADMAP_BOT.md](ROADMAP_BOT.md) com prioridade alta.
+O bot grava, em tempo real e sem texto de mensagens, um registro por interação (ação, persona, resultado, provedor usado, erros, tokens). Uma página local tem o botão "Enviar relatório", que sobe os arquivos para um repositório privado. Detalhes em [STATS_BOT.md](STATS_BOT.md). A **dashboard** faz parte do MVP: lê esses arquivos e mostra comandos e personas mais usados, bloqueios por camada de cooldown, uso do fallback, erros, consumo e ranking de quem mais fala com o bot, para afinar cooldowns e limites com dados reais. Spec visual em [FRONTEND_BOT.md](FRONTEND_BOT.md).
 
 ## Pré-requisitos do streamer
 Lista em [TODO_USUARIO_BOT.md](TODO_USUARIO_BOT.md). A conta `Pixiu_bot` já existe. O bot só responde à marcação `@Pixiu_bot`, sem apelido, porque o público já chama o streamer de "pixiu".
 
-## Próximos Passos
-1. Subir o esqueleto Node.js/TypeScript com Twurple (stack em [TECH_STACK_BOT.md](TECH_STACK_BOT.md)), interpretação de marcação, filtros, três cooldowns, permissões em JSON e fallback Gemini → Groq.
+## MVP e marcos de implementação
+Decisão do streamer, 28/12/2026. O **MVP é a primeira versão inteira**: o bot completo (chat, ações, personas, filtros, cooldowns, orçamento, Gemini com fallback Groq), login e `/alerts` com a fila de aprovação, gravação de estatísticas e do registro de moderação, a **dashboard** e o botão **"Enviar relatório"**. Tudo fora disso está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
+
+Marcos, nesta ordem, cada um testável sozinho (stack em [TECH_STACK_BOT.md](TECH_STACK_BOT.md)):
+1. Esqueleto, configuração (carga, validação e recarga) e conexão com a Twitch, só lendo o chat.
+2. Interpretação de mensagens, permissões, opt-out e cooldowns, com testes.
+3. Gemini e Groq respondendo num canal de teste, com orçamento diário e pausa automática.
+4. Filtros e registro de moderação.
+5. Servidor, login e `/alerts` com a fila de aprovação.
+6. Estatísticas na dashboard.
+7. Botão "Enviar relatório" (último passo; depende do repositório privado de relatórios). **Aqui o MVP está completo.**
