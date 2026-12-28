@@ -47,7 +47,7 @@ Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_B
 * **Privacidade dos prompts:** o streamer aceita que os provedores usem os prompts do plano grátis para treino.
 * **Google AI Pro do streamer:** a assinatura **não inclui** uso da API. Ela dá **créditos mensais do Google Cloud** (US$ 10/mês segundo o blog do Google, válidos por 12 meses cada), resgatáveis no AI Studio, aplicáveis a uma chave paga. Exige conta de faturamento vinculada, saldo mínimo (relatos: US$ 5) e ser o assinante principal. Disponibilidade no Brasil **não verificada**.
 * **Decisão:** começar no plano grátis, sem faturamento. Se a cota não bastar, resgatar os créditos e trocar chave e limites no `config/limits.json`, sem mudar código. No plano pago o orçamento diário passa a proteger também **dinheiro**; alertas de orçamento do Google Cloud não cortam o gasto sozinhos. Confirmar nos termos se os prompts do plano pago ficam fora do treino.
-* **Estrutura do `limits.json`:** só será definida depois de estudar o funcionamento de cada provedor (unidade e horário de reset das cotas, e o raciocínio de cada modelo, seção 3.1).
+* **Estrutura do `limits.json`:** definida no marco 3, depois da sondagem (seção 3.1); formato na seção 8.
 * **Ação:** ao criar as chaves, conferir nomes de modelo e limites nas duas contas e anotar aqui. Os nomes de modelo dos docs (ex.: "3.5 Flash-Lite") também precisam ser confirmados.
 
 ### 3.1 Raciocínio ("thinking") dos modelos
@@ -61,11 +61,14 @@ Decisão do streamer (28/12/2026). Modelos que raciocinam gastam tokens do mesmo
 * **Folga no `maxTokens` para modelos que raciocinam:** o limite precisa caber raciocínio + resposta (ordem de grandeza: 512). O tamanho da resposta continua controlado pelo `systemPrompt` (1 a 2 frases) e pelo corte em 500 caracteres. Os valores de `config/actions.json` (100 a 150) valem para modelos sem raciocínio.
 * **Custo:** a folga gasta mais tokens na Groq, mas o limite que acaba primeiro é o de **100 pedidos/dia** (seção 3). Se as respostas do `gpt-oss-20b` vierem cortadas, aumentar o `maxTokens` no `limits.json`.
 
-**PENDENTE: testes obrigatórios ao criar as chaves** (item 1 de [TODO_USUARIO_BOT.md](../TODO_USUARIO_BOT.md)). Antes de fechar o `limits.json`:
-1. Para cada modelo candidato (Gemini e Groq), verificar se o raciocínio é opcional ou obrigatório, e o nome do parâmetro que o controla.
-2. ~~Confirmar se o Qwen permite desligar o raciocínio.~~ Feito pela documentação (permite), mas o modelo escolhido é o `gpt-oss-20b`.
-3. Medir quantos tokens de raciocínio o `gpt-oss-20b` gera no modo `low`, para fixar o `maxTokens` com folga.
-4. Registrar os resultados nesta seção e os valores em `config/limits.json`.
+**Resultados da sondagem (28/12/2026, `npm run probe`, marco 3):**
+* **Identificadores na API:** `gemini-3.5-flash-lite` (principal) e `gemini-3.1-flash-lite` (reserva). Também existem variantes `-preview`, `-image`, `-tts` e o apelido `gemini-flash-lite-latest`, que não são usadas.
+* **Raciocínio no Gemini:** a listagem marca os dois modelos como capazes de raciocinar, mas **na chamada padrão nenhum gastou tokens de raciocínio** (sem `thoughtsTokenCount`). No 3.5, `thinkingConfig.thinkingBudget: 0` é **rejeitado** (HTTP 400); no 3.1 é aceito. Decisão: o bot **não envia `thinkingConfig`** no Gemini (`"thinking": "default"` no `limits.json`) e registra se algum dia aparecerem tokens de raciocínio.
+* **Raciocínio na Groq:** `gpt-oss-20b` com `reasoning_effort: "low"` gastou **15 tokens de raciocínio** numa resposta de 85 tokens; `"none"` é rejeitado (confirma a documentação). `maxTokens` da Groq fica em **300** (folga ampla sobre ~100 tokens por resposta).
+* **Caracteres por token (entrada, português):** Gemini **4,1**; Groq **2,7** (a Groq soma os tokens do modelo de chat ao prompt). As estimativas do orçamento usam **2,7**, o mais conservador.
+* **Velocidade:** Gemini ~1 s; Groq ~0,5 s. O timeout de 4 s tem folga.
+* **Cabeçalhos de limite:** o Gemini **não manda** cabeçalhos de limite. A Groq manda `x-ratelimit-*`: depois de 1 pedido, `remaining-requests: 99` e `reset-requests: 14m24s`, ou seja, **a cota diária da Groq se recompõe aos poucos** (1 pedido a cada 14,4 min, 100 por 24 h) em vez de zerar num horário.
+* **Consequência para o contador:** Gemini zera à **meia-noite do horário do Pacífico** (regra publicada pelo Google para as cotas diárias); Groq usa **janela deslizante de 24 h**. Ver seção 8.
 
 ## 4. Filtros e Cooldowns
 Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_tokens` na seção 8.
@@ -130,7 +133,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * Resumo ≈ 1.200 tokens de buffer + ~150 de prompt + ~150 de saída ≈ **1.500**.
 * Vibe ou enquete ≈ 700 + 150 + 100 ≈ **950**.
 * Com cooldown de 45s, cada ação pode rodar **2 vezes** em 60s; quem limita é o teto global de 5. Pior combinação: 2 resumos + 3 vibes/enquetes ≈ **5.900 TPM**, abaixo dos 8.000, com margem de ~2.000 para a folga de raciocínio (seção 3.1).
-* **Teste pendente ao criar as chaves:** medir caracteres por token reais e confirmar se a Groq conta os tokens de saída (incluindo raciocínio) no TPM. Registrar o resultado aqui.
+* **Medido em 28/12/2026 (seção 3.1):** 4,1 caracteres por token no Gemini e 2,7 na Groq. Com 2,7, o resumo no pior caso fica em ~1.500 tokens de buffer + prompt + saída ≈ **1.900**, e a pior combinação em 60 s chega perto de **7.500 TPM** na Groq: ainda abaixo dos 8.000, mas com pouca margem. Como a Groq só entra no fallback e um `429` aciona a pausa automática, os valores ficam como estão.
 
 | Camada | Valor | Observação |
 | :--- | :--- | :--- |
