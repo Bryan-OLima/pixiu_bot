@@ -33,7 +33,7 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 ## 3. Dashboard
 
 ### 3.1 Cabeçalho
-* Avatar, nome **PIXIU_BOT** e chips: `Canal: <TWITCH_CHANNEL>`, `Twitch: OK`, `Gemini: OK`, `Groq: OK`, `Uptime` e o endereço de rede (o mesmo IP impresso no terminal).
+* Avatar, nome **PIXIU_BOT** e chips: `Canal: <TWITCH_CHANNEL>`, `Twitch: OK`, `Gemini: OK`, `Groq: OK`, `Uptime` e o endereço de rede (o primeiro da lista impressa no terminal; ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)).
 * Os chips **Twitch, Gemini e Groq são meramente ilustrativos por enquanto** (significam "conectou"). Podem ganhar função real no futuro; isso será discutido antes.
 * `Uptime` é o tempo de atividade da sessão do bot.
 * Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.

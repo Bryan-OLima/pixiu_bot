@@ -194,9 +194,9 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** acrescentar segundos ao nome, ou continuar a sessão anterior se o reinício acontecer em poucos minutos.
 * **Decisão:** resolvido em 28/12/2026. Ver `docs/STATS_BOT.md`, seção 2.
 
-### [ ] 27. IP impresso no terminal
+### [x] 27. IP impresso no terminal
 * No Windows com WSL, Hyper-V ou VPN há vários adaptadores de rede. Falta definir qual IP o bot mostra (ou mostrar todos os IPv4 privados).
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/TECH_STACK_BOT.md` (terminal) e `docs/FRONTEND_BOT.md` (cabeçalho).
 
 ---
 

@@ -43,6 +43,7 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
   * Desativar a suspensão do PC durante a live.
 * **Consumo esperado:** CPU perto de zero e algumas dezenas de MB de RAM. Estimativa a medir quando houver código.
 * O terminal mostra o IP da rede, os logs e os erros ao vivo.
+* **Endereços mostrados** (decisão do streamer, 28/12/2026): todos os IPv4 privados (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`), cada um com o nome do adaptador (ex.: `Wi-Fi: http://192.168.0.15:3000`). Adaptadores com cara de virtual (`vEthernet`, `WSL`, `VirtualBox`, `VPN`, `Hyper-V`) vão para o fim, marcados "(virtual)"; nenhum é escondido. Sem variável para fixar o endereço por enquanto.
 * **Comandos npm previstos:** `npm start` (bot com reinício automático), `npm run set-password` (define ou redefine a senha da dashboard) e `npm test` (Vitest).
 
 ## 5. Estrutura do repositório
