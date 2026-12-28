@@ -124,7 +124,7 @@ Escopo: **dia de cota do provedor** ("HOJE"). Limites vêm de `config/limits.jso
   }
 }
 ```
-`label` (nome do modelo) e os limites vêm da configuração; `cooldowns` vem de `config/actions.json` e da configuração global.
+`label` (nome do modelo), `unit` e os limites vêm da configuração; `used` vem do contador `data/usage.json` ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8); `cooldowns` vem de `config/actions.json` e da configuração global.
 `resetsAt` fica `null` até o horário de reinício de cada provedor ser definido (ver seção 9).
 
 ### Atualização

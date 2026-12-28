@@ -136,11 +136,11 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** gravar uma lista de tentativas por evento (`attempts: [{provider, error, latencyMs, tokensIn, tokensOut}]`) e calcular tudo a partir dela.
 * **Decisão:** resolvido em 28/12/2026 (lista `attempts` por evento, campo `skipped` para a pausa automática, API com `calls`, `errors` e `skipped` por provedor). Ver `docs/STATS_BOT.md`, seção 1, e `docs/API_BOT.md`, seção 4.
 
-### [ ] 18. Orçamento diário com unidade errada
+### [x] 18. Orçamento diário com unidade errada
 * `ARCHITECTURE_BOT.md` (seção 8) fala em "máximo de chamadas por provedor por dia", mas a Groq é limitada por **tokens** por dia (TPD), como a própria `API_BOT.md` mostra.
 * Faltam o nome do arquivo do contador diário e o valor de "perto do teto".
 * Já em aberto (não é buraco novo): horário de reset de cada provedor e estrutura do `limits.json`.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (unidade por provedor na configuração; toda tentativa conta, tokens estimados quando faltam; perto do teto = 95%; contador em `data/usage.json`, que não zera ao reiniciar; horário de reset continua pendente até as chaves). Ver `docs/ARCHITECTURE_BOT.md`, seção 8.
 
 ---
 

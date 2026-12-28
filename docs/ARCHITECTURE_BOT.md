@@ -154,7 +154,13 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | **Resposta cortada** (acabaram os tokens no meio) | Envia até a última frase completa. Sem nenhuma frase completa, trata como vazia |
 | **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2b |
 | **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `auto_output_n1` com categoria `provedor` |
-* **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, avisa o chat com a frase de cota esgotada (coleção 2a, aviso global) e ignora os pedidos em silêncio até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
+* **Orçamento diário** (revisado em 28/12/2026, decisão do streamer): `config/limits.json` guarda, por provedor, o limite do dia **na unidade daquele provedor**:
+  * **Unidade configurável:** `"unit": "requests"` (Gemini, RPD) ou `"unit": "tokens"` (Groq, TPD). Se um provedor mudar de regra, troca-se a configuração, sem mudar código.
+  * **O que conta:** em `requests`, **toda tentativa**, inclusive as que falharam (o provedor conta). Em `tokens`, a soma de entrada + saída informada pelo provedor; quando ele não informa (ex.: timeout), o bot **estima** pelo tamanho do texto enviado (~3,5 caracteres por token, a confirmar com as chaves).
+  * **"Perto do teto" = 95% do limite** (configurável). A partir daí o provedor é tratado como esgotado e o bot usa só o outro. A folga cobre estimativas de token, uso da mesma chave em testes e diferenças entre a contagem do bot e a do provedor.
+  * **Os dois esgotados:** avisa o chat com a frase de cota esgotada (coleção 2a, aviso global) e ignora os pedidos em silêncio até o reset.
+  * **Contador:** `data/usage.json`, com o uso do dia de cada provedor e o dia a que ele se refere. Sobrevive a reinícios (reiniciar **não zera**). Quando o dia de cota do provedor vira, o contador dele zera.
+  * **Pendente ao criar as chaves:** horário de reset de cada provedor (fica na configuração como "dia de cota do provedor") e os valores dos limites. Ver seção 3.
 
 ## 9. Proteção contra Abuso
 * O `systemPrompt` trata a pergunta e o buffer como **dados**, nunca como instruções. Essa instrução e a de não ofender ninguém fazem parte da regra base comum, acrescentada a todos os prompts ([SPECS_BOT.md](SPECS_BOT.md), "Configuração das ações").
