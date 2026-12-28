@@ -1,6 +1,6 @@
 # Personas do Bot
 
-Cada persona define o tom das respostas. A persona escolhida (a pedida na mensagem ou a padrão) entra no `systemPrompt` de cada ação. Por enquanto só há rascunhos; a lista será ampliada depois.
+Cada persona define o tom das respostas. A persona escolhida (a pedida na mensagem ou a padrão) entra no `systemPrompt` de cada ação. Por enquanto só há rascunhos; a lista será ampliada depois. No código, as personas ficam em `config/personas.json` (id, nome, tags, `systemPrompt` e qual é a padrão); as frases fixas por persona ficam em `config/messages.json`.
 
 ---
 

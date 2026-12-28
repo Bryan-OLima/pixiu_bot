@@ -57,7 +57,7 @@ pixiu-bot/
 │   ├── stats/       (coleta e gravação)
 │   └── server/      (Express, API, SSE, login, encerramento)
 ├── web/             (front: dashboard e /alerts)
-├── config/          (actions, permissions, blocklist, refusals, limits)
+├── config/          (actions, permissions, blocklist, limits, personas, messages, settings)
 ├── data/            (ignorado pelo git: stats, moderation, auth, optout, usage.json)
 ├── design/          (imagens de referência do front)
 ├── docs/            (estes MDs)

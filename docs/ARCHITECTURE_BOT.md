@@ -177,13 +177,38 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * **`.env.example` versionado**, só com os nomes das variáveis, sem valores.
 * **Senha da dashboard:** o `.env` guarda o **hash** da senha, não o texto. O bot compara o hash do que foi digitado. Não há validação externa: se o `.env` se perder (ex.: formatar o PC), basta criar outro e definir uma nova senha.
 * **Backup dos valores reais:** gerenciador de senhas do streamer. As chaves de API e o token da Twitch podem ser regenerados nos provedores.
-* **Config versionada** em `config/`: `actions.json`, `permissions.json`, `blocklist.json`, `refusals.json` e `limits.json`. Dicionários e coleções de mensagens também ficam no repositório.
+* **Config versionada** em `config/` (revisado em 28/12/2026, decisão do streamer), um assunto por arquivo. O JSON exato de cada um é escrito na fase de código, a partir destes documentos:
+
+| Arquivo | Conteúdo |
+| :--- | :--- |
+| `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle` ([SPECS_BOT.md](SPECS_BOT.md)) |
+| `permissions.json` | Papéis por ação |
+| `blocklist.json` | Lista de bloqueio ([FILTERS_BOT.md](FILTERS_BOT.md)) |
+| `limits.json` | Por provedor: modelo, unidade, limite diário, horário de reset, raciocínio, timeout, pausa automática e "perto do teto" (95%) |
+| `personas.json` | Personas: id, nome, tags, `systemPrompt` e qual é a padrão ([PERSONAS_BOT.md](PERSONAS_BOT.md)) |
+| `messages.json` | **Todas** as coleções de frases fixas ([MESSAGES_BOT.md](MESSAGES_BOT.md)). As que variam por persona (recusa, chat parado) ficam agrupadas pelo `id` da persona, com a genérica de reserva. Substitui o antigo `refusals.json` |
+| `settings.json` | Parâmetros gerais e a regra base comum dos prompts (lista abaixo) |
+
+Conteúdo do `settings.json`:
+
+| Parâmetro | Valor |
+| :--- | :--- |
+| Janela da palavra-chave | 5 palavras |
+| Cooldown individual / global | 60s / 5 por minuto |
+| Fila: máximo de itens / tempo para decidir | 5 / 30s |
+| Tamanho máximo do pedido / por mensagem no buffer | 200 / 150 caracteres |
+| Teto global de frases fixas | 1 a cada 10s |
+| Repetição do aviso de cota | 15 min |
+| Confirmação do opt-out | 1 a cada 5 min por usuário |
+| Som do nível 1 mudo depois do primeiro | 60 min |
+| Retenção: moderação / logs | 30 / 14 dias |
+| Regra base comum dos prompts | Texto em [SPECS_BOT.md](SPECS_BOT.md) |
 * **`data/` fora do repositório do código** (`.gitignore`): tem nomes de usuários e só `data/stats/` vai para o repositório privado de relatórios, pelo botão "Enviar relatório". `data/moderation/` e `data/optout.json` ficam só no PC.
 
 ## 12. Moderação
 * Dois níveis de filtro (tolerância zero e nível 2, dividido em `ofensas` e `xingamentos`), aplicados na entrada e na saída. Detalhes em [FILTERS_BOT.md](FILTERS_BOT.md).
 * Pedidos com `ofensas` são segurados **antes** da API, na mesma fila, para economizar chamadas.
-* Respostas da IA com termo do nível 2 ficam em **fila de aprovação** (30s, configurável). O streamer aprova ou rejeita pela página `/alerts`; rejeição ou expiração envia uma recusa da persona (`config/refusals.json`).
+* Respostas da IA com termo do nível 2 ficam em **fila de aprovação** (30s, configurável). O streamer aprova ou rejeita pela página `/alerts`; rejeição ou expiração envia uma recusa da persona (`config/messages.json`).
 * **Registro de moderação** separado das estatísticas, **com usuário e texto**, para punições posteriores. Sem punição automática.
 * Detalhes em [MODERATION_BOT.md](MODERATION_BOT.md).
 

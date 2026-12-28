@@ -146,13 +146,13 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 
 ## 🟡 Configuração
 
-### [ ] 19. Arquivos de configuração que faltam
+### [x] 19. Arquivos de configuração que faltam
 `ARCHITECTURE_BOT.md` (seção 11) lista só `actions.json`, `permissions.json`, `blocklist.json`, `refusals.json` e `limits.json`. Não existe arquivo para:
 * personas (id, tags, prompt e qual é a padrão);
 * coleções de mensagens 1 a 3 e frases de opt-out (só as recusas estão em `refusals.json`);
 * parâmetros globais marcados como "configuráveis": janela de 5 palavras, cooldown individual e global, tamanho e timeout da fila, retenção de logs e de moderação, limite de 200 caracteres.
 * **Sugestão:** `config/personas.json`, `config/messages.json` e `config/settings.json`.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seção 11.
 
 ### [ ] 20. Permissões separadas das ações
 * `permissions.json` e `actions.json` descrevem as mesmas ações em dois lugares. Não está definido o que acontece se uma ação existir num arquivo e não no outro.

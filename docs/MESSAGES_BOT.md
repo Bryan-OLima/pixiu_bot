@@ -4,7 +4,7 @@ Frases prontas, sem chamada de IA. O bot sorteia uma da coleção correspondente
 
 Variáveis: `{usuario}` (`@` seguido do nome de exibição de quem pediu) e `{segundos}` (tempo restante do cooldown, arredondado para cima).
 
-**Limites de envio** (decisão do streamer, 28/12/2026). Valores na configuração geral:
+**Limites de envio** (decisão do streamer, 28/12/2026). Valores em `config/settings.json`; todas as frases deste documento ficam em `config/messages.json`:
 | Coleção | Limite |
 | :--- | :--- |
 | 1. Cooldown e 7. Chat parado | Uma vez por usuário durante a janela **e** teto global de **1 frase a cada 10s**, somando todos os usuários. O excedente é ignorado em silêncio |
@@ -54,7 +54,7 @@ Enviada quando a resposta da IA cai na lista de bloqueio (ver [FILTERS_BOT.md](F
 3. Conteúdo bloqueado: precisa de DLC pra falar disso. Muda a pergunta aí!
 
 ## 4. Recusa por persona (resposta rejeitada ou expirada na aprovação)
-Usada quando o streamer rejeita uma resposta com xingamento ou deixa expirar (ver [MODERATION_BOT.md](MODERATION_BOT.md)). Fica em `config/refusals.json`, por persona.
+Usada quando o streamer rejeita uma resposta com xingamento ou deixa expirar (ver [MODERATION_BOT.md](MODERATION_BOT.md)). Fica em `config/messages.json`, por persona.
 
 **Narrador sarcástico**
 1. Ah, {usuario}, o narrador recusa a fala: o Siu me xingaria até a próxima geração de consoles.

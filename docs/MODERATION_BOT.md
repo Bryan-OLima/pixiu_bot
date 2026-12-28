@@ -26,7 +26,7 @@ Na **mensagem do usuário** (entrada), depende do grupo do nível 2 ([FILTERS_BO
 * **`ofensas`:** o **pedido** entra na mesma fila **antes** de chamar a IA, e o bot avisa no chat que ele foi para análise (coleção 5 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). A página mostra o pedido (ainda sem resposta). **Aprovar** chama a IA; a resposta passa pelo filtro de saída normalmente e pode voltar à fila se trouxer termo do nível 2. **Rejeitar** ou expirar envia a recusa da persona, sem gastar API. Os mesmos limites (30s, 5 itens) valem para os dois tipos de item.
 
 ## 3. Mensagens de recusa por persona
-Em `config/refusals.json`, uma lista de frases **por persona** (a chave é o `Id` da persona, definido em [PERSONAS_BOT.md](PERSONAS_BOT.md)), sorteadas na recusa ou expiração. Se a persona não tiver frases, usa-se a recusa genérica. As frases estão em [MESSAGES_BOT.md](MESSAGES_BOT.md), seção 4. Variável: `{usuario}`.
+Em `config/messages.json`, uma lista de frases **por persona** (a chave é o `Id` da persona, definido em [PERSONAS_BOT.md](PERSONAS_BOT.md)), sorteadas na recusa ou expiração. Se a persona não tiver frases, usa-se a recusa genérica. As frases estão em [MESSAGES_BOT.md](MESSAGES_BOT.md), seção 4. Variável: `{usuario}`.
 
 ## 4. Página de alertas
 Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha da dashboard.
