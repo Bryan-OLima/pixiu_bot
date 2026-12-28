@@ -67,7 +67,9 @@ pixiu-bot/
 └── .gitignore
 ```
 
-**Situação atual:** a pasta `Bot/` (dentro do workspace `live/`, ao lado de `docs/hud/`) já tem o formato do repositório: `Bot/docs/` (os MDs), `Bot/config/` (por enquanto só o `blocklist.json`) e `Bot/design/`. Ela **é a raiz do futuro repositório**: o `git init` roda dentro de `Bot/`, e o resto da estrutura acima é criado ao lado dessas três pastas.
+**Situação atual (28/12/2026):** a pasta `Bot/` (dentro do workspace `live/`, ao lado de `docs/hud/`) é a raiz do repositório, já no GitHub (`github.com/Bryan-OLima/pixiu_bot`). Tem `docs/`, `config/` (só o `blocklist.json`), `design/` e, na raiz, `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `REVISAO_PLANEJAMENTO.md` e `TODO_USUARIO_BOT.md` (os dois últimos ficam fora de `docs/` porque são acompanhamento do projeto). As demais pastas e o `.env.example` são criados no início do código ([INITIAL_SETUP_BOT.md](INITIAL_SETUP_BOT.md)).
+
+**Visibilidade:** o repositório é **público** por decisão do streamer: serve de portfólio e mostra como o projeto foi pensado. Consequências: nunca commitar segredos (o `.gitignore` cobre `.env` e `data/`), e a lista de bloqueio fica visível. Se isso virar problema, o repositório passa a privado e as regras são revistas. O repositório de **relatórios** ([STATS_BOT.md](STATS_BOT.md)) é outro e precisa ser privado.
 
 ## 6. Logs técnicos
 Diferentes das estatísticas e da moderação: registram o funcionamento do bot, para achar erros.

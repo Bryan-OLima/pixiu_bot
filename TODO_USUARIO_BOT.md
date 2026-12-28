@@ -35,7 +35,7 @@
 ## Antes da primeira live
 
 - [ ] **11. Dar moderador à conta `Pixiu_bot`** no seu canal. Isso a isenta do limite mais restrito de mensagens da Twitch.
-- [ ] **12. Criar o repositório do código do bot** no GitHub, separado do HUD.
+- [x] **12. Criar o repositório do código do bot** no GitHub, separado do HUD. Feito: `github.com/Bryan-OLima/pixiu_bot` (hoje público).
 - [ ] **13. Preparar o PC:**
   * Liberar a porta `3737` no firewall do Windows **só para redes privadas**.
   * Desativar a "Seleção Rápida" do prompt (ou usar o Windows Terminal).

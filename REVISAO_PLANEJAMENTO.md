@@ -64,14 +64,14 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** acrescentar `id` (único entre sessões, ex.: prefixo da sessão + contador, ou UUID curto), `direction`, `flagged` e os tipos `input_n2` e `queue_full` ao schema.
 * **Decisão:** resolvido em 28/12/2026 (id em UUID v4, `stage` unificado em `direction`, duas linhas por item da fila). Ver `docs/MODERATION_BOT.md`, seção 5, e `docs/API_BOT.md`, seção 5.
 
-### [ ] 8. Repositório já enviado ao GitHub sem `.gitignore`
+### [x] 8. Repositório já enviado ao GitHub sem `.gitignore`
 * O `docs/INITIAL_SETUP_BOT.md` não foi executado: faltam `.gitignore`, `.env.example`, `README.md`, `CLAUDE.md` e as pastas `src/`, `web/`, `data/`, `scripts/` e `tests/`.
 * Mesmo assim, o commit inicial já foi enviado para `github.com/Bryan-OLima/pixiu_bot`, apesar de o setup dizer "não faça push" e de o item 12 do TODO estar desmarcado.
 * Riscos:
   * Se o repositório for **público**, os termos ofensivos do blocklist já estão expostos.
   * Sem `.gitignore`, o primeiro `npm start` deixa `data/` e `.env` prontos para serem commitados por engano.
 * **Sugestão:** conferir a visibilidade do repositório no GitHub. Executar o setup antes de qualquer código. Atualizar o item 12 do TODO.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026 (repositório público como portfólio; `.gitignore`, `.gitattributes`, `README.md` e `CLAUDE.md` criados; pastas e `.env.example` ficam para o início do código). Ver `docs/TECH_STACK_BOT.md`, seção 5, e `docs/INITIAL_SETUP_BOT.md`.
 
 ---
 
