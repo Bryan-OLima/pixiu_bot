@@ -11,7 +11,7 @@
 
 ## Antes de codar
 
-- [ ] **1. Criar as chaves de API.**
+- [x] **1. Criar as chaves de API.** Feito em 28/12/2026: Gemini e Groq no `.env`; modelos e limites em `ARCHITECTURE_BOT.md`, seção 3 (testes de raciocínio ficam para o marco 3).
   * Gemini (Google AI Studio) e Groq.
   * Guardar no gerenciador de senhas. **Não** colar no chat nem no repositório.
   * Depois de criar, avisar a IA. Ela estuda os provedores (modelos, cotas, horário de reset) e define a estrutura do `limits.json`.
@@ -19,6 +19,7 @@
 - [ ] **2. Cadastrar o app de desenvolvedor na Twitch e autorizar a conta `Pixiu_bot`.**
   * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
   * Valores só no `.env`, nunca no repositório.
+  * **Progresso (28/12/2026):** app criado na conta `Pixiu_bot`, client id e secret no `.env`, redirect `http://localhost:3737/auth/callback` cadastrado. Falta a autorização pelo navegador, quando o bot rodar (marco 1).
 - [ ] **3. Revisar a lista de bloqueio** (`config/blocklist.json`).
   * **Nível 1 (ódio): as 5 categorias estão VAZIAS** (racismo, sexismo, gordofobia, homofobia, intolerância religiosa). Preencher só com termos que são preconceito **em 100% das vezes**. Na dúvida, o termo vai para `ofensas` (nível 2). Decisão de 27/12/2026; ver `FILTERS_BOT.md`, seção 6.
   * Nível 2 `ofensas` (pedido segurado antes da API): 12 termos, revisar.
@@ -44,7 +45,7 @@
 
 ## Para depois
 
-- [ ] **7. Criar o repositório privado de relatórios** no GitHub, quando chegarmos ao botão "Enviar relatório" (marco 7 do MVP).
+- [x] **7. Criar o repositório privado de relatórios** (feito em 28/12/2026: `github.com/Bryan-OLima/pixiu_reports`, clonado ao lado de `Bot/`, `REPORTS_REPO_PATH=../pixiu_reports`; na máquina final, clonar de novo) no GitHub, quando chegarmos ao botão "Enviar relatório" (marco 7 do MVP).
   * Repositório **privado**.
   * Clonar no PC **fora da pasta do código** (ex.: uma pasta `pixiu_reports` ao lado de `Bot/`).
   * Pôr o caminho do clone em `REPORTS_REPO_PATH` no `.env`. O envio usa o login do git que já está no PC; nenhum token vai para o `.env`.
