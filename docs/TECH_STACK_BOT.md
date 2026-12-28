@@ -29,6 +29,7 @@ Ferramentas e bibliotecas escolhidas. O comportamento está em [SPECS_BOT.md](SP
 ## 3. Autenticação da Twitch
 * Cadastrar um app de desenvolvedor na Twitch (client id e secret no `.env`).
 * Autorizar a conta `Pixiu_bot` uma vez, pelo navegador, com os escopos de chat `chat:read` e `chat:edit` (confirmar a lista ao implementar). O bot nunca vê a senha.
+* **Redirect da autorização** (28/12/2026): o app da Twitch (criado na conta `Pixiu_bot`) tem cadastrado `http://localhost:3737/auth/callback`. O código usa exatamente esse endereço. Se a `PORT` do `.env` mudar, o endereço precisa ser atualizado também no console da Twitch (dev.twitch.tv/console/apps). Só funciona no próprio PC (localhost).
 * O refresh token não expira em apps com segredo, mas pode ser invalidado (troca de senha, desconexão do app). Nesse caso, basta autorizar de novo.
 * Os tokens renovados ficam em `data/auth/tokens.json` (fora do git), não no `.env`, porque mudam a cada renovação.
 
