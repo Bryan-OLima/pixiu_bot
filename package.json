@@ -1,0 +1,29 @@
+{
+  "name": "pixiu-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bot de chat da Twitch com IA (Pixiu_bot).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node scripts/supervisor.mjs",
+    "start:once": "npm run build && node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@twurple/auth": "^8.2.0",
+    "@twurple/chat": "^8.2.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
