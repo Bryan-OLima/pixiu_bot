@@ -34,13 +34,13 @@ Prioridade: 🔴 crítico (vira bug ou retrabalho) · 🟠 regra de comportament
 * **Sugestão:** rodar as categorias `regex` sobre o texto original, e as de `palavra`/`trecho` sobre o normalizado. Aplicar o filtro de saída só ao texto gerado pela IA, antes de acrescentar o `@usuario`. Decidir se nomes de usuário entram no buffer enviado à IA.
 * **Decisão:** resolvido em 27/12/2026. Ver `docs/FILTERS_BOT.md`, seções 2 e 3.
 
-### [ ] 4. Modelos com raciocínio podem devolver respostas vazias
+### [x] 4. Modelos com raciocínio podem devolver respostas vazias
 * `maxTokens` está entre 100 e 150. Os modelos da Groq citados (`gpt-oss-120b`, `gpt-oss-20b`, `qwen`) são de raciocínio, e o Gemini Flash também tem "thinking". Nesses modelos, os tokens de raciocínio contam dentro do limite de saída e podem consumir tudo.
 * Não está definido o que fazer quando:
   * a resposta vem cortada (`finish_reason: length`);
   * o próprio Gemini bloqueia a resposta pelos filtros de segurança (`finishReason: SAFETY`).
 * **Sugestão:** fixar `thinkingBudget: 0` no Gemini e `reasoning_effort: low` (ou modelo sem raciocínio) na Groq. Resposta cortada: enviar até a última frase completa. Bloqueio de segurança: tratar como "resposta barrada" (coleção 3), sem fallback.
-* **Decisão:**
+* **Decisão:** resolvido em 28/12/2026. Ver `docs/ARCHITECTURE_BOT.md`, seções 3.1 (com testes pendentes ao criar as chaves) e 8.
 
 ### [ ] 5. Conta de tokens por minuto não se sustenta
 * `ARCHITECTURE_BOT.md` (seção 8) estima ~1.650 tokens por resumo de 50 mensagens, supondo mensagens curtas. Uma mensagem da Twitch pode ter até 500 caracteres: 50 mensagens longas dão ~7.000 tokens, e um único resumo estoura os ~8.000 TPM da Groq.

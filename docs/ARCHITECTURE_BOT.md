@@ -31,8 +31,24 @@ Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_B
 * **Privacidade dos prompts:** o streamer aceita que os provedores usem os prompts do plano grátis para treino.
 * **Google AI Pro do streamer:** a assinatura **não inclui** uso da API. Ela dá **créditos mensais do Google Cloud** (US$ 10/mês segundo o blog do Google, válidos por 12 meses cada), resgatáveis no AI Studio, aplicáveis a uma chave paga. Exige conta de faturamento vinculada, saldo mínimo (relatos: US$ 5) e ser o assinante principal. Disponibilidade no Brasil **não verificada**.
 * **Decisão:** começar no plano grátis, sem faturamento. Se a cota não bastar, resgatar os créditos e trocar chave e limites no `config/limits.json`, sem mudar código. No plano pago o orçamento diário passa a proteger também **dinheiro**; alertas de orçamento do Google Cloud não cortam o gasto sozinhos. Confirmar nos termos se os prompts do plano pago ficam fora do treino.
-* **Estrutura do `limits.json`:** só será definida depois de estudar o funcionamento de cada provedor (unidade e horário de reset das cotas).
+* **Estrutura do `limits.json`:** só será definida depois de estudar o funcionamento de cada provedor (unidade e horário de reset das cotas, e o raciocínio de cada modelo, seção 3.1).
 * **Ação:** ao criar as chaves, conferir nomes de modelo e limites nas duas contas e anotar aqui. Os nomes de modelo dos docs (ex.: "3.5 Flash-Lite") também precisam ser confirmados.
+
+### 3.1 Raciocínio ("thinking") dos modelos
+Decisão do streamer (28/12/2026). Modelos que raciocinam gastam tokens do mesmo limite da resposta (`maxTokens`); com limites baixos, a resposta pode sair vazia ou cortada.
+* **Regra, configurável por provedor/modelo em `config/limits.json`:**
+  * raciocínio **opcional** no modelo → **desligado** (`off`);
+  * raciocínio **obrigatório** no modelo → **mínimo** (`low`).
+  * O código só lê o valor configurado; trocar de modelo não exige mudar código.
+* **O que se sabe hoje (não confirmado):** Gemini Flash-Lite costuma vir sem raciocínio; Gemini Flash vem com raciocínio ligado por padrão; `gpt-oss-*` da Groq raciocinam sempre (só dá para reduzir); Qwen 3 é híbrido (raciocina por padrão, mas permite desligar). Nomes exatos de parâmetro (`thinkingBudget`, `reasoning_effort` etc.) dependem do modelo.
+* **Folga no `maxTokens` para modelos que raciocinam:** o limite precisa caber raciocínio + resposta (ordem de grandeza: 512). O tamanho da resposta continua controlado pelo `systemPrompt` (1 a 2 frases) e pelo corte em 500 caracteres. Os valores de `config/actions.json` (100 a 150) valem para modelos sem raciocínio.
+* **Custo:** a folga gasta mais tokens na Groq (limite de **200k TPD**). Entra na conta do orçamento diário (seção 8) quando os valores forem definidos.
+
+**PENDENTE: testes obrigatórios ao criar as chaves** (item 1 de [TODO_USUARIO_BOT.md](../TODO_USUARIO_BOT.md)). Antes de fechar o `limits.json`:
+1. Para cada modelo candidato (Gemini e Groq), verificar se o raciocínio é opcional ou obrigatório, e o nome do parâmetro que o controla.
+2. Confirmar se o Qwen disponível no plano grátis da Groq permite desligar o raciocínio.
+3. Medir quantos tokens de raciocínio aparecem no modo `low`, para fixar o `maxTokens` com folga.
+4. Registrar os resultados nesta seção e os valores em `config/limits.json`.
 
 ## 4. Filtros e Cooldowns
 Regras de filtro em [FILTERS_BOT.md](FILTERS_BOT.md); cooldowns, buffer e `max_tokens` na seção 8.
@@ -91,6 +107,13 @@ O gargalo é a Groq no fallback (~8.000 TPM). Um resumo com 50 mensagens usa cer
 * **`max_tokens` (só saída):** 150 (resumo), 100 (vibe), 150 (enquete), 120 (explica e pergunta). O tamanho da entrada é controlado pelo buffer e pelo limite da pergunta.
 * Um pedido precisa passar pelas três camadas de cooldown.
 * **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2 de [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Respostas problemáticas** (decisão do streamer, 28/12/2026):
+
+| Situação | O que o bot faz |
+| :--- | :--- |
+| **Resposta cortada** (acabaram os tokens no meio) | Envia até a última frase completa. Sem nenhuma frase completa, trata como vazia |
+| **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2 |
+| **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `auto_output_n1` com categoria `provedor` |
 * **Orçamento diário:** `config/limits.json` guarda o máximo de chamadas por provedor por dia. O bot conta as chamadas e, perto do teto, passa a usar só o provedor com folga. Com os dois no limite, envia a mensagem de cota esgotada até o reset. Os valores e o horário do reset de cada provedor serão confirmados ao criar as chaves.
 
 ## 9. Proteção contra Abuso

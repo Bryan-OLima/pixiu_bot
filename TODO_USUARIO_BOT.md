@@ -15,6 +15,7 @@
   * Gemini (Google AI Studio) e Groq.
   * Guardar no gerenciador de senhas. **Não** colar no chat nem no repositório.
   * Depois de criar, avisar a IA. Ela estuda os provedores (modelos, cotas, horário de reset) e define a estrutura do `limits.json`.
+  * Nesse momento também entram os testes de raciocínio ("thinking") de cada modelo, listados em `ARCHITECTURE_BOT.md`, seção 3.1.
 - [ ] **2. Cadastrar o app de desenvolvedor na Twitch e autorizar a conta `Pixiu_bot`.**
   * A conta já existe. Falta o `client id` e o `client secret` do app e a autorização única pelo navegador.
   * Valores só no `.env`, nunca no repositório.
