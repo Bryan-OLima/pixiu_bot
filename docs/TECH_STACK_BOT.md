@@ -75,7 +75,7 @@ pixiu-bot/
 
 **Situação atual (28/12/2026):** a pasta `Bot/` (dentro do workspace `live/`, ao lado de `docs/hud/`) é a raiz do repositório, já no GitHub (`github.com/Bryan-OLima/pixiu_bot`). Tem `docs/`, `config/` (só o `blocklist.json`), `design/` e, na raiz, `CLAUDE.md`, `README.md`, `.gitignore`, `.gitattributes`, `REVISAO_PLANEJAMENTO.md` e `TODO_USUARIO_BOT.md` (os dois últimos ficam fora de `docs/` porque são acompanhamento do projeto). As demais pastas (com `.gitkeep`) e o `.env.example` foram criados em 28/12/2026; a tarefa de setup inicial foi concluída e o arquivo dela, apagado. `data/` é criada pelo bot ao rodar.
 
-**Visibilidade:** o repositório é **público** por decisão do streamer: serve de portfólio e mostra como o projeto foi pensado. Consequências: nunca commitar segredos (o `.gitignore` cobre `.env` e `data/`), e a lista de bloqueio fica visível. Se isso virar problema, o repositório passa a privado e as regras são revistas. O repositório de **relatórios** ([STATS_BOT.md](STATS_BOT.md)) é outro e precisa ser privado.
+**Visibilidade:** o repositório é **público** por decisão do streamer: serve de portfólio e mostra como o projeto foi pensado. Consequências: nunca commitar segredos (o `.gitignore` cobre `.env` e `data/`), e a lista de bloqueio fica visível. Se isso virar problema, o repositório passa a privado e as regras são revistas. O repositório de **relatórios** ([STATS_BOT.md](STATS_BOT.md)) é outro e privado: `github.com/Bryan-OLima/pixiu_reports`.
 
 ## 6. Logs técnicos
 Diferentes das estatísticas e da moderação: registram o funcionamento do bot, para achar erros.
@@ -88,5 +88,5 @@ Diferentes das estatísticas e da moderação: registram o funcionamento do bot,
 ## 7. Ainda a decidir
 * **Telas:** todas desenhadas e documentadas em [FRONTEND_BOT.md](FRONTEND_BOT.md).
 * **Estrutura do `limits.json`:** depois de estudar o funcionamento de cada provedor.
-* **Dependências do botão "Enviar relatório":** decidido em 28/12/2026 ([STATS_BOT.md](STATS_BOT.md), seção 3.1): clone separado do repositório privado, caminho em `REPORTS_REPO_PATH` no `.env`, credenciais do git do PC. Falta só o streamer criar o repositório e o clone.
+* **Dependências do botão "Enviar relatório":** decidido em 28/12/2026 ([STATS_BOT.md](STATS_BOT.md), seção 3.1): clone separado do repositório privado, caminho em `REPORTS_REPO_PATH` no `.env`, credenciais do git do PC. Repositório criado: `github.com/Bryan-OLima/pixiu_reports` (privado). Falta clonar fora da pasta do código e preencher `REPORTS_REPO_PATH`.
 * **Contrato da API (endpoints):** definido em [API_BOT.md](API_BOT.md). O login está definido em [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 13.

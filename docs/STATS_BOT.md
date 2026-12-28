@@ -1,6 +1,6 @@
 # Estatísticas do Bot
 
-Coleta de dados de uso durante a live, para otimizar cooldowns, limites e personas. A coleta entra no MVP. A dashboard que lê esses dados está no [ROADMAP_BOT.md](ROADMAP_BOT.md) como prioridade alta.
+Coleta de dados de uso durante a live, para otimizar cooldowns, limites e personas. A coleta entra no MVP. A dashboard que lê esses dados também faz parte do MVP ([SPECS_BOT.md](SPECS_BOT.md), "MVP e marcos de implementação").
 
 ---
 
@@ -68,7 +68,7 @@ Tudo roda localmente, em um único processo (o bot), sem nuvem e sem Netlify.
 * **O repositório deve ser privado**, porque os arquivos têm nomes de usuários (para o ranking). Em repositório público, esses nomes ficariam expostos.
 * Se o envio falhar, os arquivos continuam locais e nada se perde.
 * **Só `data/stats/` é enviada.** O registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md)) nunca entra no envio.
-* **Onde fica o repositório** (decisão do streamer, 28/12/2026): um **clone separado, fora da pasta do código**, de um repositório **privado** no GitHub. O caminho vem da variável `REPORTS_REPO_PATH` do `.env`.
+* **Onde fica o repositório** (decisão do streamer, 28/12/2026): um **clone separado, fora da pasta do código**, de um repositório **privado** no GitHub: `github.com/Bryan-OLima/pixiu_reports` (criado em 28/12/2026). O caminho vem da variável `REPORTS_REPO_PATH` do `.env`.
 * **Como envia:** copia os arquivos de `data/stats/` para esse clone, faz commit e push. Nunca copia `data/moderation/`, `data/optout.json` nem outro arquivo.
 * **Credenciais:** as do git já configurado no PC. **Nenhum token no `.env`** nem no bot.
 * **Opt-out:** a cada envio, antes do commit, o nome de quem deu opt-out vira `null` em todos os arquivos copiados. O histórico do git não é reescrito (commits antigos podem conter o nome); aceitável porque o repositório é privado.
