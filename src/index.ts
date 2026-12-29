@@ -6,6 +6,8 @@ import { ChatBuffer } from "./bot/buffer.js";
 import { connectChat } from "./bot/chat.js";
 import { HelixInfo } from "./bot/helix.js";
 import type { Config } from "./config/types.js";
+import { ModerationLog } from "./moderation/log.js";
+import { Session } from "./session.js";
 import { OptOutStore } from "./bot/optout.js";
 import { Pipeline } from "./bot/pipeline.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
@@ -51,8 +53,19 @@ async function main(): Promise<void> {
     `config/ ok: ${Object.keys(cfg.actions).length} ações, ${cfg.personas.personas.length} personas (padrão: ${cfg.personas.default}).`,
   );
 
+  // Sessão e registro de moderação (fica só no PC; guarda texto de propósito, como prova).
+  const session = Session.open(Date.now(), cfg.settings.session.resumeWindowMin);
+  session.startHeartbeat();
+  logger.info(`Sessão ${session.id}${session.resumed ? " (continuando depois de uma queda)" : ""}.`);
+  const moderation = new ModerationLog(session.id);
+  const orphans = moderation.expireOrphans();
+  if (orphans > 0) logger.info(`${orphans} item(ns) da fila da sessão anterior marcado(s) como expirado(s).`);
+  const oldMod = moderation.cleanup(cfg.settings.retention.moderationDays);
+  if (oldMod > 0) logger.info(`${oldMod} registro(s) de moderação antigo(s) apagado(s).`);
+
   const stop = (): void => {
     stopChat();
+    session.close();
     store.close();
     logger.info("Bot encerrado.");
     process.exit(0);
