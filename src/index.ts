@@ -10,7 +10,8 @@ import { startConsole } from "./console.js";
 import { ModerationLog } from "./moderation/log.js";
 import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
-import { StatsLog } from "./stats/log.js";
+import { STATS_DIR, StatsLog } from "./stats/log.js";
+import { mountStats } from "./web/stats.js";
 import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
 import { AlertsHub } from "./web/alerts.js";
 import { createApp, privateIPv4s, startServer } from "./web/server.js";
@@ -149,7 +150,10 @@ async function main(): Promise<void> {
     log: logger,
   });
   const app = createApp({
-    extend: (api) => alerts.mount(api),
+    extend: (api) => {
+      alerts.mount(api);
+      mountStats(api, { dir: STATS_DIR, currentSession: session.id, getConfig: () => store.config, usage, optoutNames: () => optout.names() });
+    },
     webDir: paths.web,
     sessions: new SessionStore(),
     limiter: new LoginLimiter(),

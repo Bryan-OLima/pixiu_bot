@@ -85,25 +85,29 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
     "blockedOutput":{ "total": 2, "filter": 1, "aiRefused": 1 },
     "quotaError":   { "total": 1 }
   },
-  "gemini": { "calls": 115, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0 }, "skipped": 4, "avgLatencyMs": 640 },
-  "groq":   { "calls": 9, "fallbacks": 6, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0 }, "skipped": 0, "avgLatencyMs": 410 },
+  "providers": {
+    "gemini": { "calls": 115, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0, "recusa": 1 }, "skipped": 4, "fallbacks": 0, "avgLatencyMs": 640 },
+    "groq":   { "calls": 9, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0, "recusa": 0 }, "skipped": 0, "fallbacks": 6, "avgLatencyMs": 410 }
+  },
   "tokens": { "in": 183000, "out": 9400, "inByProvider": { "gemini": 171000, "groq": 12000 } },
   "timeline": [ { "start": "2026-12-23T22:00:00Z", "gemini": 4, "groq": 0 } ],
   "actions":  [ { "id": "resumo", "count": 40 } ],
-  "personas": [ { "id": "narrador", "count": 73, "default": true } ],
+  "personas": [ { "id": "narrador", "name": "Ironildo, o narrador sarcástico", "count": 73, "default": true } ],
   "topUsers": [ { "user": "fulano", "count": 18 } ],
-  "optoutCount": 3
+  "optoutCount": 3,
+  "restarts": 0
 }
 ```
 Definições (iguais às do FRONTEND):
 * `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied` + `idle` (chat parado).
 * `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `queue.full` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
+* **Formato dos provedores** (marco 6, 29/12/2026): `providers` é um mapa pelo `id` do `limits.json` (antes havia `gemini` e `groq` fixos), e todos têm os mesmos campos. `restarts` conta as quedas da sessão. `personas` traz o `name` e todas as personas do `personas.json`, mesmo com zero. A sessão antiga tem a linha do tempo até o último evento; a atual, até agora. Sessão inexistente: `404`; id fora do formato: `400`.
 * Os números dos provedores vêm da lista `attempts` dos eventos ([STATS_BOT.md](STATS_BOT.md), seção 1):
   * `calls`: **todas** as tentativas daquele provedor, com ou sem sucesso (toda chamada gasta cota), inclusive as que foram para a fila, foram barradas na saída ou rejeitadas.
-  * `errors`: falhas daquele provedor por tipo (`429`, `timeout`, `erro`, `vazia`).
+  * `errors`: falhas daquele provedor por tipo (`429`, `timeout`, `erro`, `vazia`, `recusa`).
   * `skipped`: vezes em que o provedor foi pulado por estar em pausa automática.
-  * `groq.fallbacks`: pedidos em que a Groq respondeu **depois** de uma falha ou pausa do Gemini.
+  * `fallbacks`: pedidos em que aquele provedor respondeu **depois** de uma falha ou pausa de outro.
   * `avgLatencyMs`: média das tentativas daquele provedor.
 * `tokens`: soma de `tokensIn`/`tokensOut` de todas as tentativas (os `null` não contam). Os números do exemplo são ilustrativos.
 * `actions` e `personas` contam só respostas enviadas (`ok`). `topUsers` já vem **sem** quem está em opt-out, no máximo 5, em ordem decrescente.
@@ -115,8 +119,10 @@ Definições (iguais às do FRONTEND):
 Escopo: **dia de cota do provedor** ("HOJE"). Limites vêm de `config/limits.json`.
 ```json
 {
-  "gemini": { "label": "Gemini Flash-Lite", "unit": "RPD", "used": 148, "limit": 500, "resetsAt": null },
-  "groq":   { "label": "Groq (fallback)",   "unit": "TPD", "used": 14200, "limit": 200000, "resetsAt": null },
+  "providers": [
+    { "id": "gemini", "role": "principal", "model": "gemini-3.5-flash-lite", "unit": "RPD", "used": 148, "limit": 500, "cap": 475, "resetsAt": "2026-12-24T08:00:00Z" },
+    { "id": "groq",   "role": "fallback",  "model": "openai/gpt-oss-20b",    "unit": "RPD", "used": 9,   "limit": 100, "cap": 95,  "resetsAt": null }
+  ],
   "cooldowns": {
     "userSec": 60,
     "globalPerMin": 5,
@@ -124,8 +130,8 @@ Escopo: **dia de cota do provedor** ("HOJE"). Limites vêm de `config/limits.jso
   }
 }
 ```
-`label` (nome do modelo), `unit` e os limites vêm da configuração; `used` vem do contador `data/usage.json` ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8); `cooldowns` vem de `config/actions.json` e da configuração global.
-`resetsAt` fica `null` até o horário de reinício de cada provedor ser definido (ver seção 9).
+Lista na ordem do `limits.json` (marco 6, 29/12/2026; antes, chaves fixas e `label`): `model` é o modelo principal, de onde o front monta o rótulo; `role` diz se é o principal ou o fallback; `cap` é o teto efetivo (limite × porcentagem). `unit` e os limites vêm da configuração; `used` vem do contador `data/usage.json` ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 8); `cooldowns` vem de `config/actions.json` e da configuração global.
+`resetsAt`: a próxima meia-noite no fuso do provedor (Gemini); `null` na janela deslizante de 24 h (Groq).
 
 ### Atualização
 O front consulta `/api/status`, `/api/stats` e `/api/quota` a cada **5 segundos** enquanto a aba estiver visível. Sem SSE na dashboard.

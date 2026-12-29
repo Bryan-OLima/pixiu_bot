@@ -45,6 +45,11 @@ export class OptOutStore {
     return this.users.size;
   }
 
+  /** Nomes (minúsculas) de quem está em opt-out: tirados do ranking da dashboard. */
+  names(): Set<string> {
+    return new Set([...this.users.values()].map((n) => n.toLowerCase()));
+  }
+
   apply(cmd: OptOutCommand, userId: string, userName: string, now: number, confirmIntervalMs: number): OptOutResult {
     const inList = this.users.has(userId);
     const changed = cmd === "ignore" ? !inList : inList;
