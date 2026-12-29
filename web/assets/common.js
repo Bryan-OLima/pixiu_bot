@@ -42,6 +42,12 @@ function fmtUptime(sec) {
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
 }
 
+/** Id da sessão (AAAA-MM-DD_HHMMSS) para "DD/MM/AAAA HH:MM". */
+function fmtSession(id) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})/.exec(id);
+  return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : id;
+}
+
 /** Preenche o cabeçalho com /api/status. Devolve o status (ou null). */
 async function refreshHeader() {
   const r = await api("/api/status");
@@ -56,6 +62,8 @@ async function refreshHeader() {
   const c = $("#chips");
   if (c) c.innerHTML = chips.join("");
   for (const el of document.querySelectorAll("[data-alerts-count]")) el.textContent = String(s.alertsPending);
+  const sl = $("#sessionLabel");
+  if (sl && s.currentSession) sl.textContent = fmtSession(s.currentSession);
   return s;
 }
 

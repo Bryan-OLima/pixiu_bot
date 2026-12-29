@@ -38,7 +38,7 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 * `Uptime` é o tempo de atividade da sessão do bot.
 * Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.
 * Abas: **Dashboard** e **Alertas (n)**, onde `n` é o número de itens pendentes. A aba Alertas é um link para a rota `/alerts`. Não há aba de Permissões (a edição de permissões está no [ROADMAP_BOT.md](ROADMAP_BOT.md)).
-* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida.
+* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Até o marco 6, o seletor mostra só a sessão atual; o botão "Enviar relatório" aparece desativado até o marco 7.
 
 ### 3.2 Cartões
 Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE` (dia de cota do provedor).

@@ -17,14 +17,18 @@
           <div class="chips wide" id="chips"></div>
         </div>
         <div class="actions">
+          <button class="btn btn-outline" disabled title="Chega no marco 7">Enviar relatório</button>
           <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
         </div>
         <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
       </div>
-      <nav class="tabs wide">
-        <a class="tab" href="/">[ DASHBOARD ]</a>
-        <a class="tab active" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
-      </nav>
+      <div class="navrow">
+        <nav class="tabs wide">
+          <a class="tab" href="/">[ DASHBOARD ]</a>
+          <a class="tab active" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+        </nav>
+        <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
+      </div>
     </div>
   </div>
 

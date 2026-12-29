@@ -17,13 +17,17 @@
           <div class="chips" id="chips"></div>
         </div>
         <div class="actions">
+          <button class="btn btn-outline" disabled title="Chega no marco 7">Enviar relatório</button>
           <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
         </div>
       </div>
-      <nav class="tabs">
-        <a class="tab active" href="/">[ DASHBOARD ]</a>
-        <a class="tab" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
-      </nav>
+      <div class="navrow">
+        <nav class="tabs">
+          <a class="tab active" href="/">[ DASHBOARD ]</a>
+          <a class="tab" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+        </nav>
+        <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
+      </div>
     </div>
   </div>
 
