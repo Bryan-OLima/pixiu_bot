@@ -182,3 +182,38 @@ describe("AiRouter", () => {
     expect(await r2.generate(prompt, now)).toEqual({ kind: "quota" });
   });
 });
+
+describe("saúde dos provedores (chips do cabeçalho)", () => {
+  let t = Date.UTC(2026, 11, 29, 20, 0);
+  const clock = () => t;
+
+  it("verde, amarelo na falha, vermelho na pausa (3 falhas ou 429) até o próximo sucesso", async () => {
+    let geminiFails = true;
+    const f = fakeFetch({ gemini: () => (geminiFails ? json(500, {}) : geminiOk("Oi.")), groq: () => groqOk("Da Groq.") }).f;
+    const r = new AiRouter({ getLimits: () => limits, usage: usage(), keys: { gemini: "a", groq: "b" }, fetchImpl: f });
+    expect(r.health(clock()).map((h) => [h.id, h.state, h.label])).toEqual([["gemini", "ok", "OK"], ["groq", "ok", "OK"]]);
+
+    await r.generate(prompt, clock); // 1ª falha: foi para o fallback
+    expect(r.health(clock())[0]).toMatchObject({ state: "warn", label: "erro" });
+    await r.generate(prompt, clock);
+    await r.generate(prompt, clock); // 3ª falha: pausa
+    expect(r.health(clock())[0]).toMatchObject({ state: "down", label: "erro" });
+
+    t += 10 * 60_000; // a pausa acabou, mas continua vermelho até um sucesso
+    expect(r.health(clock())[0]).toMatchObject({ state: "down" });
+    geminiFails = false;
+    await r.generate(prompt, clock);
+    expect(r.health(clock())[0]).toMatchObject({ state: "ok", label: "OK", detail: null });
+  });
+
+  it("429 fica vermelho na hora; sem cota mostra cota", async () => {
+    const r = new AiRouter({ getLimits: () => limits, usage: usage(), keys: { gemini: "a", groq: "b" }, fetchImpl: fakeFetch({ gemini: () => json(429, {}), groq: () => groqOk("x") }).f });
+    await r.generate(prompt, clock);
+    expect(r.health(clock())[0]).toMatchObject({ state: "down", label: "429" });
+    const tiny: Limits = { ...limits, providers: [{ ...gemini, daily: { ...gemini.daily, limit: 1, thresholdPct: 100 } }, groq] };
+    const u = usage();
+    u.add(tiny.providers[0]!, 1, clock());
+    const r2 = new AiRouter({ getLimits: () => tiny, usage: u, keys: { gemini: "a", groq: "b" }, fetchImpl: fakeFetch({}).f });
+    expect(r2.health(clock())[0]).toMatchObject({ state: "down", label: "cota" });
+  });
+});

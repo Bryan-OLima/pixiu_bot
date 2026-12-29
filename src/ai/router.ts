@@ -24,6 +24,18 @@ export interface AttemptLog {
   tokensOut: number | null;
 }
 
+/** Estado de um provedor para o chip do cabeçalho (FRONTEND_BOT.md, seção 3.1). */
+export interface ProviderHealth {
+  id: string;
+  state: "ok" | "warn" | "down";
+  /** Vai no lugar do "OK": "429", "timeout", "erro", "vazia" ou "cota". */
+  label: string;
+  /** Explicação curta para o hover; null quando está ok. */
+  detail: string | null;
+}
+
+const FAILURE_LABEL: Record<string, string> = { rate_limit: "429", timeout: "timeout", error: "erro", empty: "vazia", model_missing: "erro" };
+
 export interface RouterDeps {
   getLimits: () => Limits;
   usage: UsageTracker;
@@ -34,6 +46,8 @@ export interface RouterDeps {
 
 export class AiRouter {
   readonly breaker: Breaker;
+  /** Última falha de cada provedor (apagada no próximo sucesso). Só em memória. */
+  private lastFailure = new Map<string, { kind: string; at: number }>();
   constructor(private readonly d: RouterDeps) {
     this.breaker = d.breaker ?? new Breaker();
   }
@@ -53,6 +67,26 @@ export class AiRouter {
       cap: this.d.usage.cap(p),
       paused: this.breaker.isPaused(p.id, now),
     }));
+  }
+
+  /**
+   * Verde: tudo certo. Amarelo: a última tentativa falhou (o pedido foi para o fallback ou deu erro).
+   * Vermelho: sem cota, ou em pausa automática (3 falhas seguidas ou 429) até o próximo sucesso.
+   */
+  health(now: number): ProviderHealth[] {
+    const hhmm = (t: number): string => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    return this.d.getLimits().providers.map((p): ProviderHealth => {
+      if (this.d.usage.isExhausted(p, now)) return { id: p.id, state: "down", label: "cota", detail: "Cota do dia esgotada." };
+      const fail = this.lastFailure.get(p.id);
+      const label = fail ? (FAILURE_LABEL[fail.kind] ?? "erro") : "erro";
+      const until = this.breaker.pausedUntilAt(p.id);
+      if (until !== undefined) {
+        const pause = now < until ? "Em pausa até " + hhmm(until) + "." : "A pausa acabou; o próximo pedido testa o provedor.";
+        return { id: p.id, state: "down", label, detail: fail ? label + " às " + hhmm(fail.at) + ". " + pause : pause };
+      }
+      if (fail) return { id: p.id, state: "warn", label, detail: "Falhou (" + label + ") às " + hhmm(fail.at) + "." };
+      return { id: p.id, state: "ok", label: "OK", detail: null };
+    });
   }
 
   /** Todos sem cota: o pipeline usa antes de qualquer coisa para avisar o chat. */
@@ -87,16 +121,19 @@ export class AiRouter {
         }
         if (r.ok) {
           this.breaker.onSuccess(p.id);
+          this.lastFailure.delete(p.id);
           attempts.push({ ...base, outcome: "ok" });
           return { kind: "ok", text: r.text, provider: p.id, model, truncated: r.truncated, attempts, skipped };
         }
         if (r.kind === "safety") {
           // Recusa por conteúdo: sem fallback (o outro provavelmente geraria algo parecido).
           this.breaker.onSuccess(p.id);
+          this.lastFailure.delete(p.id);
           attempts.push({ ...base, outcome: "safety" });
           return { kind: "safety", provider: p.id, attempts, skipped };
         }
         const log: AttemptLog = { ...base, outcome: r.kind };
+        this.lastFailure.set(p.id, { kind: r.kind, at: now() });
         if (r.status !== undefined) log.status = r.status;
         if (r.kind === "model_missing") {
           attempts.push(log);

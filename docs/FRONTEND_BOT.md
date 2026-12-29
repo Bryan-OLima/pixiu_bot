@@ -34,8 +34,10 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 
 ### 3.1 Cabeçalho
 * Avatar, nome **PIXIU_BOT** e chips: `Canal: <TWITCH_CHANNEL>`, `Twitch: OK`, `Gemini: OK`, `Groq: OK`, `Uptime` e o endereço de rede (o primeiro da lista impressa no terminal; ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)).
-* Os chips **Twitch, Gemini e Groq são meramente ilustrativos por enquanto** (significam "conectou"). Podem ganhar função real no futuro; isso será discutido antes.
-* `Uptime` é o tempo de atividade da sessão do bot.
+* **Chips de conexão** (decisão do streamer, 29/12/2026; antes eram só ilustrativos). O motivo vai no lugar do "OK", e passar o mouse mostra o detalhe (horário e fim da pausa). O fundo fica no tom do estado, com o texto e a bolinha na cor dele, como o verde da imagem.
+  * **Twitch:** verde `Twitch: OK` quando conectado; vermelho `Twitch: caiu` quando a conexão cai ou a autenticação falha, até reconectar.
+  * **Gemini e Groq:** verde `OK`. Amarelo quando a última tentativa falhou (no Gemini, o pedido foi para o fallback), com o motivo: `429`, `timeout`, `erro` ou `vazia`. Vermelho na pausa automática (3 falhas seguidas ou um 429), com o motivo, até o próximo pedido que o provedor responder; e `cota` quando a cota do dia acabou.
+* `Uptime` conta desde que o processo do bot subiu: depois de uma queda, volta a zero mesmo que a sessão continue.
 * Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.
 * Abas: **Dashboard** e **Alertas (n)**, onde `n` é o número de itens pendentes. A aba Alertas é um link para a rota `/alerts`. Não há aba de Permissões (a edição de permissões está no [ROADMAP_BOT.md](ROADMAP_BOT.md)).
 * **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Na dashboard, o seletor troca a sessão dos cartões "SESSÃO" (os "HOJE" não mudam); no `/alerts` ele só mostra a atual. O botão "Enviar relatório" aparece desativado até o marco 7.
@@ -99,7 +101,7 @@ Imagem: [design/states.png](../design/states.png), canto inferior esquerdo. Text
 ## 4. Alertas (rota `/alerts`)
 Imagens: [desktop](../design/alerts-desktop.png) e [celular](../design/alerts-mobile.png).
 
-**Desktop:** mesmo cabeçalho da dashboard, faixa de status ("Conectado · atualizando ao vivo") e duas colunas. À esquerda, a **Fila de aprovação** (pendentes e máximo vêm da configuração): cada cartão mostra `@usuário · ação · persona`, contador regressivo com barra (vermelho quando falta pouco), a resposta que o bot gerou com a palavra ofensiva destacada, e os botões **Aprovar**, **Rejeitar** e **Marcar usuário**. Itens com `direction: input` (pedido com ofensa, segurado antes da IA) não têm resposta: o cartão mostra o **pedido** com o termo destacado e uma etiqueta "PEDIDO" (a imagem não tem esse caso; seguir o mesmo estilo do cartão). À direita, **Bloqueios (recentes)** (horário, usuário, tipo, ENTRADA, SAÍDA ou IA, e o texto completo que causou o bloqueio; os 50 mais recentes da sessão; a recusa da IA não toca som) e **Xingamentos na entrada (nível 2)**, só aviso. Rodapé: "Registro guardado só neste PC por 30 dias".
+**Desktop:** mesmo cabeçalho da dashboard e duas colunas. **Faixa de conexão só quando há problema** (decisão do streamer, 29/12/2026): conectado, não há faixa, e uma bolinha verde no título da fila indica que a página está ao vivo; sem conexão, a faixa vermelha aparece; ao reconectar, "Reconectado" aparece por 3 segundos e some. À esquerda, a **Fila de aprovação** (pendentes e máximo vêm da configuração): cada cartão mostra `@usuário · ação · persona`, contador regressivo com barra (vermelho quando falta pouco), a resposta que o bot gerou com a palavra ofensiva destacada, e os botões **Aprovar**, **Rejeitar** e **Marcar usuário**. Itens com `direction: input` (pedido com ofensa, segurado antes da IA) não têm resposta: o cartão mostra o **pedido** com o termo destacado e uma etiqueta "PEDIDO" (a imagem não tem esse caso; seguir o mesmo estilo do cartão). À direita, **Bloqueios (recentes)** (horário, usuário, tipo, ENTRADA, SAÍDA ou IA, e o texto completo que causou o bloqueio; os 50 mais recentes da sessão; a recusa da IA não toca som) e **Xingamentos na entrada (nível 2)**, só aviso. Rodapé: "Registro guardado só neste PC por 30 dias".
 
 **Celular:** cabeçalho compacto com sino e contador, faixa de status, abas **Fila**, **Bloqueios** e **Entrada**, cartões em largura total e botões grandes (mínimo 48 px de altura). O botão de menu leva à dashboard. Sem conexão com o bot: a faixa fica vermelha ("Sem conexão com o bot. Tentando reconectar...") e as abas ficam apagadas.
 
@@ -122,9 +124,11 @@ Dashboard no celular: a imagem mostra só a parte de cima. Regra para o resto: c
 * Os chips de status e os botões das janelas são decorativos.
 * O texto do login pode permanecer sempre visível; o link "Redefinir senha" não faz ação por si.
 
-## 7. Ajustes visuais pendentes (resolver no fim do marco 6)
+## 7. Ajustes visuais do marco 6 (resolvidos em 29/12/2026)
 Observações do streamer em 29/12/2026, comparando a página no ar com as imagens de `design/`:
 * **Janela do cabeçalho sem borda embaixo:** a separação é só a linha da página, no fim do fade.
 * **Aba não selecionada:** a linha do cabeçalho passa **por cima** da parte de baixo da aba; só a aba selecionada "abre" a linha.
 * **Chips do cabeçalho** (`Canal`, `Twitch`, `Gemini`, `Groq`, `Uptime`, endereço): o fundo é bem mais claro que o atual, num marrom acinzentado, e quase sem borda.
 * **Fonte das abas:** um pouco mais grossa (mais negrito) na referência.
+* **Etiquetas `SESSÃO` e `HOJE`:** fundo da janela, borda e texto âmbar (estavam todas laranja, ilegíveis).
+* **Um fundo só** para a página, as janelas, os cartões e as abas; aba não selecionada sem borda; linha da página com um brilho leve para cima.

@@ -15,7 +15,8 @@ export interface StatusInfo {
   channel: string;
   uptimeSec: number;
   url: string | null;
-  chips: Record<string, "ok" | "warn" | "down">;
+  /** Chips do cabeçalho: estado, texto no lugar do "OK" e motivo para o hover. */
+  chips: Record<string, { state: "ok" | "warn" | "down"; label: string; detail: string | null }>;
   alertsPending: number;
   currentSession: string;
 }

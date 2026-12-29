@@ -1,8 +1,9 @@
 /* Pixiu_bot: pixel art de entardecer (FRONTEND_BOT.md, seção 1). */
 :root {
   --bg: #1a120d;
-  --bg2: #22170f;
-  --panel: #2a1c12;
+  /* Um fundo só para tudo: página, janelas, cartões e abas (o da aba do menu). */
+  --bg2: var(--bg);
+  --panel: var(--bg);
   --ink: #f3e3c8;
   --muted: #b89a78;
   --orange: #e8913a;
@@ -91,18 +92,22 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .header h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 1px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { --bc: #4a3424; --fill: var(--dark); padding: 2px 8px; font-size: 12px; color: var(--muted); }
-.chip.ok::before { content: "● "; color: var(--green); }
+.chip { --bc: #4a3c33; --fill: #3a2f28; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+/* Chips de conexão (Twitch, Gemini, Groq): fundo no tom do estado, texto e bolinha na cor dele. */
+.chip.conn::before { content: "● "; }
+.chip.conn.ok { --bc: #2f4a2a; --fill: #1d2e1a; color: #7fd37f; }
+.chip.conn.warn { --bc: #5a4a1e; --fill: #2e2612; color: #f2c14e; }
+.chip.conn.down { --bc: #5e2620; --fill: #33150f; color: #ff8b7f; }
 .header .actions { margin-left: auto; display: flex; gap: 10px; }
 /* Abas e sessão assentam na borda de baixo da janela do cabeçalho */
 .win.head > .body { padding-bottom: 0; }
 .navrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 10px 0 -3px; }
 .navrow .tabs { margin-top: 0; }
-.session-sel { --fill: var(--dark); padding: 6px 12px; font-size: 13px; color: var(--muted); }
+.session-sel { --fill: var(--bg); padding: 6px 12px; font-size: 13px; color: var(--muted); }
 .session-sel b { color: var(--ink); font-weight: normal; }
 .session-sel .ok { color: var(--green); }
 .tabs { display: flex; gap: 6px; margin-top: 10px; }
-.tab { --fill: var(--dark); padding: 7px 12px; color: var(--amber); text-decoration: none; }
+.tab { --fill: var(--bg); padding: 7px 12px; color: var(--amber); text-decoration: none; font-weight: bold; }
 .tab.active { --fill: var(--orange); color: var(--dark); }
 
 /* Campo de texto: a moldura fica num span em volta do input */
@@ -177,13 +182,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
     100% 100%, 0 100%);
   padding-bottom: 10px;
 }
+/* Abas e sessão assentam direto na linha da página, sem borda embaixo. */
 .navrow .tab::after, .navrow .session-sel::after { inset: var(--bw) var(--bw) 0; }
+.navrow .tab, .navrow .session-sel { --bc: var(--border); }
+/* Aba não selecionada: sem borda, só o texto sobre o fundo. */
+.navrow .tab:not(.active) { --bc: var(--fill); }
+
 
 /* Topo das páginas: o fade do céu termina numa linha que corta a página inteira,
    na altura da borda de baixo da janela do cabeçalho. */
 body:has(.top) { background: var(--bg); }
-.top { background: linear-gradient(180deg, #2c2a3a 0, #6b3f33 55%, #b9653a 100%); border-bottom: 3px solid var(--border); padding: 12px 12px 0; margin-bottom: 12px; }
-.top > .win { margin: 0 0 -3px; }
+.top { background: linear-gradient(180deg, #2c2a3a 0, #6b3f33 55%, #b9653a 100%); border-bottom: 3px solid var(--border); padding: 12px 12px 0; margin-bottom: 12px;
+  box-shadow: inset 0 -6px 8px -6px #f7bf7a99; /* brilho leve da linha para cima */ }
+.top > .win { margin: 0; }
 
 /* Alertas no PC: as 3 caixas ocupam a altura que sobra na tela; a lista rola dentro da caixa. */
 @media (min-width: 761px) {
@@ -252,3 +263,18 @@ ol.top .pos { color: var(--amber); min-width: 22px; }
   body:has(.dash) .chips { flex-wrap: nowrap; overflow-x: auto; }
   body:has(.dash) .header > div:nth-child(2) { min-width: 0; flex: 1; }
 }
+
+/* Janela do cabeçalho sem borda embaixo: a separação é a linha da página, no fim do fade. */
+.win.head {
+  --px: polygon(
+    0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
+    100% 100%, 0 100%);
+}
+.win.head::after { inset: var(--bw) var(--bw) 0; box-shadow: inset 0 -6px 8px -6px #f7bf7a55; } /* o brilho da linha continua dentro da janela */
+/* Etiqueta de escopo no meio do texto: precisa ser bloco para a moldura desenhar o miolo. */
+.scope { display: inline-block; line-height: 1.2; }
+
+/* Bolinha de "ao vivo" no título da fila (alerts) */
+.live { color: var(--green); }
+.live.off { color: var(--red); }

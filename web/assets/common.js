@@ -53,8 +53,10 @@ async function refreshHeader() {
   if (!r.ok) return null;
   const s = r.body;
   const chips = [`<span class="chip">Canal: ${esc(s.channel)}</span>`];
+  // Conexões: verde (ok), amarelo (falhou) e vermelho (pausa, cota ou queda), com o motivo no lugar do "OK".
   for (const [k, v] of Object.entries(s.chips)) {
-    chips.push(`<span class="chip ${v === "ok" ? "ok" : ""}">${esc(k[0].toUpperCase() + k.slice(1))}: ${v === "ok" ? "OK" : esc(v)}</span>`);
+    const title = v.detail ? ` title="${esc(v.detail)}"` : "";
+    chips.push(`<span class="chip conn ${esc(v.state)}"${title}>${esc(k[0].toUpperCase() + k.slice(1))}: ${esc(v.label)}</span>`);
   }
   chips.push(`<span class="chip">Uptime: ${fmtUptime(s.uptimeSec)}</span>`);
   if (s.url) chips.push(`<span class="chip">${esc(s.url)}</span>`);

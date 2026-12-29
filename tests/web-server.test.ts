@@ -23,7 +23,7 @@ async function boot(over: Partial<ServerDeps> = {}) {
     sessions: new SessionStore(path.join(dir, "sessions.json")),
     limiter: new LoginLimiter(),
     getPasswordHash: () => HASH,
-    getStatus: () => ({ bot: "pixiu_bot", channel: "canal", uptimeSec: 1, url: null, chips: { twitch: "ok" }, alertsPending: 0, currentSession: "s" }),
+    getStatus: () => ({ bot: "pixiu_bot", channel: "canal", uptimeSec: 1, url: null, chips: { twitch: { state: "ok", label: "OK", detail: null } }, alertsPending: 0, currentSession: "s" }),
     onShutdown: () => shutdowns++,
     log: { info: () => {}, aviso: () => {}, erro: () => {} },
     ...over,

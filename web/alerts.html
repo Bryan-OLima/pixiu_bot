@@ -34,7 +34,7 @@
     </div>
   </header>
 
-  <div id="conn" class="banner warn dot">Conectando...</div>
+  <div id="conn" class="banner warn dot hidden">Conectando...</div>
   <div id="soundBar" class="banner warn">Som desativado. <button class="btn btn-outline" id="soundBtn">Ativar som</button></div>
 
   <div class="mtabs" id="mtabs">
@@ -46,7 +46,7 @@
   <div class="cols">
     <section id="secQueue" class="show">
       <div class="win">
-        <div class="bar"><span>FILA DE APROVAÇÃO (<span id="qCount">0</span> pendentes · máx. <span id="qMax">5</span>)</span><span class="deco"><i></i><i></i><i></i></span></div>
+        <div class="bar"><span><span id="liveDot" class="live off" title="Conectando...">●</span> FILA DE APROVAÇÃO (<span id="qCount">0</span> pendentes · máx. <span id="qMax">5</span>)</span><span class="deco"><i></i><i></i><i></i></span></div>
         <div class="body" id="queue"></div>
       </div>
     </section>

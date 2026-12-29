@@ -12,7 +12,7 @@ const TYPE = {
   queue_full: "fila cheia", manual: "marcação manual",
 };
 
-const state = { pending: new Map(), blocks: [], inputs: [], offset: 0, queueMax: 5, lastPing: Date.now(), online: false };
+const state = { pending: new Map(), blocks: [], inputs: [], offset: 0, queueMax: 5, lastPing: Date.now(), online: null }; // null: ainda não conectou nenhuma vez
 const serverNow = () => Date.now() + state.offset;
 
 // ---------- som e vibração ----------
@@ -161,12 +161,25 @@ async function load() {
   renderInputs();
 }
 
+/** Faixa de conexão só quando há problema; ao voltar, "Reconectado" por 3 s. Ao vivo: bolinha verde na fila. */
+let connTimer = null;
 function setOnline(on) {
+  const wasOffline = state.online === false;
   state.online = on;
   const c = $("#conn");
-  c.className = `banner dot ${on ? "ok" : "err"}`;
-  c.textContent = on ? "Conectado · atualizando ao vivo" : "Sem conexão com o bot. Tentando reconectar...";
+  clearTimeout(connTimer);
+  $("#liveDot").classList.toggle("off", !on);
+  $("#liveDot").title = on ? "Conectado · atualizando ao vivo" : "Sem conexão";
   $("#mtabs").classList.toggle("off", !on);
+  if (!on) {
+    c.className = "banner dot err";
+    c.textContent = "Sem conexão com o bot. Tentando reconectar...";
+    return;
+  }
+  if (!wasOffline) return void c.classList.add("hidden");
+  c.className = "banner dot ok";
+  c.textContent = "Reconectado";
+  connTimer = setTimeout(() => c.classList.add("hidden"), 3000);
 }
 
 function connect() {

@@ -131,6 +131,14 @@ async function main(): Promise<void> {
   // O pipeline lê store.config a cada mensagem: alterações em config/ valem na hora.
   const pipeline = new Pipeline({ getConfig: () => store.config, optout, buffer, router, getStream: () => helix.current, moderation, queue });
   const chat = connectChat({ provider, channel: env.twitchChannel, botUsername: cfg.settings.twitch.botUsername, pipeline, buffer, optout, log: logger, record: (l) => stats.append(l) });
+  // Chip da Twitch: verde conectado, vermelho quando a conexão cai ou a autenticação falha.
+  let twitch: { up: boolean; detail: string | null } = { up: false, detail: "Conectando ao chat..." };
+  const hhmm = (): string => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  chat.onConnect(() => (twitch = { up: true, detail: null }));
+  chat.onDisconnect((manually) => {
+    if (!manually) twitch = { up: false, detail: "Conexão caiu às " + hhmm() + ". Reconectando..." };
+  });
+  chat.onAuthenticationFailure(() => (twitch = { up: false, detail: "Falha de autenticação às " + hhmm() + "." }));
   stopChat = () => {
     helix.stop();
     chat.quit();
@@ -163,7 +171,10 @@ async function main(): Promise<void> {
       channel: env.twitchChannel,
       uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
       url: ips[0] ? `http://${ips[0]}:${env.port}` : null,
-      chips: { twitch: "ok", gemini: env.geminiApiKey ? "ok" : "down", groq: env.groqApiKey ? "ok" : "down" },
+      chips: {
+        twitch: twitch.up ? { state: "ok", label: "OK", detail: null } : { state: "down", label: "caiu", detail: twitch.detail },
+        ...Object.fromEntries(router.health(Date.now()).map((h) => [h.id, { state: h.state, label: h.label, detail: h.detail }])),
+      },
       alertsPending: queue.size,
       currentSession: session.id,
     }),

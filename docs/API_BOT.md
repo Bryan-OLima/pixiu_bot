@@ -50,13 +50,17 @@ Alimenta o cabeçalho (todas as telas).
   "channel": "siujoga",
   "uptimeSec": 8040,
   "url": "http://192.168.0.180:3737",
-  "chips": { "twitch": "ok", "gemini": "ok", "groq": "ok" },
+  "chips": {
+    "twitch": { "state": "ok", "label": "OK", "detail": null },
+    "gemini": { "state": "warn", "label": "timeout", "detail": "Falhou (timeout) às 21:04." },
+    "groq":   { "state": "ok", "label": "OK", "detail": null }
+  },
   "alertsPending": 3,
   "currentSession": "2026-12-23_1900",
   "serverNow": "2026-12-23T21:14:00Z"
 }
 ```
-* `chips` é **ilustrativo** por enquanto: devolve `"ok"` quando o provedor foi configurado/conectado. Valores futuros possíveis: `"ok" | "warn" | "down"`.
+* `chips` (marco 6, 29/12/2026): `state` é `ok`, `warn` ou `down`; `label` vai no lugar do "OK" (`OK`, `caiu`, `429`, `timeout`, `erro`, `vazia`, `cota`); `detail` é o motivo para o hover. Regras em [FRONTEND_BOT.md](FRONTEND_BOT.md), seção 3.1. Os provedores seguem os `id` do `limits.json`.
 * `alertsPending` é o número da aba "Alertas (n)": itens aguardando decisão na fila de aprovação.
 
 ### `GET /api/sessions`
