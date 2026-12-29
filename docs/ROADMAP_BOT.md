@@ -30,6 +30,12 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 
 ## Comandos
 * **`!ideia` / `!desafio`**: depende do nome do jogo atual, que vem do HUD. Exige integração entre os dois projetos.
+* **Ação `conversa`** (decisão do streamer, 29/12/2026; para depois do marco 7): responder a frases que marcam o bot sem ação reconhecida, como "@pixiu_bot bardin me dê um feliz natal". Hoje elas são ignoradas, porque não têm palavra-chave nas 5 primeiras palavras nem terminam em `?`.
+  * Entra só quando nenhuma outra ação foi reconhecida e segue o mesmo fluxo das outras: permissão, filtros de entrada e saída, cooldowns, cota e persona (o nome da persona no texto continua escolhendo quem responde).
+  * **Cooldown próprio de 1 minuto**, além dos cooldowns por usuário e global.
+  * **Ignora marcações curtas:** menos de 3 palavras depois do nome do bot (ex.: "@pixiu_bot oi", "@pixiu_bot kkkk").
+  * **Desligável** pelo `actions.json` e pela permissão, como as outras ações.
+  * Ao implementar, a regra de interpretação muda em [SPECS_BOT.md](SPECS_BOT.md).
 
 ## Personas
 * Lista de personas selecionáveis em [PERSONAS_BOT.md](PERSONAS_BOT.md), com troca da persona padrão pelo painel.
