@@ -25,6 +25,8 @@ Na **mensagem do usuário** (entrada), depende do grupo do nível 2 ([FILTERS_BO
 * **`xingamentos`:** nada é segurado. O bot responde normalmente e o caso aparece só como alerta.
 * **`ofensas`:** o **pedido** entra na mesma fila **antes** de chamar a IA, e o bot avisa no chat que ele foi para análise (coleção 5 de [MESSAGES_BOT.md](MESSAGES_BOT.md)). A página mostra o pedido (ainda sem resposta). **Aprovar** chama a IA; a resposta passa pelo filtro de saída normalmente e pode voltar à fila se trouxer termo do nível 2. **Rejeitar** ou expirar envia a recusa da persona, sem gastar API. Os mesmos limites (30s, 5 itens) valem para os dois tipos de item.
 
+**Comandos no terminal** (decisão do streamer, 29/12/2026; marco 4, até a página `/alerts` do marco 5): com o bot rodando, digitar no terminal `fila` (mostra os itens com pedido, resposta, termos e tempo restante), `aprovar N`, `rejeitar N` ou `ajuda`. O texto dos itens aparece **só na tela**, quando pedido; nunca vai para `data/logs/`. Quando um item entra na fila, o log mostra só o número, o tipo e a categoria. A página `/alerts` vai usar a mesma fila.
+
 ## 3. Mensagens de recusa por persona
 Em `config/messages.json`, uma lista de frases **por persona** (a chave é o `Id` da persona, definido em [PERSONAS_BOT.md](PERSONAS_BOT.md)), sorteadas na recusa ou expiração. Se a persona não tiver frases, usa-se a recusa genérica. As frases estão em [MESSAGES_BOT.md](MESSAGES_BOT.md), seção 4. Variável: `{usuario}`.
 
