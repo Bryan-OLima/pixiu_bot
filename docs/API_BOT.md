@@ -228,10 +228,12 @@ Renomeada de `/api/logout` em 28/12/2026 (decisão do streamer), porque o nome a
 
 ### `POST /api/report`
 Copia `data/stats/` para o clone do repositório privado (`REPORTS_REPO_PATH`), troca por `null` os nomes de quem deu opt-out e faz commit e push. Só `data/stats/`, nunca `data/moderation/`. Detalhes em [STATS_BOT.md](STATS_BOT.md), seção 3.1.
-* `503 { "error": "report_not_configured" }` se `REPORTS_REPO_PATH` não existir (o front já mostra o botão desabilitado).
-* `200 { "ok": true, "sentAt": "2026-12-23T21:40:00Z" }`
+* `503 { "error": "report_not_configured", "detail": "repositório de relatórios não configurado" }` se `REPORTS_REPO_PATH` não existir, não for um repositório git ou ficar dentro da pasta do bot (o front já mostra o botão desabilitado).
+* `200 { "ok": true, "sentAt": "2026-12-23T21:40:00Z", "committed": true }`. `committed: false` quando nada mudou desde o último envio (sem commit novo; o push roda mesmo assim, para mandar um commit que tenha ficado para trás).
 * `500 { "error": "report_failed", "message": "Falha ao enviar. Veja o terminal do bot.", "detail": "git push recusado (sem acesso ao repositório)" }`
 * `409 { "error": "report_busy" }` se já houver um envio em andamento.
+
+**Status do botão** (marco 7, 29/12/2026): o `/api/status` traz `"report": { "configured": true, "reason": null, "lastSentAt": null, "busy": false }`; `reason` é o aviso do botão desativado.
 
 A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Envio síncrono confirmado em 28/12/2026.
 

@@ -19,6 +19,8 @@ export interface StatusInfo {
   chips: Record<string, { state: "ok" | "warn" | "down"; label: string; detail: string | null }>;
   alertsPending: number;
   currentSession: string;
+  /** Botão "Enviar relatório": configurado, motivo quando não está e último envio. */
+  report?: { configured: boolean; reason: string | null; lastSentAt: string | null; busy: boolean };
 }
 
 export interface ServerDeps {

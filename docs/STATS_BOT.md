@@ -77,7 +77,13 @@ Tudo roda localmente, em um único processo (o bot), sem nuvem e sem Netlify.
 * Se o envio falhar, os arquivos continuam locais e nada se perde.
 * **Só `data/stats/` é enviada.** O registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md)) nunca entra no envio.
 * **Onde fica o repositório** (decisão do streamer, 28/12/2026): um **clone separado, fora da pasta do código**, de um repositório **privado** no GitHub: `github.com/Bryan-OLima/pixiu_reports` (criado em 28/12/2026). O caminho vem da variável `REPORTS_REPO_PATH` do `.env`. Aceita caminho absoluto ou **relativo**; o relativo é resolvido **a partir da raiz do projeto** (a pasta `Bot/`), nunca da pasta de onde o terminal foi aberto. Valor usado pelo streamer: `../pixiu_reports` (clone ao lado de `Bot/`).
-* **Como envia:** copia os arquivos de `data/stats/` para esse clone, faz commit e push. Nunca copia `data/moderation/`, `data/optout.json` nem outro arquivo.
+* **Como envia:** copia os arquivos de sessão de `data/stats/` (só os `AAAA-MM-DD_HHMMSS.jsonl`) para a pasta **`stats/` do clone** (decisão do streamer, 29/12/2026: a raiz fica livre para um README), faz commit e push. Nunca copia `data/moderation/`, `data/optout.json` nem outro arquivo.
+* **Detalhes do envio** (marco 7, 29/12/2026):
+  * Mensagem do commit: `relatório: DD/MM/AAAA HH:MM (N sessões)`. Sem mudança desde o último envio, não há commit novo; o push roda mesmo assim.
+  * O git roda sem terminal (se pedir senha, falha em vez de travar o bot), com limite de 60 s.
+  * Recusa o caminho se ele ficar dentro da pasta do bot.
+  * O erro mostrado na página é um motivo curto ("git push recusado (sem acesso ao repositório)", "sem internet ou GitHub fora do ar", "o repositório remoto tem mudanças novas", "git sem nome/e-mail configurado"...), nunca o caminho, a URL nem a saída crua do git. O terminal mostra a primeira linha do erro, sem URLs.
+  * Linhas quebradas (de uma queda no meio da escrita) não são enviadas.
 * **Credenciais:** as do git já configurado no PC. **Nenhum token no `.env`** nem no bot.
 * **Opt-out:** a cada envio, antes do commit, o nome de quem deu opt-out vira `null` em todos os arquivos copiados. O histórico do git não é reescrito (commits antigos podem conter o nome); aceitável porque o repositório é privado.
 * **Envio síncrono:** a chamada espera o fim (contrato em [API_BOT.md](API_BOT.md)), com `409` se já houver envio em andamento.

@@ -12,6 +12,8 @@ import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
 import { STATS_DIR, StatsLog } from "./stats/log.js";
 import { mountStats } from "./web/stats.js";
+import { ReportSender } from "./report/report.js";
+import { mountReport } from "./web/report.js";
 import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
 import { AlertsHub } from "./web/alerts.js";
 import { createApp, privateIPv4s, startServer } from "./web/server.js";
@@ -157,9 +159,13 @@ async function main(): Promise<void> {
     }),
     log: logger,
   });
+  const report = new ReportSender({ statsDir: STATS_DIR, repoPath: env.reportsRepoPath, codeRoot: paths.root, optoutNames: () => optout.names(), log: logger });
+  const reportProblem = report.problem();
+  logger.info(reportProblem ? `Relatório: botão desativado (${reportProblem}).` : "Relatório: repositório de relatórios encontrado.");
   const app = createApp({
     extend: (api) => {
       alerts.mount(api);
+      mountReport(api, report);
       mountStats(api, { dir: STATS_DIR, currentSession: session.id, getConfig: () => store.config, usage, optoutNames: () => optout.names() });
     },
     webDir: paths.web,
@@ -177,6 +183,7 @@ async function main(): Promise<void> {
       },
       alertsPending: queue.size,
       currentSession: session.id,
+      report: report.status(),
     }),
     onShutdown: () => {
       logger.info("Encerrar bot: pedido pela dashboard.");
