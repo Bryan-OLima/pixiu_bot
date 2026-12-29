@@ -115,3 +115,10 @@ Dashboard no celular: a imagem mostra só a parte de cima. Regra para o resto: c
 * A aba "Alertas" abre a rota `/alerts` (página própria).
 * Os chips de status e os botões das janelas são decorativos.
 * O texto do login pode permanecer sempre visível; o link "Redefinir senha" não faz ação por si.
+
+## 7. Ajustes visuais pendentes (resolver no fim do marco 6)
+Observações do streamer em 29/12/2026, comparando a página no ar com as imagens de `design/`:
+* **Janela do cabeçalho sem borda embaixo:** a separação é só a linha da página, no fim do fade.
+* **Aba não selecionada:** a linha do cabeçalho passa **por cima** da parte de baixo da aba; só a aba selecionada "abre" a linha.
+* **Chips do cabeçalho** (`Canal`, `Twitch`, `Gemini`, `Groq`, `Uptime`, endereço): o fundo é bem mais claro que o atual, num marrom acinzentado, e quase sem borda.
+* **Fonte das abas:** um pouco mais grossa (mais negrito) na referência.
