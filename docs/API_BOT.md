@@ -182,7 +182,7 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
 * `direction`: `input` (ENTRADA) ou `output` (SAÍDA). Na fila: `output` é resposta da IA com termo do nível 2; `input` é pedido com termo de `ofensas`, segurado antes da API (nesse caso `response` é `null` e o destaque fica em `request`).
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
 * `request` e `response` usam os mesmos nomes do registro de moderação. `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
-* `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Cada item de `blocksN1` traz `type` (`auto_input_n1`, `auto_output_n1` ou `ai_refused`, a recusa da IA, que entra na lista desde o marco 6, 29/12/2026). Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
+* `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Cada item de `blocksN1` traz `type`: `auto_input_n1`, `auto_output_n1`, `ai_refused` (recusa da IA) e os itens da fila que não foram enviados, `review_rejected`, `review_expired` e `queue_full` (marco 6, 29/12/2026). O nome `blocksN1` ficou por compatibilidade. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
 * Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
 
 ### `GET /api/alerts/stream` (SSE)
@@ -198,7 +198,7 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 | `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
 
 * Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
-* A recusa da IA (`type: ai_refused`) chega em `block.new` sempre com `"sound": false`.
+* A recusa da IA e os itens da fila não enviados chegam em `block.new` sempre com `"sound": false`.
 * **Exceção para `block.new`:** o som toca só no **primeiro** nível 1 de cada usuário; os seguintes do mesmo usuário ficam **sem som por 1 hora** (configurável). O evento continua chegando e o item aparece na lista normalmente. O evento traz `"sound": true | false`, decidido pelo servidor (ver [MODERATION_BOT.md](MODERATION_BOT.md), seção 4).
 * O front mostra "Sem conexão com o bot. Tentando reconectar..." quando o SSE cai ou o `ping` para de chegar por mais de 45s.
 * Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.

@@ -151,3 +151,21 @@ describe("SoundGate", () => {
     expect(g.allow("a", 61 * 60_000, 60)).toBe(true);
   });
 });
+
+describe("itens da fila não enviados em Bloqueios (recentes)", () => {
+  it("rejeitado, expirado e fila cheia entram na lista; aprovado não", async () => {
+    const s = await boot();
+    const a = s.queue.add(review)!;
+    const b = s.queue.add({ ...review, user: "beltrano" })!;
+    s.queue.decide(a.item.n, "rejected");
+    s.queue.decide(b.item.n, "approved");
+    s.moderation.append({ ...n1, type: "review_expired", user: "ciclano" });
+    s.moderation.append({ ...n1, type: "queue_full", user: "dino" });
+    const j = (await (await s.get("/api/alerts")).json()) as { blocksN1: { type: string; user: string }[] };
+    expect(j.blocksN1.map((x) => [x.type, x.user])).toEqual([
+      ["queue_full", "dino"],
+      ["review_expired", "ciclano"],
+      ["review_rejected", "fulano"],
+    ]);
+  });
+});

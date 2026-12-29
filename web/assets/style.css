@@ -65,13 +65,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .deco i:nth-child(3)::before { content: "×"; font-size: 15px; }
 .win > .body { padding: 12px; }
 
-/* Botões: relevo no miolo (topo claro, base escura) e borda no tom do botão */
+/* Botões: relevo no miolo (topo claro, base escura). A borda dos botões cheios é um tom mais escuro da própria cor, quase invisível; só os de contorno têm borda clara. */
 .btn { --s: 2px; --bw: 2px; padding: 9px 16px; font-weight: bold; }
 .btn::after { box-shadow: inset 0 2px 0 #ffffff40, inset 0 -3px 0 #00000045; }
 .btn:active:not(:disabled)::after { box-shadow: inset 0 3px 0 #00000045; }
-.btn-primary { --bc: #f7bf7a; --fill: var(--orange); color: var(--dark); }
-.btn-ok { --bc: #8fd47c; --fill: #4e9b3e; color: #fff; }
-.btn-danger { --bc: #f08a7a; --fill: #cf4536; color: #fff; }
+.btn-primary { --bc: #b86d28; --fill: var(--orange); color: var(--dark); }
+.btn-ok { --bc: #3a7a2e; --fill: #4e9b3e; color: #fff; }
+.btn-danger { --bc: #a3352a; --fill: #cf4536; color: #fff; }
 .btn-ghost { --bc: #d8c3a5; --fill: var(--dark); color: var(--ink); }
 .btn-outline { --bc: var(--amber); --fill: var(--dark); color: var(--amber); }
 .btn-ghost::after, .btn-outline::after { box-shadow: none; }
@@ -140,6 +140,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .quote { background: var(--dark); border-left: 3px solid var(--border); padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
 .quote mark { background: none; color: var(--amber); font-weight: bold; }
 .tag { --bc: var(--amber); --fill: #3a2614; color: var(--amber); padding: 0 6px; font-size: 12px; margin-left: 6px; }
+.tag.queue { --bc: #b8864a; --fill: #2e2214; color: #e3b77a; }
 .tag.ai { --bc: #9fb7e0; --fill: #18202e; color: #b9ccef; }
 .tag.out { --bc: var(--red); --fill: #3a1612; color: #ff8b7f; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -273,7 +274,7 @@ ol.top .pos { color: var(--amber); min-width: 22px; }
 }
 .win.head::after { inset: var(--bw) var(--bw) 0; box-shadow: inset 0 -6px 8px -6px #f7bf7a55; } /* o brilho da linha continua dentro da janela */
 /* Etiqueta de escopo no meio do texto: precisa ser bloco para a moldura desenhar o miolo. */
-.scope { display: inline-block; line-height: 1.2; }
+.scope, .tag { display: inline-block; line-height: 1.2; }
 
 /* Bolinha de "ao vivo" no título da fila (alerts) */
 .live { color: var(--green); }

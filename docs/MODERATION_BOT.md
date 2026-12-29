@@ -37,7 +37,7 @@ Página própria, servida pelo bot (`http://IP:PORTA/alerts`), com a mesma senha
 * **Botão "Ativar som"** ao abrir a página: os navegadores bloqueiam áudio até um toque na página. Enquanto ninguém tocar, aparece a faixa "som desativado".
 * Sem notificações do navegador e sem HTTPS na primeira versão (acesso por `http://IP:PORTA` na rede local).
 * **Som do nível 1 uma vez por usuário a cada 1 hora** (decisão do streamer, 28/12/2026; configurável). O primeiro nível 1 de um usuário apita; os seguintes, na 1 hora seguinte, chegam **sem som**. Nada mais muda: o bot continua atendendo a pessoa normalmente, os pedidos de nível 1 continuam barrados em silêncio e **todos são registrados**. É só para evitar spam de alerta. Fica em memória: reiniciar o bot zera o prazo.
-* Lista: fila de aprovação, bloqueios automáticos do nível 1, xingamentos comuns na entrada e ocorrências recentes.
+* Lista: fila de aprovação, bloqueios (nível 1 automático, recusa da IA e itens da fila rejeitados, expirados ou recusados por fila cheia), xingamentos comuns na entrada e ocorrências recentes.
 * Botões: **Aprovar**, **Rejeitar** e **Marcar usuário**.
 * Limitação: só avisa enquanto a página está aberta.
 * **Histórico do usuário** (decisão do streamer, 28/12/2026; entra no MVP): clicar no nome de um usuário abre um painel com as ocorrências dele nos últimos 30 dias (data, tipo, categoria, texto e observação), do mais recente para o mais antigo. Rota `GET /api/moderation/user/:nome` ([API_BOT.md](API_BOT.md)). Mesma senha, só na rede local; os dados não saem do PC.

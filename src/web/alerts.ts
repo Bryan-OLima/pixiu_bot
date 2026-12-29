@@ -6,6 +6,8 @@ import type { ReviewItem, ReviewQueue } from "../moderation/queue.js";
 import { apiError } from "./server.js";
 
 const LIST_LIMIT = 50;
+/** Itens da fila que não foram enviados: entram em "Bloqueios (recentes)", sem som (o aviso tocou na entrada da fila). */
+const QUEUE_BLOCKS = new Set(["review_rejected", "review_expired", "queue_full"]);
 
 export function pendingView(i: ReviewItem) {
   return {
@@ -67,8 +69,8 @@ export class AlertsHub {
       if (e.type === "auto_input_n1" || e.type === "auto_output_n1") {
         const sound = this.sound.allow(e.user, this.now(), d.getSettings().level1SoundMuteMin);
         this.broadcast("block.new", { ...blockView(e), sound });
-      } else if (e.type === "ai_refused") {
-        this.broadcast("block.new", { ...blockView(e), sound: false }); // recusa da IA: só para acompanhar, sem som
+      } else if (e.type === "ai_refused" || QUEUE_BLOCKS.has(e.type)) {
+        this.broadcast("block.new", { ...blockView(e), sound: false }); // recusa da IA e itens da fila: sem som
       } else if (e.type === "input_n2") this.broadcast("input.new", inputView(e));
     });
     this.timer = setInterval(() => this.broadcast("ping", {}), d.pingMs ?? 20_000);
@@ -99,7 +101,7 @@ export class AlertsHub {
       res.json({
         serverNow: new Date(this.now()).toISOString(),
         pending: queue.list().map(pendingView),
-        blocksN1: moderation.recent(["auto_input_n1", "auto_output_n1", "ai_refused"], LIST_LIMIT).map(blockView),
+        blocksN1: moderation.recent(["auto_input_n1", "auto_output_n1", "ai_refused", "review_rejected", "review_expired", "queue_full"], LIST_LIMIT).map(blockView),
         inputN2: moderation.recent(["input_n2"], LIST_LIMIT).map(inputView),
         limits: { queueMax: s.queueMax, reviewTimeoutSec: Math.round(s.reviewTimeoutMs / 1000) },
       });

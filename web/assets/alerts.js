@@ -101,6 +101,14 @@ function renderQueue() {
   tick();
 }
 
+/** Etiqueta do bloqueio: ENTRADA/SAÍDA (nível 1), IA (recusa do provedor) ou o destino do item da fila. */
+const QUEUE_TAG = { review_rejected: "REJEITADO", review_expired: "EXPIROU", queue_full: "FILA CHEIA" };
+function blockTag(b) {
+  if (b.type === "ai_refused") return '<span class="tag ai">IA</span>';
+  if (QUEUE_TAG[b.type]) return `<span class="tag queue">${QUEUE_TAG[b.type]}</span>`;
+  return `<span class="tag ${b.direction === "output" ? "out" : ""}">${b.direction === "output" ? "SAÍDA" : "ENTRADA"}</span>`;
+}
+
 function renderBlocks() {
   $("#cBlocks").textContent = state.blocks.length;
   $("#blocks").innerHTML = state.blocks.length
@@ -108,7 +116,7 @@ function renderBlocks() {
         .map(
           (b) => `<div class="row" data-id="${esc(b.id)}">
             <span class="when">${hhmm(b.ts)}</span> · ${who(b.user)} · [${esc(CATEGORY[b.category] || b.category)}]
-            ${b.type === "ai_refused" ? '<span class="tag ai">IA</span>' : `<span class="tag ${b.direction === "output" ? "out" : ""}">${b.direction === "output" ? "SAÍDA" : "ENTRADA"}</span>`}
+            ${blockTag(b)}
             <button class="btn btn-ghost" style="float:right;padding:2px 8px;font-size:12px" data-act="mark">Marcar</button>
             <div>${highlight(b.direction === "output" && b.response ? b.response : b.request, b.flagged)}</div>
           </div>`,
