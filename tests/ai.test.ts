@@ -71,7 +71,7 @@ describe("lastCompleteSentence", () => {
 describe("callGemini e callGroq", () => {
   it("Gemini: monta o pedido sem thinkingConfig no modo default e lê o texto", async () => {
     const { f, calls } = fakeFetch({ gemini: () => geminiOk("Resposta pronta.") });
-    expect(await callGemini(gemini, "g-main", "k", prompt, f)).toEqual({ ok: true, text: "Resposta pronta.", truncated: false, tokens: 50 });
+    expect(await callGemini(gemini, "g-main", "k", prompt, f)).toMatchObject({ ok: true, text: "Resposta pronta.", truncated: false, tokens: 50 });
     expect(calls[0]!.url).toContain("/models/g-main:generateContent");
     expect(calls[0]!.body.generationConfig).toEqual({ maxOutputTokens: 120 });
   });
@@ -163,7 +163,9 @@ describe("AiRouter", () => {
     const { f, calls } = fakeFetch({ groq: () => groqOk("Direto.") });
     const r = new AiRouter({ getLimits: () => limits, usage: usage(), keys: { gemini: "a", groq: "b" }, fetchImpl: f });
     r.breaker.onFailure(gemini, now(), true);
-    expect(await r.generate(prompt, now)).toMatchObject({ kind: "ok", provider: "groq" });
+    const res = await r.generate(prompt, now);
+    expect(res).toMatchObject({ kind: "ok", provider: "groq", skipped: ["gemini"] });
+    expect(res.kind === "ok" && res.attempts.map((x) => [x.provider, typeof x.latencyMs])).toEqual([["groq", "number"]]);
     expect(calls).toHaveLength(1);
   });
 

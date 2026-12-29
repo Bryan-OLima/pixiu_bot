@@ -64,7 +64,8 @@ Arquivo **separado das estatísticas**: `data/moderation/AAAA-MM-DD_HHMMSS.jsonl
 | Tipo | Quando |
 | :--- | :--- |
 | `auto_input_n1` | Pedido barrado pelo nível 1 |
-| `auto_output_n1` | Resposta barrada pelo nível 1 (ou pelo próprio provedor, categoria `provedor`) |
+| `auto_output_n1` | Resposta barrada pelo nível 1 |
+| `ai_refused` | O próprio provedor recusou responder por segurança. Guarda o pedido; a categoria é o provedor. Aparece em "Bloqueios (recentes)" com a etiqueta IA, **sem som** (é para acompanhar tentativas de forçar o bot e falsos positivos). Marco 6, 29/12/2026 |
 | `input_n2` | Pedido com `xingamentos` (só alerta) |
 | `review_pending` | Item entrou na fila de aprovação |
 | `review_approved` / `review_rejected` / `review_expired` | Decisão de um item da fila |

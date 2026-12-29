@@ -108,7 +108,7 @@ function renderBlocks() {
         .map(
           (b) => `<div class="row" data-id="${esc(b.id)}">
             <span class="when">${hhmm(b.ts)}</span> · ${who(b.user)} · [${esc(CATEGORY[b.category] || b.category)}]
-            <span class="tag ${b.direction === "output" ? "out" : ""}">${b.direction === "output" ? "SAÍDA" : "ENTRADA"}</span>
+            ${b.type === "ai_refused" ? '<span class="tag ai">IA</span>' : `<span class="tag ${b.direction === "output" ? "out" : ""}">${b.direction === "output" ? "SAÍDA" : "ENTRADA"}</span>`}
             <button class="btn btn-ghost" style="float:right;padding:2px 8px;font-size:12px" data-act="mark">Marcar</button>
             <div>${highlight(b.direction === "output" && b.response ? b.response : b.request, b.flagged)}</div>
           </div>`,

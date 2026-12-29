@@ -58,7 +58,7 @@ Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE`
 Definições:
 * **OK** = `ok` + `review_approved`.
 * **Cooldown** = `cooldown_user` + `cooldown_action` + `cooldown_global`.
-* **Negados** = `denied`.
+* **Negados** = `denied` + `idle` (chat parado).
 * **Mod/Cota** = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
 * **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
@@ -66,10 +66,10 @@ Definições:
 
 ### 3.3 Linhas do cartão de bloqueios
 1. Cooldowns, com detalhe (usuário · ação · global).
-2. Sem permissão (papel negado).
+2. Sem permissão (papel negado) e chat parado, com o detalhe.
 3. Entrada barrada (nível 1).
 4. Fila nível 2: rejeitadas, expiradas e recusadas por fila cheia, com aprovadas no detalhe.
-5. Saída barrada (nível 1).
+5. Saída barrada (nível 1 e recusa da IA).
 6. Cota esgotada ou falha dupla.
 
 ### 3.4 Atualização
@@ -93,7 +93,7 @@ Imagem: [design/states.png](../design/states.png), canto inferior esquerdo. Text
 ## 4. Alertas (rota `/alerts`)
 Imagens: [desktop](../design/alerts-desktop.png) e [celular](../design/alerts-mobile.png).
 
-**Desktop:** mesmo cabeçalho da dashboard, faixa de status ("Conectado · atualizando ao vivo") e duas colunas. À esquerda, a **Fila de aprovação** (pendentes e máximo vêm da configuração): cada cartão mostra `@usuário · ação · persona`, contador regressivo com barra (vermelho quando falta pouco), a resposta que o bot gerou com a palavra ofensiva destacada, e os botões **Aprovar**, **Rejeitar** e **Marcar usuário**. Itens com `direction: input` (pedido com ofensa, segurado antes da IA) não têm resposta: o cartão mostra o **pedido** com o termo destacado e uma etiqueta "PEDIDO" (a imagem não tem esse caso; seguir o mesmo estilo do cartão). À direita, **Bloqueios nível 1 (recentes)** (horário, usuário, tipo, ENTRADA ou SAÍDA, e o texto completo que causou o bloqueio) e **Xingamentos na entrada (nível 2)**, só aviso. Rodapé: "Registro guardado só neste PC por 30 dias".
+**Desktop:** mesmo cabeçalho da dashboard, faixa de status ("Conectado · atualizando ao vivo") e duas colunas. À esquerda, a **Fila de aprovação** (pendentes e máximo vêm da configuração): cada cartão mostra `@usuário · ação · persona`, contador regressivo com barra (vermelho quando falta pouco), a resposta que o bot gerou com a palavra ofensiva destacada, e os botões **Aprovar**, **Rejeitar** e **Marcar usuário**. Itens com `direction: input` (pedido com ofensa, segurado antes da IA) não têm resposta: o cartão mostra o **pedido** com o termo destacado e uma etiqueta "PEDIDO" (a imagem não tem esse caso; seguir o mesmo estilo do cartão). À direita, **Bloqueios (recentes)** (horário, usuário, tipo, ENTRADA, SAÍDA ou IA, e o texto completo que causou o bloqueio; os 50 mais recentes da sessão; a recusa da IA não toca som) e **Xingamentos na entrada (nível 2)**, só aviso. Rodapé: "Registro guardado só neste PC por 30 dias".
 
 **Celular:** cabeçalho compacto com sino e contador, faixa de status, abas **Fila**, **Bloqueios** e **Entrada**, cartões em largura total e botões grandes (mínimo 48 px de altura). O botão de menu leva à dashboard. Sem conexão com o bot: a faixa fica vermelha ("Sem conexão com o bot. Tentando reconectar...") e as abas ficam apagadas.
 

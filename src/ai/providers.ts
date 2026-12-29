@@ -11,7 +11,7 @@ export interface Prompt {
 export type FailureKind = "timeout" | "rate_limit" | "error" | "empty" | "model_missing";
 
 export type CallResult =
-  | { ok: true; text: string; truncated: boolean; tokens: number | null }
+  | { ok: true; text: string; truncated: boolean; tokens: number | null; tokensIn: number | null; tokensOut: number | null }
   | { ok: false; kind: "safety" }
   | { ok: false; kind: FailureKind; status?: number; retryAfterMs?: number };
 
@@ -60,10 +60,17 @@ function httpFailure(res: Response): CallResult {
   return { ok: false, kind: "error", status: res.status };
 }
 
-function finish(text: string, truncated: boolean, tokens: number | null): CallResult {
+/** Tokens informados pelo provedor (null quando não vieram). */
+interface Usage {
+  total: number | null;
+  in: number | null;
+  out: number | null;
+}
+
+function finish(text: string, truncated: boolean, u: Usage): CallResult {
   const clean = (truncated ? lastCompleteSentence(text) : text).trim();
   if (clean === "") return { ok: false, kind: "empty" };
-  return { ok: true, text: clean, truncated, tokens };
+  return { ok: true, text: clean, truncated, tokens: u.total, tokensIn: u.in, tokensOut: u.out };
 }
 
 const GEMINI_SAFETY = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION"]);
@@ -88,13 +95,15 @@ export async function callGemini(p: ProviderLimits, model: string, key: string, 
   const j = r.json as {
     promptFeedback?: { blockReason?: string };
     candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-    usageMetadata?: { totalTokenCount?: number };
+    usageMetadata?: { totalTokenCount?: number; promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
   } | null;
   if (j?.promptFeedback?.blockReason) return { ok: false, kind: "safety" };
   const cand = j?.candidates?.[0];
   if (cand?.finishReason && GEMINI_SAFETY.has(cand.finishReason)) return { ok: false, kind: "safety" };
   const text = (cand?.content?.parts ?? []).filter((x) => !x.thought).map((x) => x.text ?? "").join("");
-  return finish(text, cand?.finishReason === "MAX_TOKENS", j?.usageMetadata?.totalTokenCount ?? null);
+  const um = j?.usageMetadata;
+  const out = um?.candidatesTokenCount === undefined ? null : um.candidatesTokenCount + (um.thoughtsTokenCount ?? 0);
+  return finish(text, cand?.finishReason === "MAX_TOKENS", { total: um?.totalTokenCount ?? null, in: um?.promptTokenCount ?? null, out });
 }
 
 export async function callGroq(p: ProviderLimits, model: string, key: string, prompt: Prompt, fetchImpl: FetchLike = fetch): Promise<CallResult> {
@@ -113,8 +122,9 @@ export async function callGroq(p: ProviderLimits, model: string, key: string, pr
   const r = await post(fetchImpl, "https://api.groq.com/openai/v1/chat/completions", { authorization: `Bearer ${key}` }, body, p.timeoutMs);
   if ("error" in r) return { ok: false, kind: r.error! };
   if (!r.res.ok) return httpFailure(r.res);
-  const j = r.json as { choices?: { finish_reason?: string; message?: { content?: string } }[]; usage?: { total_tokens?: number } } | null;
+  const j = r.json as { choices?: { finish_reason?: string; message?: { content?: string } }[]; usage?: { total_tokens?: number; prompt_tokens?: number; completion_tokens?: number } } | null;
   const ch = j?.choices?.[0];
   if (ch?.finish_reason === "content_filter") return { ok: false, kind: "safety" };
-  return finish(ch?.message?.content ?? "", ch?.finish_reason === "length", j?.usage?.total_tokens ?? null);
+  const u = j?.usage;
+  return finish(ch?.message?.content ?? "", ch?.finish_reason === "length", { total: u?.total_tokens ?? null, in: u?.prompt_tokens ?? null, out: u?.completion_tokens ?? null });
 }

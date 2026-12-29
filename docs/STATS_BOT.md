@@ -12,7 +12,7 @@ Um **evento por interação com o bot**, sem nenhum texto de mensagem.
 | `ts` | `2026-12-23T21:04:12Z` | Linha do tempo da live |
 | `action` | `resumo`, `vibe`, `explica`, `pergunta`, `enquete` | Comandos mais usados |
 | `persona` | `narrador`, `rabugento` | Personas mais pedidas |
-| `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `queue_full`, `quota_error` | Onde o bot está barrando |
+| `outcome` | `ok`, `cooldown_user`, `cooldown_action`, `cooldown_global`, `denied`, `idle`, `blocked_input`, `blocked_output`, `review_approved`, `review_rejected`, `review_expired`, `queue_full`, `quota_error` | Onde o bot está barrando |
 | `provider` | `gemini`, `groq`, `null` | Quem **respondeu** de fato (`null` se ninguém respondeu) |
 | `attempts` | lista, ver abaixo | Cada chamada feita à IA, em ordem. Vazia quando o pedido não chamou a IA (cooldown, nível 1, chat parado...) |
 | `skipped` | `["gemini"]` | Provedores pulados por estarem em pausa automática ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 3) |
@@ -22,7 +22,7 @@ Um **evento por interação com o bot**, sem nenhum texto de mensagem.
 | Campo | Exemplo | Observação |
 | :--- | :--- | :--- |
 | `provider` | `gemini` | |
-| `error` | `429`, `timeout`, `erro`, `vazia`, `null` | `null` = sucesso |
+| `error` | `429`, `timeout`, `erro`, `vazia`, `recusa`, `null` | `null` = sucesso; `recusa` = o provedor recusou por segurança |
 | `latencyMs` | `820` | |
 | `tokensIn` / `tokensOut` | `1480` / `92` | `null` quando o provedor não informou (ex.: timeout) |
 
@@ -36,6 +36,14 @@ Exemplo de fallback:
   ],
   "skipped": [] }
 ```
+
+**Como cada pedido vira `outcome`** (marco 6, 29/12/2026):
+* Não geram evento: `!ignorar`/`!voltar`, quem está em opt-out, mensagem sem marcação e marcação sem ação reconhecida (não são pedidos).
+* `idle`: "chat parado" (resumo sem mensagens suficientes no buffer). Conta em **Negados** na dashboard.
+* Cooldown com mais de uma camada ao mesmo tempo: vale a primeira (usuário, depois ação, depois global).
+* Recusa de segurança do provedor: `blocked_output` (nada foi enviado), com `provider: null`.
+* Falha dos dois provedores e cota esgotada: `quota_error`.
+* Pedido segurado na fila (`ofensas`): rejeitado, expirado ou bot encerrado geram o evento na decisão; aprovado segue para a IA e o evento sai no resultado, como `review_approved`.
 
 O ranking é só de quem mais fala **com o bot**. Ranking de quem mais fala no chat não faz parte do projeto: o StreamElements e o Streamlabs já fazem. Nada de texto de mensagem nos eventos. Ocorrências de moderação (com usuário e texto) ficam em arquivo separado: [MODERATION_BOT.md](MODERATION_BOT.md).
 

@@ -6,10 +6,10 @@ import { callGemini, callGroq, type CallResult, type FetchLike, type Prompt } fr
 import type { UsageTracker } from "./usage.js";
 
 export type GenerateResult =
-  | { kind: "ok"; text: string; provider: string; model: string; truncated: boolean; attempts: AttemptLog[] }
-  | { kind: "safety"; provider: string; attempts: AttemptLog[] }
+  | { kind: "ok"; text: string; provider: string; model: string; truncated: boolean; attempts: AttemptLog[]; skipped: string[] }
+  | { kind: "safety"; provider: string; attempts: AttemptLog[]; skipped: string[] }
   | { kind: "quota" }
-  | { kind: "failure"; attempts: AttemptLog[] };
+  | { kind: "failure"; attempts: AttemptLog[]; skipped: string[] };
 
 export interface AttemptLog {
   provider: string;
@@ -18,6 +18,10 @@ export interface AttemptLog {
   outcome: string;
   status?: number;
   pausedMs?: number;
+  /** Para as estatísticas (STATS_BOT.md, seção 1). */
+  latencyMs: number;
+  tokensIn: number | null;
+  tokensOut: number | null;
 }
 
 export interface RouterDeps {
@@ -59,33 +63,40 @@ export class AiRouter {
   async generate(prompt: Prompt, now: () => number): Promise<GenerateResult> {
     const limits = this.d.getLimits();
     const attempts: AttemptLog[] = [];
+    /** Provedores pulados por estarem em pausa automática. */
+    const skipped: string[] = [];
     let anyAvailable = false;
 
     for (const p of limits.providers) {
       if (this.d.usage.isExhausted(p, now())) continue;
       anyAvailable = true;
-      if (this.breaker.isPaused(p.id, now())) continue;
+      if (this.breaker.isPaused(p.id, now())) {
+        skipped.push(p.id);
+        continue;
+      }
 
       const maxTokens = p.maxTokens ?? prompt.maxTokens;
       for (const model of p.models) {
         if (p.daily.unit === "requests") this.d.usage.add(p, 1, now());
+        const t0 = now();
         const r = await this.call(p, model, { ...prompt, maxTokens });
+        const base = { provider: p.id, model, latencyMs: Math.max(0, now() - t0), tokensIn: r.ok ? r.tokensIn : null, tokensOut: r.ok ? r.tokensOut : null };
         if (p.daily.unit === "tokens") {
           const tokens = r.ok && r.tokens !== null ? r.tokens : Math.ceil((prompt.system.length + prompt.user.length) / limits.charsPerToken);
           this.d.usage.add(p, tokens, now());
         }
         if (r.ok) {
           this.breaker.onSuccess(p.id);
-          attempts.push({ provider: p.id, model, outcome: "ok" });
-          return { kind: "ok", text: r.text, provider: p.id, model, truncated: r.truncated, attempts };
+          attempts.push({ ...base, outcome: "ok" });
+          return { kind: "ok", text: r.text, provider: p.id, model, truncated: r.truncated, attempts, skipped };
         }
         if (r.kind === "safety") {
           // Recusa por conteúdo: sem fallback (o outro provavelmente geraria algo parecido).
           this.breaker.onSuccess(p.id);
-          attempts.push({ provider: p.id, model, outcome: "safety" });
-          return { kind: "safety", provider: p.id, attempts };
+          attempts.push({ ...base, outcome: "safety" });
+          return { kind: "safety", provider: p.id, attempts, skipped };
         }
-        const log: AttemptLog = { provider: p.id, model, outcome: r.kind };
+        const log: AttemptLog = { ...base, outcome: r.kind };
         if (r.status !== undefined) log.status = r.status;
         if (r.kind === "model_missing") {
           attempts.push(log);
@@ -98,6 +109,6 @@ export class AiRouter {
       }
     }
     if (!anyAvailable) return { kind: "quota" };
-    return { kind: "failure", attempts };
+    return { kind: "failure", attempts, skipped };
   }
 }

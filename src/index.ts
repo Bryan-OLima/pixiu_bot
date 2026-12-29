@@ -10,6 +10,7 @@ import { startConsole } from "./console.js";
 import { ModerationLog } from "./moderation/log.js";
 import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
+import { StatsLog } from "./stats/log.js";
 import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
 import { AlertsHub } from "./web/alerts.js";
 import { createApp, privateIPv4s, startServer } from "./web/server.js";
@@ -21,7 +22,7 @@ import { logger } from "./logger.js";
 import { paths } from "./paths.js";
 
 /** Marco atual do projeto: define quais variáveis do .env são obrigatórias. */
-const MILESTONE = 5;
+const MILESTONE = 6;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
 const EXIT_CONFIG_ERROR = 2;
 /** Fecha a conexão com o chat no encerramento (troca quando o chat conecta). */
@@ -65,6 +66,8 @@ async function main(): Promise<void> {
   const session = Session.open(Date.now(), cfg.settings.session.resumeWindowMin);
   session.startHeartbeat();
   logger.info(`Sessão ${session.id}${session.resumed ? " (continuando depois de uma queda)" : ""}.`);
+  const stats = new StatsLog(session.id);
+  if (session.resumed) stats.append({ ts: new Date().toISOString(), type: "restart" });
   const moderation = new ModerationLog(session.id);
   const orphans = moderation.expireOrphans();
   if (orphans > 0) logger.info(`${orphans} item(ns) da fila da sessão anterior marcado(s) como expirado(s).`);
@@ -126,7 +129,7 @@ async function main(): Promise<void> {
 
   // O pipeline lê store.config a cada mensagem: alterações em config/ valem na hora.
   const pipeline = new Pipeline({ getConfig: () => store.config, optout, buffer, router, getStream: () => helix.current, moderation, queue });
-  const chat = connectChat({ provider, channel: env.twitchChannel, botUsername: cfg.settings.twitch.botUsername, pipeline, buffer, optout, log: logger });
+  const chat = connectChat({ provider, channel: env.twitchChannel, botUsername: cfg.settings.twitch.botUsername, pipeline, buffer, optout, log: logger, record: (l) => stats.append(l) });
   stopChat = () => {
     helix.stop();
     chat.quit();

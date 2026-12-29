@@ -79,10 +79,10 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
   "requests": { "total": 155, "ok": 118, "cooldown": 19, "denied": 9, "modQuota": 9 },
   "blocks": {
     "cooldown":     { "total": 19, "user": 12, "action": 5, "global": 2 },
-    "denied":       { "total": 9 },
+    "denied":       { "total": 9, "permission": 7, "idle": 2 },
     "blockedInput": { "total": 3 },
     "queue":        { "rejected": 2, "expired": 1, "full": 0, "approved": 4 },
-    "blockedOutput":{ "total": 2 },
+    "blockedOutput":{ "total": 2, "filter": 1, "aiRefused": 1 },
     "quotaError":   { "total": 1 }
   },
   "gemini": { "calls": 115, "errors": { "429": 1, "timeout": 2, "erro": 0, "vazia": 0 }, "skipped": 4, "avgLatencyMs": 640 },
@@ -96,7 +96,7 @@ O `id` é o nome do arquivo sem a extensão. O rótulo ("23/12/2026 19:00 (Atual
 }
 ```
 Definições (iguais às do FRONTEND):
-* `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied`.
+* `ok` = `ok` + `review_approved`. `cooldown` = `cooldown_user` + `cooldown_action` + `cooldown_global`. `denied` = `denied` + `idle` (chat parado).
 * `modQuota` = `blocked_input` + `blocked_output` + `review_rejected` + `review_expired` + `queue_full` + `quota_error`.
 * `total` = `ok` + `cooldown` + `denied` + `modQuota`. Nas linhas de `blocks`: `blockedInput` + `queue.rejected` + `queue.expired` + `queue.full` + `blockedOutput` + `quotaError` = `modQuota` (`queue.approved` já está em `ok`).
 * Os números dos provedores vêm da lista `attempts` dos eventos ([STATS_BOT.md](STATS_BOT.md), seção 1):
@@ -169,7 +169,7 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
 * `direction`: `input` (ENTRADA) ou `output` (SAÍDA). Na fila: `output` é resposta da IA com termo do nível 2; `input` é pedido com termo de `ofensas`, segurado antes da API (nesse caso `response` é `null` e o destaque fica em `request`).
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
 * `request` e `response` usam os mesmos nomes do registro de moderação. `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
-* `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
+* `blocksN1` e `inputN2`: os mais recentes primeiro, no máximo 50 de cada. Cada item de `blocksN1` traz `type` (`auto_input_n1`, `auto_output_n1` ou `ai_refused`, a recusa da IA, que entra na lista desde o marco 6, 29/12/2026). Mostram o texto completo, de propósito (é moderação; ver [MODERATION_BOT.md](MODERATION_BOT.md)).
 * Itens já decididos ou expirados saem de `pending`, mas continuam no registro de moderação.
 
 ### `GET /api/alerts/stream` (SSE)
@@ -185,6 +185,7 @@ Conexão aberta; o servidor envia eventos `text/event-stream`. O navegador recon
 | `ping` | `{}` a cada 20s | Manter a conexão e detectar queda |
 
 * Os eventos `queue.new`, `block.new` e `input.new` são os que disparam **som e vibração**.
+* A recusa da IA (`type: ai_refused`) chega em `block.new` sempre com `"sound": false`.
 * **Exceção para `block.new`:** o som toca só no **primeiro** nível 1 de cada usuário; os seguintes do mesmo usuário ficam **sem som por 1 hora** (configurável). O evento continua chegando e o item aparece na lista normalmente. O evento traz `"sound": true | false`, decidido pelo servidor (ver [MODERATION_BOT.md](MODERATION_BOT.md), seção 4).
 * O front mostra "Sem conexão com o bot. Tentando reconectar..." quando o SSE cai ou o `ping` para de chegar por mais de 45s.
 * Cada aparelho aberto recebe os mesmos eventos. Se dois decidirem o mesmo item, vale o primeiro.

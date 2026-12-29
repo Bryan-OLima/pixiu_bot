@@ -135,6 +135,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .quote { background: var(--dark); border-left: 3px solid var(--border); padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
 .quote mark { background: none; color: var(--amber); font-weight: bold; }
 .tag { --bc: var(--amber); --fill: #3a2614; color: var(--amber); padding: 0 6px; font-size: 12px; margin-left: 6px; }
+.tag.ai { --bc: #9fb7e0; --fill: #18202e; color: #b9ccef; }
 .tag.out { --bc: var(--red); --fill: #3a1612; color: #ff8b7f; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .row { border-bottom: 1px solid #4a3424; padding: 8px 0; }

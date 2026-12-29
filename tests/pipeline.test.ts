@@ -64,7 +64,7 @@ describe("Pipeline.handle", () => {
   });
 
   it("sem permissão, ignora em silêncio", () => {
-    expect(setup().pipeline.handle({ ...sub("@pixiu_bot enquete"), roles: [] }, T)).toEqual({ kind: "ignored", reason: "noPermission", action: "enquete" });
+    expect(setup().pipeline.handle({ ...sub("@pixiu_bot enquete"), roles: [] }, T)).toMatchObject({ kind: "ignored", reason: "noPermission", action: "enquete" });
   });
 
   it("opt-out: confirma, tira do buffer, passa a ignorar e volta", () => {
@@ -185,7 +185,7 @@ const accepted = (p: Pipeline, m: MessageIn) => {
 describe("filtro de entrada", () => {
   it("nível 1: barra sem responder e registra com o texto", () => {
     const { pipeline: p, modLines } = setup({ cfg: fakeCfg });
-    expect(p.handle(sub("@pixiu_bot explica banana?"), T)).toEqual({ kind: "blocked", action: "explica", category: "frutas" });
+    expect(p.handle(sub("@pixiu_bot explica banana?"), T)).toMatchObject({ kind: "blocked", action: "explica", category: "frutas" });
     expect(modLines()[0]).toMatchObject({ type: "auto_input_n1", category: "frutas", flagged: ["banana"], request: "explica banana?", response: null, user: "user1" });
   });
 
@@ -280,11 +280,11 @@ describe("filtro de saída", () => {
     expect(o).toMatchObject({ kind: "answered", say: "🎙️ @Banana Boa, banana!" });
   });
 
-  it("recusa do provedor é registrada como nível 1, categoria provedor", async () => {
+  it("recusa do provedor é registrada como ai_refused, com o provedor na categoria", async () => {
     const safety: FetchLike = async () => new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });
     const { pipeline: p, modLines } = setup({ cfg: fakeCfg, fetchImpl: safety });
     const m = sub("@pixiu_bot explica parry?");
     expect(await p.respond(m, accepted(p, m), () => T)).toMatchObject({ kind: "safety" });
-    expect(modLines()[0]).toMatchObject({ type: "auto_output_n1", category: "provedor" });
+    expect(modLines()[0]).toMatchObject({ type: "ai_refused", category: "gemini", direction: "output", request: "explica parry?" });
   });
 });

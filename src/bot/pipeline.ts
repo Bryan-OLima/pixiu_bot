@@ -50,20 +50,26 @@ export interface HeldDecision {
 
 export type Decision =
   | { kind: "optout"; command: "ignore" | "back"; changed: boolean; say?: string }
-  | { kind: "ignored"; reason: "optout" | "noMention" | "noAction" | "noPermission"; action?: string }
-  | { kind: "blocked"; action: string; category: string }
-  | { kind: "cooldown"; action: string; layers: CooldownLayer[]; remainingMs: number; say?: string }
-  | { kind: "quota"; action: string; say?: string }
+  | { kind: "ignored"; reason: "optout" | "noMention" | "noAction" | "noPermission"; action?: string; personaId?: string }
+  | { kind: "blocked"; action: string; personaId: string; category: string }
+  | { kind: "cooldown"; action: string; personaId: string; layers: CooldownLayer[]; remainingMs: number; say?: string }
+  | { kind: "quota"; action: string; personaId: string; say?: string }
   | { kind: "idle"; action: string; personaId: string; found: number; needed: number; say?: string }
   | HeldDecision
   | AcceptedDecision;
 
+/** Tentativas feitas à IA e provedores pulados (em pausa), para as estatísticas. */
+export interface AiTrace {
+  attempts: AttemptLog[];
+  skipped: string[];
+}
+
 export type Outcome =
-  | { kind: "answered"; provider: string; model: string; truncated: boolean; attempts: AttemptLog[]; say: string; reviewed?: ReviewDecision }
-  | { kind: "safety"; provider: string; attempts: AttemptLog[]; say?: string }
-  | { kind: "blocked_output"; category: string; say?: string }
-  | { kind: "review_refused"; decision: ReviewDecision | "queue_full"; category: string; say?: string }
-  | { kind: "failure"; attempts: AttemptLog[]; say?: string }
+  | ({ kind: "answered"; provider: string; model: string; truncated: boolean; say: string; reviewed?: ReviewDecision } & AiTrace)
+  | ({ kind: "safety"; provider: string; say?: string } & AiTrace)
+  | ({ kind: "blocked_output"; category: string; say?: string } & AiTrace)
+  | ({ kind: "review_refused"; decision: ReviewDecision | "queue_full"; category: string; say?: string } & AiTrace)
+  | ({ kind: "failure"; say?: string } & AiTrace)
   | { kind: "quota"; say?: string };
 
 export interface PipelineDeps {
@@ -132,11 +138,11 @@ export class Pipeline {
     return fillPhrase(t, {});
   }
 
-  private logHit(m: MessageIn, type: "auto_input_n1" | "input_n2" | "auto_output_n1", hit: Pick<FilterHit, "category" | "terms">, action: string, persona: string, request: string, response: string | null): void {
+  private logHit(m: MessageIn, type: "auto_input_n1" | "input_n2" | "auto_output_n1" | "ai_refused", hit: Pick<FilterHit, "category" | "terms">, action: string, persona: string, request: string, response: string | null): void {
     this.d.moderation.append({
       user: m.userName,
       type,
-      direction: type === "auto_output_n1" ? "output" : "input",
+      direction: type === "auto_output_n1" || type === "ai_refused" ? "output" : "input",
       category: hit.category,
       flagged: hit.terms,
       action,
@@ -199,14 +205,14 @@ export class Pipeline {
     if (it.kind !== "request") return { kind: "ignored", reason: it.kind };
 
     // 4. Permissão: sem permissão, ignora em silêncio.
-    if (!canUse(m.roles, it.action, cfg.permissions)) return { kind: "ignored", reason: "noPermission", action: it.action };
+    if (!canUse(m.roles, it.action, cfg.permissions)) return { kind: "ignored", reason: "noPermission", action: it.action, personaId: it.personaId };
 
     // 5. Filtro de entrada, nível 1: barra, registra e alerta, sem API e sem responder no chat.
     const fullRequest = stripBotMentions(m.text, s.twitch.botUsername) ?? m.text;
     const inCheck = this.filters.get(cfg.blocklist).check(fullRequest, mentionedNames(fullRequest));
     if (inCheck.level1) {
       this.logHit(m, "auto_input_n1", inCheck.level1, it.action, it.personaId, fullRequest, null);
-      return { kind: "blocked", action: it.action, category: inCheck.level1.category };
+      return { kind: "blocked", action: it.action, personaId: it.personaId, category: inCheck.level1.category };
     }
 
     // 6. Cooldowns.
@@ -217,7 +223,7 @@ export class Pipeline {
       globalPerMinute: s.cooldowns.globalPerMinute,
     });
     if (!cd.ok) {
-      const base = { kind: "cooldown" as const, action: it.action, layers: cd.layers, remainingMs: cd.remainingMs };
+      const base = { kind: "cooldown" as const, action: it.action, personaId: it.personaId, layers: cd.layers, remainingMs: cd.remainingMs };
       if (!this.phraseGate.tryUser(m.userId, now, cd.remainingMs, s.messages.globalMinIntervalMs)) return base;
       const template = pickRandom(cfg.messages.cooldown, this.rng);
       return template ? { ...base, say: fillPhrase(template, { displayName: m.displayName, remainingMs: cd.remainingMs }) } : base;
@@ -226,7 +232,7 @@ export class Pipeline {
     // 7. Orçamento diário: todos sem cota → aviso global e silêncio.
     if (this.d.router.allExhausted(now)) {
       const say = this.quotaNotice(cfg, now);
-      return say ? { kind: "quota", action: it.action, say } : { kind: "quota", action: it.action };
+      return say ? { kind: "quota", action: it.action, personaId: it.personaId, say } : { kind: "quota", action: it.action, personaId: it.personaId };
     }
 
     // 8. Buffer suficiente: dentro de prepare(), antes do filtro de nível 2 (o cooldown já foi consumido).
@@ -276,33 +282,34 @@ export class Pipeline {
       return say ? { kind: "quota", say } : { kind: "quota" };
     }
     if (r.kind === "safety") {
-      // O próprio provedor recusou: resposta barrada (coleção 3), registrada como nível 1, categoria "provedor".
-      this.logHit(m, "auto_output_n1", { category: "provedor", terms: [] }, d.action, d.personaId, d.request, null);
+      // O próprio provedor recusou: resposta barrada (coleção 3), registrada como recusa da IA (sem som na página).
+      this.logHit(m, "ai_refused", { category: r.provider, terms: [] }, d.action, d.personaId, d.request, null);
       const t = pickRandom(cfg.messages.blockedResponse, this.rng);
-      const out: Outcome = { kind: "safety", provider: r.provider, attempts: r.attempts };
+      const out: Outcome = { kind: "safety", provider: r.provider, attempts: r.attempts, skipped: r.skipped };
       return t ? { ...out, say: fillPhrase(t, { displayName: m.displayName }) } : out;
     }
     if (r.kind === "failure") {
-      const out: Outcome = { kind: "failure", attempts: r.attempts };
+      const out: Outcome = { kind: "failure", attempts: r.attempts, skipped: r.skipped };
       if (!this.phraseGate.tryUser(`falha:${m.userId}`, now(), s.cooldowns.userMs, s.messages.globalMinIntervalMs)) return out;
       const t = pickRandom(cfg.messages.providerFailure, this.rng);
       return t ? { ...out, say: fillPhrase(t, { displayName: m.displayName }) } : out;
     }
 
+    const trace: AiTrace = { attempts: r.attempts, skipped: r.skipped };
     // 11. Filtro de saída: roda só sobre o texto da IA (o @usuário entra depois), com os nomes mascarados.
     const text = r.text.replace(/\s+/g, " ").trim();
     const out = this.filters.get(cfg.blocklist).check(text, d.names);
     if (out.level1) {
       this.logHit(m, "auto_output_n1", out.level1, d.action, d.personaId, d.request, text);
       const t = pickRandom(cfg.messages.blockedResponse, this.rng);
-      const o: Outcome = { kind: "blocked_output", category: out.level1.category };
+      const o: Outcome = { kind: "blocked_output", category: out.level1.category, ...trace };
       return t ? { ...o, say: fillPhrase(t, { displayName: m.displayName }) } : o;
     }
 
     const action = cfg.actions[d.action];
     const mention = action?.replyStyle === "mention" ? `@${m.displayName} ` : "";
     const final = fitMessage(`${this.persona(cfg, d.personaId).emoji} ${mention}${text}`, s.text.responseMaxChars);
-    const answered = { kind: "answered" as const, provider: r.provider, model: r.model, truncated: r.truncated, attempts: r.attempts, say: final };
+    const answered = { kind: "answered" as const, provider: r.provider, model: r.model, truncated: r.truncated, ...trace, say: final };
 
     if (out.level2) {
       const l2 = out.level2;
@@ -312,12 +319,12 @@ export class Pipeline {
       );
       if (!review) {
         const say = this.refusal(d.personaId, m.displayName);
-        const o: Outcome = { kind: "review_refused", decision: "queue_full", category: l2.category };
+        const o: Outcome = { kind: "review_refused", decision: "queue_full", category: l2.category, ...trace };
         return say ? { ...o, say } : o;
       }
       const decision = await review.decision;
       if (decision === "approved") return { ...answered, reviewed: decision };
-      const o: Outcome = { kind: "review_refused", decision, category: l2.category };
+      const o: Outcome = { kind: "review_refused", decision, category: l2.category, ...trace };
       if (decision === "shutdown") return o;
       const say = this.refusal(d.personaId, m.displayName);
       return say ? { ...o, say } : o;

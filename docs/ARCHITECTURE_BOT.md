@@ -164,7 +164,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | :--- | :--- |
 | **Resposta cortada** (acabaram os tokens no meio) | Envia até a última frase completa. Sem nenhuma frase completa, trata como vazia |
 | **Resposta vazia** | Trata como falha: tenta o outro provedor (fallback). Se os dois falharem, frase da coleção 2b |
-| **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `auto_output_n1` com categoria `provedor` |
+| **Bloqueio de segurança do provedor** (o modelo se recusa por conteúdo) | Trata como **resposta barrada** (coleção 3), **sem fallback**: o outro provedor provavelmente geraria algo parecido. Estatística `blocked_output`; registro de moderação `ai_refused` com o provedor na categoria (marco 6, 29/12/2026; antes `auto_output_n1`, categoria `provedor`) |
 * **Orçamento diário** (revisado em 28/12/2026, decisão do streamer): `config/limits.json` guarda, por provedor, o limite do dia **na unidade daquele provedor**:
   * **Unidade configurável:** `"unit": "requests"` ou `"unit": "tokens"`. Hoje os **dois** usam `requests`: Gemini (500 RPD) e Groq (100 RPD, que acaba antes dos 200k TPD; decisão de 28/12/2026). Se um provedor mudar de regra, troca-se a configuração, sem mudar código.
   * **O que conta:** em `requests`, **toda tentativa**, inclusive as que falharam (o provedor conta). Em `tokens`, a soma de entrada + saída informada pelo provedor; quando ele não informa (ex.: timeout), o bot **estima** pelo tamanho do texto enviado (~3,5 caracteres por token, a confirmar com as chaves).

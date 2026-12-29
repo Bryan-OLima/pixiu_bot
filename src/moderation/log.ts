@@ -10,6 +10,7 @@ export const MODERATION_DIR = path.join(paths.data, "moderation");
 export type ModerationType =
   | "auto_input_n1"
   | "auto_output_n1"
+  | "ai_refused"
   | "input_n2"
   | "review_pending"
   | "review_approved"

@@ -8,6 +8,7 @@ import type { AttemptLog } from "../ai/router.js";
 import type { ChatBuffer } from "./buffer.js";
 import type { OptOutStore } from "./optout.js";
 import type { AcceptedDecision, Decision, Outcome, Pipeline } from "./pipeline.js";
+import { fromDecision, fromHeldDecision, fromOutcome, type StatsLine } from "../stats/events.js";
 
 /** Dados mínimos de uma mensagem recebida, sem o texto (facilita testar sem rede). */
 export interface IncomingInfo {
@@ -132,10 +133,12 @@ export interface ChatDeps {
   buffer: ChatBuffer;
   optout: OptOutStore;
   log: Logger;
+  /** Grava o evento de estatística (sem texto). */
+  record?: (line: StatsLine) => void;
 }
 
 /** Conecta no chat do canal, guarda o chat no buffer, passa cada marcação pelo pipeline e envia as respostas. */
-export function connectChat({ provider, channel, botUsername, pipeline, buffer, optout, log }: ChatDeps): ChatClient {
+export function connectChat({ provider, channel, botUsername, pipeline, buffer, optout, log, record = () => {} }: ChatDeps): ChatClient {
   const chat = new ChatClient({ authProvider: provider, channels: [channel] });
   let received = 0;
 
@@ -178,17 +181,20 @@ export function connectChat({ provider, channel, botUsername, pipeline, buffer, 
     const m = { userId, userName: c.userName, displayName: msg.userInfo.displayName, roles: rolesOf(info), text };
     const d = pipeline.handle(m, Date.now());
     if (d.kind === "ignored" && d.reason === "noMention") return toBuffer();
+    const ev = fromDecision(c.userName, d, Date.now());
+    if (ev) record(ev);
     const line = describeDecision(c.userName, d);
     if (line) log.info(line);
     if ("say" in d && d.say) send(ch, d.say);
 
     const fail = (e: unknown): void => log.erro(`Erro ao responder: ${e instanceof Error ? e.message : String(e)}`);
-    const answer = (a: AcceptedDecision): void => {
+    const answer = (a: AcceptedDecision, approvedRequest = false): void => {
       const t0 = Date.now();
       pipeline
         .respond(m, a, Date.now)
         .then((o) => {
           log.info(describeOutcome(c.userName, a.action, o, Date.now() - t0));
+          record(fromOutcome({ user: c.userName, action: a.action, persona: a.personaId }, o, Date.now(), approvedRequest));
           if (o.say) send(ch, o.say);
         })
         .catch(fail);
@@ -202,8 +208,12 @@ export function connectChat({ provider, channel, botUsername, pipeline, buffer, 
           const what = { approved: "aprovado", rejected: "rejeitado", expired: "expirou", shutdown: "bot encerrado" }[r.decision];
           log.info(`${c.userName} → ${d.action}: pedido segurado ${what}${r.say ? ", recusa enviada" : ""}.`);
           if (r.say) send(ch, r.say);
+          const held = fromHeldDecision({ user: c.userName, action: d.action, persona: d.personaId }, r.decision, Date.now());
+          if (held) record(held);
           if (!r.next) return;
-          if (r.next.kind === "accepted") return answer(r.next);
+          if (r.next.kind === "accepted") return answer(r.next, true);
+          const ev2 = fromDecision(c.userName, r.next, Date.now());
+          if (ev2) record(ev2);
           const line2 = describeDecision(c.userName, r.next);
           if (line2) log.info(line2);
           if ("say" in r.next && r.next.say) send(ch, r.next.say);
