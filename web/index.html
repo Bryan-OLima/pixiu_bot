@@ -1,1 +1,46 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pixiu_bot</title></head><body><p>Dashboard (marco 6). <a href="/alerts">Alertas</a></p></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pixiu_bot · Dashboard</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="win">
+    <div class="bar"><span></span><span class="deco"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <div class="header">
+        <div class="avatar">P</div>
+        <div>
+          <h1>PIXIU_BOT</h1>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
+        </div>
+      </div>
+      <nav class="tabs">
+        <a class="tab active" href="/">[ DASHBOARD ]</a>
+        <a class="tab" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="win">
+    <div class="bar"><span>DASHBOARD</span><span class="deco"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <p>Os cartões de estatística chegam no marco 6.</p>
+      <p>Por enquanto: <a href="/alerts">alertas e fila de aprovação</a>.</p>
+      <p class="mobile-only"><button class="btn btn-danger" id="shutdownBtn2">Encerrar bot</button></p>
+    </div>
+  </div>
+
+  <script src="/assets/common.js"></script>
+  <script>
+    "use strict";
+    initHeader();
+    $("#shutdownBtn2").addEventListener("click", confirmShutdown);
+  </script>
+</body>
+</html>

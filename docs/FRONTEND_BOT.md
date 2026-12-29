@@ -19,7 +19,7 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 * Cada bloco é uma "janela" com moldura pixelada e barra de título. **Os botões de minimizar, maximizar e fechar são só decoração: não fazem nada.**
 * Cores, espaçamentos e fonte devem ser tirados das imagens de referência.
 * Sem bibliotecas de gráfico pesadas: barras, rosca e linha do tempo em SVG ou CSS, no mesmo estilo pixelado.
-* O avatar do cabeçalho e do login é um arquivo do repositório (`web/`), fornecido pelo streamer.
+* O avatar do cabeçalho e do login é um arquivo do repositório, `web/assets/avatar.png`, fornecido pelo streamer. Sem o arquivo, as páginas mostram um quadrado com "P" (marco 5, 29/12/2026).
 
 ## 2. Login
 * Janela centralizada: avatar, título "Acesso ao pixiu_bot", campo **Senha**, botão **Entrar** e o link **Redefinir senha**.

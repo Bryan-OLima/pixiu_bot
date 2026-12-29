@@ -108,6 +108,12 @@ describe("páginas e encerramento", () => {
     expect((await s.get("/login")).status).toBe(200);
   });
 
+  it("arquivos de assets abrem; arquivo inexistente dá 404", async () => {
+    const s = await boot();
+    for (const f of ["style.css", "common.js", "alerts.js"]) expect((await s.get(`/assets/${f}`)).status).toBe(200);
+    expect((await s.get("/assets/nada.js")).status).toBe(404);
+  });
+
   it("com sessão, a página abre", async () => {
     const s = await boot();
     const cookie = await s.login();

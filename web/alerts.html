@@ -1,1 +1,67 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pixiu_bot · alertas</title></head><body><p>Alertas (em construção, etapa 4).</p></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pixiu_bot · Alertas</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="win">
+    <div class="bar"><span></span><span class="deco"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <div class="header">
+        <div class="avatar">P</div>
+        <div>
+          <h1>PIXIU_BOT <span class="mobile-only chip">🔔 <span data-alerts-count>0</span></span></h1>
+          <div class="chips wide" id="chips"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
+        </div>
+        <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
+      </div>
+      <nav class="tabs wide">
+        <a class="tab" href="/">[ DASHBOARD ]</a>
+        <a class="tab active" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+      </nav>
+    </div>
+  </div>
+
+  <div id="conn" class="banner warn dot">Conectando...</div>
+  <div id="soundBar" class="banner warn">Som desativado. <button class="btn btn-outline" id="soundBtn">Ativar som</button></div>
+
+  <div class="mtabs" id="mtabs">
+    <button data-tab="queue" class="active">[ Fila (<span id="cQueue">0</span>) ]</button>
+    <button data-tab="blocks">[ Bloqueios (<span id="cBlocks">0</span>) ]</button>
+    <button data-tab="inputs">[ Entrada (<span id="cInputs">0</span>) ]</button>
+  </div>
+
+  <div class="cols">
+    <section id="secQueue" class="show">
+      <div class="win">
+        <div class="bar"><span>FILA DE APROVAÇÃO (<span id="qCount">0</span> pendentes · máx. <span id="qMax">5</span>)</span><span class="deco"><i></i><i></i><i></i></span></div>
+        <div class="body" id="queue"></div>
+      </div>
+    </section>
+    <div>
+      <section id="secBlocks">
+        <div class="win">
+          <div class="bar"><span>BLOQUEIOS NÍVEL 1 (recentes)</span><span class="deco"><i></i><i></i><i></i></span></div>
+          <div class="body" id="blocks"></div>
+        </div>
+      </section>
+      <section id="secInputs">
+        <div class="win">
+          <div class="bar"><span>XINGAMENTOS NA ENTRADA (nível 2)<small>só aviso, o bot respondeu normalmente</small></span><span class="deco"><i></i><i></i><i></i></span></div>
+          <div class="body" id="inputs"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="footer">Registro guardado só neste PC por 30 dias</div>
+
+  <script src="/assets/common.js"></script>
+  <script src="/assets/alerts.js"></script>
+</body>
+</html>
