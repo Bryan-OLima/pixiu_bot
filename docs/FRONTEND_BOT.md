@@ -84,6 +84,8 @@ Definições:
 Os cartões se atualizam sozinhos. Sugestão: consulta à API a cada 5 segundos (simples). Os alertas usam SSE ([MODERATION_BOT.md](MODERATION_BOT.md)).
 
 ### 3.4.1 Retorno do "Enviar relatório"
+**Onde aparecem os avisos** (decisão do streamer, 29/12/2026): o resultado do envio não fica mais ao lado do botão, como na imagem, porque desalinhava o cabeçalho. Ele aparece na área de avisos da página, logo abaixo do cabeçalho, a mesma da faixa de conexão do `/alerts`. Sucesso: faixa verde "Relatório enviado às HH:MM.", que some em 8 s. Erro: faixa vermelha "Falha ao enviar o relatório: <motivo>. Veja o terminal do bot.", que fica até ser fechada no ×.
+
 Imagem: [design/states.png](../design/states.png), linha de baixo.
 * **Enviando:** botão desabilitado com o texto "Enviando..." e barrinha pixelada animada.
 * **Sucesso:** botão volta ao normal e aparece a etiqueta verde "Relatório enviado às HH:MM".

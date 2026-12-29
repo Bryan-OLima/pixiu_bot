@@ -125,13 +125,16 @@ function renderReport(r) {
   b.title = r.configured ? "Envia data/stats/ para o repositório privado de relatórios" : r.reason || "repositório de relatórios não configurado";
 }
 
-function showReport(kind, text, detail) {
-  const m = $("#reportMsg");
-  m.className = `report-msg ${kind}`;
-  m.innerHTML = text;
-  const d = $("#reportDetail");
-  d.classList.toggle("hidden", !detail);
-  d.textContent = detail || "";
+/** Aviso na área de avisos da página (a mesma da faixa de conexão). Sucesso some sozinho; erro fica até fechar. */
+function notice(kind, text) {
+  const box = $("#notices");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = `banner dot ${kind} notice`;
+  el.innerHTML = `<span>${esc(text)}</span><button class="notice-x" aria-label="Fechar">×</button>`;
+  el.querySelector("button").addEventListener("click", () => el.remove());
+  box.prepend(el);
+  if (kind === "ok") setTimeout(() => el.remove(), 8000);
 }
 
 async function sendReport() {
@@ -139,20 +142,18 @@ async function sendReport() {
   reportSending = true;
   b.disabled = true;
   b.innerHTML = 'Enviando...<span class="pbar"><i></i></span>';
-  $("#reportMsg").classList.add("hidden");
-  $("#reportDetail").classList.add("hidden");
   try {
     const r = await api("/api/report", { method: "POST", body: "{}" });
     if (r.ok) {
       const at = new Date(r.body.sentAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      showReport("ok", `Relatório enviado<br>às ${at}`, null);
+      notice("ok", `Relatório enviado às ${at}.`);
     } else if (r.status === 409) {
-      showReport("err", "Já há um envio<br>em andamento.", null);
+      notice("warn", "Já há um envio de relatório em andamento.");
     } else {
-      showReport("err", "Falha ao enviar.<br>Veja o terminal do bot.", (r.body && r.body.detail) || "erro desconhecido");
+      notice("err", `Falha ao enviar o relatório: ${(r.body && r.body.detail) || "erro desconhecido"}. Veja o terminal do bot.`);
     }
   } catch {
-    showReport("err", "Falha ao enviar.<br>Veja o terminal do bot.", "sem conexão com o bot");
+    notice("err", "Falha ao enviar o relatório: sem conexão com o bot.");
   } finally {
     reportSending = false;
     b.textContent = "Enviar relatório";
