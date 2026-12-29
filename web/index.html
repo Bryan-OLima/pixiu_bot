@@ -27,26 +27,53 @@
             <a class="tab active" href="/">[ DASHBOARD ]</a>
             <a class="tab" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
           </nav>
-          <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
+          <label class="session-sel">Sessão: <span class="ok" id="sessionDot">●</span> <select id="sessionSelect" aria-label="Sessão"><option>...</option></select> ▼</label>
         </div>
       </div>
     </div>
   </header>
 
-  <div class="win">
-    <div class="bar"><span>DASHBOARD</span><span class="deco"><i></i><i></i><i></i></span></div>
-    <div class="body">
-      <p>Os cartões de estatística chegam no marco 6.</p>
-      <p>Por enquanto: <a href="/alerts">alertas e fila de aprovação</a>.</p>
-      <p class="mobile-only"><button class="btn btn-danger" id="shutdownBtn2">Encerrar bot</button></p>
-    </div>
-  </div>
+  <main class="dash">
+    <section class="win dcard " id="cReq">
+      <div class="bar"><span>PEDIDOS NA SESSÃO <span class="scope">SESSÃO</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="big" id="reqTotal">-</div><div class="sub" id="reqSub"></div></div>
+    </section>
+    <section class="win dcard " id="cQ0">
+      <div class="bar"><span><span id="q0Title">COTA</span> <span class="scope">HOJE</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="big" id="q0Big">-</div><div class="meter"><div class="seg"><i id="q0Bar"></i></div><span id="q0Pct"></span></div><div class="sub" id="q0Sub"></div></div>
+    </section>
+    <section class="win dcard " id="cQ1">
+      <div class="bar"><span><span id="q1Title">ORÇAMENTO</span> <span class="scope">HOJE</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="big" id="q1Big">-</div><div class="meter"><div class="seg"><i id="q1Bar"></i></div><span id="q1Pct"></span></div><div class="sub" id="q1Sub"></div></div>
+    </section>
+    <section class="win dcard " id="cTok">
+      <div class="bar"><span>CONSUMO DE TOKENS <span class="scope">SESSÃO</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="big" id="tokBig">-</div><div class="sub" id="tokSub"></div></div>
+    </section>
+    <section class="win dcard span2" id="cTime">
+      <div class="bar"><span>LINHA DO TEMPO <span class="scope">SESSÃO</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="legend" id="timeLegend"></div><div class="timeline" id="timeline"></div></div>
+    </section>
+    <section class="win dcard " id="cAct">
+      <div class="bar"><span>COMANDOS RESPONDIDOS (<span id="actTotal">0</span>)</span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div class="donut-wrap"><canvas id="donut" width="32" height="32" aria-hidden="true"></canvas><ul class="legend-list" id="actLegend"></ul></div></div>
+    </section>
+    <section class="win dcard " id="cPer">
+      <div class="bar"><span>PERSONAS (<span id="perTotal">0</span>)</span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div id="personas"></div></div>
+    </section>
+    <section class="win dcard span2" id="cTop">
+      <div class="bar"><span>TOP 5 — MELHORES AMIGOS DO PIXIU <span class="scope">SESSÃO</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><ol class="top" id="topUsers"></ol><div class="sub" id="optout"></div></div>
+    </section>
+    <section class="win dcard span2" id="cBlk">
+      <div class="bar"><span>BLOQUEIOS, FILA &amp; COOLDOWNS <span class="scope">SESSÃO</span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body"><div id="blocks"></div></div>
+    </section>
+  </main>
+  <div class="footer">Atualiza a cada 5 segundos · estatísticas sem texto de mensagens</div>
 
   <script src="/assets/common.js"></script>
-  <script>
-    "use strict";
-    initHeader();
-    $("#shutdownBtn2").addEventListener("click", confirmShutdown);
-  </script>
+  <script src="/assets/dashboard.js"></script>
 </body>
 </html>

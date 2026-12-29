@@ -38,7 +38,7 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 * `Uptime` é o tempo de atividade da sessão do bot.
 * Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.
 * Abas: **Dashboard** e **Alertas (n)**, onde `n` é o número de itens pendentes. A aba Alertas é um link para a rota `/alerts`. Não há aba de Permissões (a edição de permissões está no [ROADMAP_BOT.md](ROADMAP_BOT.md)).
-* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Até o marco 6, o seletor mostra só a sessão atual; o botão "Enviar relatório" aparece desativado até o marco 7.
+* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Na dashboard, o seletor troca a sessão dos cartões "SESSÃO" (os "HOJE" não mudam); no `/alerts` ele só mostra a atual. O botão "Enviar relatório" aparece desativado até o marco 7.
 
 ### 3.2 Cartões
 Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE` (dia de cota do provedor).
@@ -63,6 +63,12 @@ Definições:
 * **Pedidos** = OK + Cooldown + Negados + Mod/Cota.
 * **Comandos respondidos** e **Personas** contam só as respostas enviadas (OK), com o total no título.
 * Os valores dos limites (60s, 45s/20s, 5/min, 500 RPD do Gemini, 100 RPD da Groq), o nome do modelo e o rótulo dos cartões vêm da **configuração**, nunca fixos no front.
+
+**Implementação** (marco 6, 29/12/2026):
+* Os títulos dos cartões de cota saem do `/api/quota`: o principal vira "COTA GEMINI (FLASH-LITE)", a partir do nome do modelo; o fallback, "ORÇAMENTO GROQ (FALLBACK)".
+* **Cores dos gráficos:** as da imagem, em tons quentes. Na rosca, os 5 tons vão do amarelo ao vermelho e alguns vizinhos ficam parecidos. Por isso, a legenda sempre mostra o nome e o número de cada fatia, e cada barra mostra o valor ao lado. Passando o mouse, aparecem os números de cada coluna e barra.
+* **Rosca:** até 5 fatias; acima disso, as menores viram "Outros".
+* **Largura da tela:** 4 colunas no PC, 2 em telas médias e 1 no celular.
 
 ### 3.3 Linhas do cartão de bloqueios
 1. Cooldowns, com detalhe (usuário · ação · global).
