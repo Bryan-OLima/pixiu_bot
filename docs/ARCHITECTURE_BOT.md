@@ -118,7 +118,7 @@ Papéis válidos (lista única em todos os documentos): `todos`, `inscritos`, `v
   * **Ordem:** ação e persona são identificadas no **texto inteiro** (para não perder o `?` nem o `como narrador` do fim); só depois o pedido é cortado em **200 caracteres** para enviar à IA. Ninguém é ignorado por escrever muito.
   * **O que vai para a IA:** `explica` e `pergunta` recebem o pedido limpo (sem a marcação, sem o pedido de persona, até 200 caracteres). `resumo`, `vibe` e `enquete` recebem **só o buffer**: o texto do pedido não vai, para manter as respostas previsíveis e reduzir a superfície de injeção de prompt.
   * **Limitação aceita:** palavra-chave dentro de uma pergunta vira a ação (`qual o resumo do lore de Elden Ring?` → resumo do chat). É raro, a pessoa pode reformular, e a janela de 5 palavras é configurável.
-* **Jogo atual** (decisão do streamer, 28/12/2026): o bot consulta a API Helix da Twitch (`GET /channels`, com o client id e o token do próprio bot, que o Twurple já renova; não precisa de escopo extra) ao iniciar e a cada **5 minutos** (configurável no `settings.json`), e guarda em memória a **categoria** e o **título** da live. Só `explica` e `pergunta` recebem a linha `Jogo atual: <categoria>. Título da live: <título>.` (as outras ações não, para economizar tokens), tratada como dado, igual ao chat. Se a consulta falhar ou a live não tiver categoria, a linha não vai; o bot nunca trava por isso. Não depende do HUD.
+* **Jogo atual** (decisão do streamer, 28/12/2026): o bot consulta a API Helix da Twitch (`GET /channels`, com o client id e o token do próprio bot, que o Twurple já renova; não precisa de escopo extra) ao iniciar e a cada **5 minutos** (configurável no `settings.json`), e guarda em memória a **categoria** e o **título** da live. Só as ações com `"gameContext": true` no `actions.json` recebem a linha `Jogo atual: <categoria>. Título da live: <título>.`, antes do chat ou do pedido: hoje `resumo`, `explica` e `pergunta` (o `resumo` entrou em 29/12/2026, por decisão do streamer, para entender os termos do jogo no chat). `vibe` e `enquete` ficam sem ela, porque leem o humor e o assunto do chat, e o título poderia enviesar a leitura; também economiza tokens, tratada como dado, igual ao chat. Se a consulta falhar ou a live não tiver categoria, a linha não vai; o bot nunca trava por isso. Não depende do HUD.
 * **Replies no buffer:** entram com um trecho curto (~60 caracteres) da mensagem original, para dar contexto ao resumo.
 
 ## 8. Limites de Uso
@@ -193,7 +193,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
-| `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle` ([SPECS_BOT.md](SPECS_BOT.md)) |
+| `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle`, `gameContext` ([SPECS_BOT.md](SPECS_BOT.md)) |
 | `permissions.json` | Papéis por ação |
 | `blocklist.json` | Lista de bloqueio ([FILTERS_BOT.md](FILTERS_BOT.md)) |
 | `limits.json` | Por provedor: modelo, unidade, limite diário, horário de reset, raciocínio, timeout, pausa automática e "perto do teto" (95%) |

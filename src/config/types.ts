@@ -11,6 +11,8 @@ export interface Action {
   maxAgeMin?: number;
   minMessages?: number;
   replyStyle: ReplyStyle;
+  /** Recebe a linha "Jogo atual: ... Título da live: ..." no prompt. Ausente = false. */
+  gameContext?: boolean;
   systemPrompt: string;
 }
 export type Actions = Record<string, Action>;

@@ -49,7 +49,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 | **Pergunta** | *(fallback com `?`)* | Responde usando a persona escolhida (a pedida na mensagem ou a padrão). | Nenhum |
 | **Enquete** | `enquete`, `votacao`, `poll` | Sugere uma enquete divertida (pergunta e 2 a 4 opções) baseada no assunto atual do chat. O bot só escreve a sugestão no chat; ele não cria a enquete na Twitch. | Últimas 20 msgs (até 2.500 caracteres) |
 
-`Explica` e `Pergunta` recebem também o **jogo atual e o título da live**, vindos da Twitch (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 7).
+`Resumo`, `Explica` e `Pergunta` recebem também o **jogo atual e o título da live** (campo `gameContext` da ação; o `resumo` desde 29/12/2026), vindos da Twitch (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 7).
 
 `!ideia` / `!desafio` está no [ROADMAP_BOT.md](ROADMAP_BOT.md).
 
@@ -66,27 +66,27 @@ As ações vivem em JSON, não no código. Os `systemPrompt` abaixo são rascunh
 {
   "resumo": {
     "keywords": ["resuma", "resumo", "resumir"],
-    "cooldownMs": 45000, "maxTokens": 150, "historySize": 25, "maxChars": null, "maxAgeMin": 15, "minMessages": 8, "replyStyle": "none",
+    "cooldownMs": 45000, "maxTokens": 150, "historySize": 25, "maxChars": null, "maxAgeMin": 15, "minMessages": 8, "replyStyle": "none", "gameContext": true,
     "systemPrompt": "Resuma as mensagens abaixo de um chat da Twitch em até 2 frases curtas e bem-humoradas."
   },
   "vibe": {
     "keywords": ["vibe", "clima"],
-    "cooldownMs": 45000, "maxTokens": 100, "historySize": 20, "maxChars": 2500, "maxAgeMin": 15, "minMessages": 5, "replyStyle": "none",
+    "cooldownMs": 45000, "maxTokens": 100, "historySize": 20, "maxChars": 2500, "maxAgeMin": 15, "minMessages": 5, "replyStyle": "none", "gameContext": false,
     "systemPrompt": "Analise a energia/humor do chat abaixo em 1 frase curta com porcentagens estimadas."
   },
   "enquete": {
     "keywords": ["enquete", "votacao", "poll"],
-    "cooldownMs": 45000, "maxTokens": 150, "historySize": 20, "maxChars": 2500, "maxAgeMin": 15, "minMessages": 5, "replyStyle": "none",
+    "cooldownMs": 45000, "maxTokens": 150, "historySize": 20, "maxChars": 2500, "maxAgeMin": 15, "minMessages": 5, "replyStyle": "none", "gameContext": false,
     "systemPrompt": "Sugira uma enquete divertida (uma pergunta e de 2 a 4 opções) sobre o assunto do chat abaixo."
   },
   "explica": {
     "keywords": ["explica", "explique"],
-    "cooldownMs": 20000, "maxTokens": 120, "historySize": 0, "replyStyle": "mention",
+    "cooldownMs": 20000, "maxTokens": 120, "historySize": 0, "replyStyle": "mention", "gameContext": true,
     "systemPrompt": "Explique o termo pedido de forma direta, em até 2 frases curtas."
   },
   "pergunta": {
     "keywords": [],
-    "cooldownMs": 20000, "maxTokens": 120, "historySize": 0, "replyStyle": "mention",
+    "cooldownMs": 20000, "maxTokens": 120, "historySize": 0, "replyStyle": "mention", "gameContext": true,
     "systemPrompt": "Responda a pergunta abaixo em até 2 frases curtas."
   }
 }

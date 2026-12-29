@@ -90,6 +90,7 @@ export function validateActions(data: unknown): Report {
       c.int(a.minMessages, `${id}.minMessages`, 0);
     }
     if (a.replyStyle !== "mention" && a.replyStyle !== "none") c.err(`${id}.replyStyle`, 'precisa ser "mention" ou "none".');
+    if (a.gameContext !== undefined && typeof a.gameContext !== "boolean") c.err(`${id}.gameContext`, "precisa ser true ou false.");
     c.str(a.systemPrompt, `${id}.systemPrompt`);
   }
   return c.report();

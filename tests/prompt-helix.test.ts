@@ -31,11 +31,19 @@ describe("buildPrompt", () => {
     expect(p.user).not.toContain("Jogo atual");
   });
 
-  it("resumo recebe só o buffer, sem o pedido e sem o jogo", () => {
+  it("resumo recebe o jogo e o buffer, sem o pedido", () => {
     const p = buildPrompt({ action: config.actions.resumo!, persona, baseRule: [], buffer: [entry], request: "resumo aí", stream });
-    expect(p.user).toContain("fulano: que boss difícil");
+    expect(p.user).toContain("Jogo atual: Elden Ring. Título da live: Morrendo ao vivo.");
+    expect(p.user.indexOf("Jogo atual")).toBeLessThan(p.user.indexOf("fulano: que boss difícil"));
     expect(p.user).not.toContain("resumo aí");
-    expect(p.user).not.toContain("Elden Ring");
+  });
+
+  it("vibe e enquete recebem só o buffer, sem o jogo", () => {
+    for (const id of ["vibe", "enquete"]) {
+      const p = buildPrompt({ action: config.actions[id]!, persona, baseRule: [], buffer: [entry], request: "x", stream });
+      expect(p.user).toContain("fulano: que boss difícil");
+      expect(p.user).not.toContain("Elden Ring");
+    }
   });
 });
 

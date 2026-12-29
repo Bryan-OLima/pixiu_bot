@@ -8,6 +8,7 @@
     "maxAgeMin": 15,
     "minMessages": 8,
     "replyStyle": "none",
+    "gameContext": true,
     "systemPrompt": "Resuma as mensagens abaixo de um chat da Twitch em até 2 frases curtas e bem-humoradas."
   },
   "vibe": {
@@ -19,6 +20,7 @@
     "maxAgeMin": 15,
     "minMessages": 5,
     "replyStyle": "none",
+    "gameContext": false,
     "systemPrompt": "Analise a energia/humor do chat abaixo em 1 frase curta com porcentagens estimadas."
   },
   "enquete": {
@@ -30,6 +32,7 @@
     "maxAgeMin": 15,
     "minMessages": 5,
     "replyStyle": "none",
+    "gameContext": false,
     "systemPrompt": "Sugira uma enquete divertida (uma pergunta e de 2 a 4 opções) sobre o assunto do chat abaixo."
   },
   "explica": {
@@ -38,6 +41,7 @@
     "maxTokens": 120,
     "historySize": 0,
     "replyStyle": "mention",
+    "gameContext": true,
     "systemPrompt": "Explique o termo pedido de forma direta, em até 2 frases curtas."
   },
   "pergunta": {
@@ -46,6 +50,7 @@
     "maxTokens": 120,
     "historySize": 0,
     "replyStyle": "mention",
+    "gameContext": true,
     "systemPrompt": "Responda a pergunta abaixo em até 2 frases curtas."
   }
 }
