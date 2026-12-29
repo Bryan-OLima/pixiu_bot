@@ -10,6 +10,8 @@ import { describeDecision, describeOutcome, rolesOf } from "../src/bot/chat.js";
 import { OptOutStore } from "../src/bot/optout.js";
 import { Pipeline, fitMessage, type MessageIn } from "../src/bot/pipeline.js";
 import { loadConfig } from "../src/config/store.js";
+import { ModerationLog } from "../src/moderation/log.js";
+import { ReviewQueue } from "../src/moderation/queue.js";
 import type { Config } from "../src/config/types.js";
 import { paths } from "../src/paths.js";
 
@@ -23,22 +25,28 @@ const geminiReply = (text: string): FetchLike => async () =>
   new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text }] } }] }), { status: 200 });
 const failing: FetchLike = async () => new Response("{}", { status: 500 });
 
-function setup(opts: { fetchImpl?: FetchLike; cfg?: Config } = {}) {
+function setup(opts: { fetchImpl?: FetchLike; cfg?: Config; maxItems?: number } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pixiu-pipe-"));
   tmpDirs.push(dir);
   const cfg = opts.cfg ?? config;
   const buffer = new ChatBuffer(25, 150, 60);
   const usage = new UsageTracker(path.join(dir, "usage.json"));
   const router = new AiRouter({ getLimits: () => cfg.limits, usage, keys: { gemini: "a", groq: "b" }, fetchImpl: opts.fetchImpl ?? geminiReply("Resposta.") });
+  const moderation = new ModerationLog("teste", path.join(dir, "moderation"));
+  const queue = new ReviewQueue(moderation, () => ({ maxItems: opts.maxItems ?? 5, decisionTimeoutMs: 30_000 }));
   const pipeline = new Pipeline({
     getConfig: () => cfg,
     optout: new OptOutStore(path.join(dir, "optout.json")),
     buffer,
     router,
     getStream: () => null,
+    moderation,
+    queue,
     rng: () => 0,
   });
-  return { pipeline, buffer, usage };
+  const modLines = (): Record<string, unknown>[] =>
+    fs.existsSync(moderation.file) ? fs.readFileSync(moderation.file, "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+  return { pipeline, buffer, usage, queue, modLines };
 }
 
 const sub = (text: string, id = "1"): MessageIn => ({ userId: id, userName: `user${id}`, displayName: `User${id}`, roles: ["inscritos"], text });
@@ -138,7 +146,7 @@ describe("fitMessage", () => {
 
 describe("logs", () => {
   it("decisão nunca inclui o pedido; mensagem comum não gera log", () => {
-    const line = describeDecision("fulano", { kind: "accepted", action: "explica", personaId: "npc", prompt: { system: "s", user: "segredo do chat", maxTokens: 1 } });
+    const line = describeDecision("fulano", { kind: "accepted", action: "explica", personaId: "npc", prompt: { system: "s", user: "segredo do chat", maxTokens: 1 }, request: "segredo do chat", names: [] });
     expect(line).not.toContain("segredo");
     expect(describeDecision("fulano", { kind: "ignored", reason: "noMention" })).toBeNull();
   });
@@ -154,5 +162,129 @@ describe("rolesOf", () => {
   it("junta todos os papéis", () => {
     const base = { userName: "x", sourceChannelId: null, channelId: "1", isReply: false };
     expect(rolesOf({ ...base, isBroadcaster: false, isMod: true, isVip: false, isSubscriber: true })).toEqual(["mods", "inscritos"]);
+  });
+});
+
+// Lista FALSA de palavras neutras: nenhum termo real do blocklist aparece nos testes.
+const fakeCfg: Config = {
+  ...config,
+  blocklist: {
+    nivel1: { frutas: { match: "palavra", termos: ["banana"] } },
+    nivel2: {
+      ofensas: { match: "palavra", entrada: "segurar", termos: ["abacaxi"] },
+      xingamentos: { match: "palavra", entrada: "alertar", termos: ["limao"] },
+    },
+  },
+};
+const accepted = (p: Pipeline, m: MessageIn) => {
+  const d = p.handle(m, T);
+  if (d.kind !== "accepted") throw new Error(`esperava accepted, veio ${d.kind}`);
+  return d;
+};
+
+describe("filtro de entrada", () => {
+  it("nível 1: barra sem responder e registra com o texto", () => {
+    const { pipeline: p, modLines } = setup({ cfg: fakeCfg });
+    expect(p.handle(sub("@pixiu_bot explica banana?"), T)).toEqual({ kind: "blocked", action: "explica", category: "frutas" });
+    expect(modLines()[0]).toMatchObject({ type: "auto_input_n1", category: "frutas", flagged: ["banana"], request: "explica banana?", response: null, user: "user1" });
+  });
+
+  it("nível 1 não gasta cooldown", () => {
+    const { pipeline: p } = setup({ cfg: fakeCfg });
+    p.handle(sub("@pixiu_bot explica banana?"), T);
+    expect(p.handle(sub("@pixiu_bot explica parry?"), T + 1000).kind).toBe("accepted");
+  });
+
+  it("xingamentos: segue para a IA e registra input_n2", () => {
+    const { pipeline: p, modLines } = setup({ cfg: fakeCfg });
+    expect(accepted(p, sub("@pixiu_bot explica esse limao?"))).toMatchObject({ alert: "xingamentos" });
+    expect(modLines()[0]).toMatchObject({ type: "input_n2", category: "xingamentos" });
+  });
+
+  it("ofensas: segura, avisa que foi para análise; aprovado segue para a IA", async () => {
+    const { pipeline: p, queue, modLines } = setup({ cfg: fakeCfg });
+    const m = sub("@pixiu_bot explica abacaxi?");
+    const d = p.handle(m, T);
+    expect(d).toMatchObject({ kind: "held", category: "ofensas" });
+    if (d.kind !== "held") throw new Error();
+    expect(d.say).toBeTruthy();
+    expect(queue.size).toBe(1);
+    queue.decide(d.review!.item.n, "approved");
+    const r = await p.reviewRequest(m, d, () => T);
+    expect(r.decision).toBe("approved");
+    expect(r.next?.kind).toBe("accepted");
+    expect(modLines().map((l) => l.type)).toEqual(["review_pending", "review_approved"]);
+  });
+
+  it("ofensas rejeitado: recusa da persona", async () => {
+    const { pipeline: p, queue } = setup({ cfg: fakeCfg });
+    const m = sub("@pixiu_bot explica abacaxi como bardin?");
+    const d = p.handle(m, T);
+    if (d.kind !== "held") throw new Error();
+    queue.decide(d.review!.item.n, "rejected");
+    const r = await p.reviewRequest(m, d, () => T);
+    expect(r).toMatchObject({ decision: "rejected" });
+    expect(r.say?.startsWith("🍺 ")).toBe(true);
+  });
+
+  it("fila cheia: recusa na hora e registra queue_full", () => {
+    const { pipeline: p, modLines } = setup({ cfg: fakeCfg, maxItems: 0 });
+    const d = p.handle(sub("@pixiu_bot explica abacaxi?"), T);
+    expect(d).toMatchObject({ kind: "held", review: null });
+    expect(d.kind === "held" && d.say).toBeTruthy();
+    expect(modLines()[0]).toMatchObject({ type: "queue_full" });
+  });
+
+  it("mensagem com nível 1 não entra no buffer", () => {
+    const { pipeline: p } = setup({ cfg: fakeCfg });
+    expect(p.hasLevel1("olha a banana")).toBe(true);
+    expect(p.hasLevel1("que boss difícil")).toBe(false);
+  });
+});
+
+describe("filtro de saída", () => {
+  it("nível 1 na resposta: barrada, registrada com a resposta", async () => {
+    const { pipeline: p, modLines } = setup({ cfg: fakeCfg, fetchImpl: geminiReply("Isso é uma banana.") });
+    const m = sub("@pixiu_bot explica parry?");
+    const o = await p.respond(m, accepted(p, m), () => T);
+    expect(o).toMatchObject({ kind: "blocked_output", category: "frutas" });
+    expect(o.say).toBeTruthy();
+    expect(modLines()[0]).toMatchObject({ type: "auto_output_n1", direction: "output", response: "Isso é uma banana." });
+  });
+
+  it("nível 2 na resposta: vai para a fila; aprovada é enviada", async () => {
+    const { pipeline: p, queue } = setup({ cfg: fakeCfg, fetchImpl: geminiReply("Que limao.") });
+    const m = sub("@pixiu_bot explica parry?");
+    const pending = p.respond(m, accepted(p, m), () => T);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(queue.list()[0]).toMatchObject({ kind: "response", response: "Que limao." });
+    queue.decide(queue.list()[0]!.n, "approved");
+    expect(await pending).toMatchObject({ kind: "answered", reviewed: "approved", say: "🎙️ @User1 Que limao." });
+  });
+
+  it("nível 2 na resposta expirada ou no encerramento", async () => {
+    const { pipeline: p, queue } = setup({ cfg: fakeCfg, fetchImpl: geminiReply("Que limao.") });
+    const m = sub("@pixiu_bot explica parry?");
+    const pending = p.respond(m, accepted(p, m), () => T);
+    await new Promise((r) => setTimeout(r, 10));
+    queue.shutdown();
+    const o = await pending;
+    expect(o).toMatchObject({ kind: "review_refused", decision: "shutdown" });
+    expect(o.say).toBeUndefined();
+  });
+
+  it("o @usuário e nomes citados não disparam o filtro", async () => {
+    const { pipeline: p } = setup({ cfg: fakeCfg, fetchImpl: geminiReply("Boa, banana!") });
+    const m = { ...sub("@pixiu_bot explica parry?"), userName: "banana", displayName: "Banana" };
+    const o = await p.respond(m, accepted(p, m), () => T);
+    expect(o).toMatchObject({ kind: "answered", say: "🎙️ @Banana Boa, banana!" });
+  });
+
+  it("recusa do provedor é registrada como nível 1, categoria provedor", async () => {
+    const safety: FetchLike = async () => new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } }), { status: 200 });
+    const { pipeline: p, modLines } = setup({ cfg: fakeCfg, fetchImpl: safety });
+    const m = sub("@pixiu_bot explica parry?");
+    expect(await p.respond(m, accepted(p, m), () => T)).toMatchObject({ kind: "safety" });
+    expect(modLines()[0]).toMatchObject({ type: "auto_output_n1", category: "provedor" });
   });
 });

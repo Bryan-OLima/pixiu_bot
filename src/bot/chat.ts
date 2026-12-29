@@ -7,7 +7,7 @@ import type { Logger } from "../logger.js";
 import type { AttemptLog } from "../ai/router.js";
 import type { ChatBuffer } from "./buffer.js";
 import type { OptOutStore } from "./optout.js";
-import type { Decision, Outcome, Pipeline } from "./pipeline.js";
+import type { AcceptedDecision, Decision, Outcome, Pipeline } from "./pipeline.js";
 
 /** Dados mínimos de uma mensagem recebida, sem o texto (facilita testar sem rede). */
 export interface IncomingInfo {
@@ -84,8 +84,14 @@ export function describeDecision(userName: string, d: Decision): string | null {
       return `${userName} → ${d.action}: cota do dia esgotada nos provedores (${d.say ? "aviso enviado" : "em silêncio"}).`;
     case "idle":
       return `${userName} → ${d.action}/${d.personaId}: chat parado (${d.found} de ${d.needed} mensagens${d.say ? ", frase enviada" : ", em silêncio"}).`;
+    case "blocked":
+      return `${userName} → ${d.action}: pedido barrado (nível 1, ${d.category}); registrado, sem resposta no chat.`;
+    case "held":
+      return d.review
+        ? `${userName} → ${d.action}/${d.personaId}: pedido segurado para análise (${d.category}), item ${d.review.item.n} da fila. Digite "fila" para ver.`
+        : `${userName} → ${d.action}/${d.personaId}: pedido segurado, mas a fila está cheia (recusa enviada).`;
     case "accepted":
-      return `${userName} → ${d.action}/${d.personaId}: aceito, chamando a IA.`;
+      return `${userName} → ${d.action}/${d.personaId}: aceito, chamando a IA${d.alert ? ` (alerta: ${d.alert})` : ""}.`;
   }
 }
 
@@ -100,7 +106,14 @@ export function describeOutcome(userName: string, action: string, o: Outcome, ms
   switch (o.kind) {
     case "answered": {
       const fallback = o.attempts.length > 1 ? ` (tentativas: ${describeAttempts(o.attempts)})` : "";
-      return `${userName} → ${action}: respondido por ${o.provider}/${o.model} em ${ms}ms${o.truncated ? ", cortado na última frase" : ""}${fallback}.`;
+      const rev = o.reviewed ? ", aprovado na fila" : "";
+      return `${userName} → ${action}: respondido por ${o.provider}/${o.model} em ${ms}ms${o.truncated ? ", cortado na última frase" : ""}${rev}${fallback}.`;
+    }
+    case "blocked_output":
+      return `${userName} → ${action}: resposta da IA barrada (nível 1, ${o.category})${o.say ? ", frase enviada" : ""}.`;
+    case "review_refused": {
+      const why = { queue_full: "fila cheia", rejected: "rejeitada", expired: "expirou", shutdown: "bot encerrado", approved: "" }[o.decision];
+      return `${userName} → ${action}: resposta não enviada (${o.category}, ${why})${o.say ? ", recusa enviada" : ""}.`;
     }
     case "safety":
       return `${userName} → ${action}: ${o.provider} recusou por segurança (resposta barrada${o.say ? ", frase enviada" : ""}).`;
@@ -150,6 +163,7 @@ export function connectChat({ provider, channel, botUsername, pipeline, buffer, 
     const userId = msg.userInfo.userId;
     const toBuffer = (): void => {
       if (optout.has(userId)) return;
+      if (pipeline.hasLevel1(text)) return; // o resumo nunca cita conteúdo do nível 1
       const replyTo = msg.isReply && msg.parentMessageUserName ? { userName: msg.parentMessageUserName, text: msg.parentMessageText ?? "" } : undefined;
       const emoteRanges = [...msg.emoteOffsets.values()].flat();
       buffer.add({ userId, userName: info.userName.toLowerCase(), text, emoteRanges, ...(replyTo ? { replyTo } : {}) }, Date.now());
@@ -168,15 +182,33 @@ export function connectChat({ provider, channel, botUsername, pipeline, buffer, 
     if (line) log.info(line);
     if ("say" in d && d.say) send(ch, d.say);
 
-    if (d.kind === "accepted") {
+    const fail = (e: unknown): void => log.erro(`Erro ao responder: ${e instanceof Error ? e.message : String(e)}`);
+    const answer = (a: AcceptedDecision): void => {
       const t0 = Date.now();
       pipeline
-        .respond(m, d, Date.now)
+        .respond(m, a, Date.now)
         .then((o) => {
-          log.info(describeOutcome(c.userName, d.action, o, Date.now() - t0));
+          log.info(describeOutcome(c.userName, a.action, o, Date.now() - t0));
           if (o.say) send(ch, o.say);
         })
-        .catch((e: unknown) => log.erro(`Erro ao responder: ${e instanceof Error ? e.message : String(e)}`));
+        .catch(fail);
+    };
+
+    if (d.kind === "accepted") answer(d);
+    if (d.kind === "held" && d.review) {
+      pipeline
+        .reviewRequest(m, d, Date.now)
+        .then((r) => {
+          const what = { approved: "aprovado", rejected: "rejeitado", expired: "expirou", shutdown: "bot encerrado" }[r.decision];
+          log.info(`${c.userName} → ${d.action}: pedido segurado ${what}${r.say ? ", recusa enviada" : ""}.`);
+          if (r.say) send(ch, r.say);
+          if (!r.next) return;
+          if (r.next.kind === "accepted") return answer(r.next);
+          const line2 = describeDecision(c.userName, r.next);
+          if (line2) log.info(line2);
+          if ("say" in r.next && r.next.say) send(ch, r.next.say);
+        })
+        .catch(fail);
     }
   });
 

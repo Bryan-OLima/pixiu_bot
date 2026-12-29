@@ -6,7 +6,9 @@ import { ChatBuffer } from "./bot/buffer.js";
 import { connectChat } from "./bot/chat.js";
 import { HelixInfo } from "./bot/helix.js";
 import type { Config } from "./config/types.js";
+import { startConsole } from "./console.js";
 import { ModerationLog } from "./moderation/log.js";
+import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
 import { OptOutStore } from "./bot/optout.js";
 import { Pipeline } from "./bot/pipeline.js";
@@ -16,7 +18,7 @@ import { logger } from "./logger.js";
 import { paths } from "./paths.js";
 
 /** Marco atual do projeto: define quais variáveis do .env são obrigatórias. */
-const MILESTONE = 3;
+const MILESTONE = 4;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
 const EXIT_CONFIG_ERROR = 2;
 /** Fecha a conexão com o chat no encerramento (troca quando o chat conecta). */
@@ -63,7 +65,20 @@ async function main(): Promise<void> {
   const oldMod = moderation.cleanup(cfg.settings.retention.moderationDays);
   if (oldMod > 0) logger.info(`${oldMod} registro(s) de moderação antigo(s) apagado(s).`);
 
+  // Fila de aprovação: até a página /alerts (marco 5), decide-se pelos comandos do terminal.
+  const queue = new ReviewQueue(
+    moderation,
+    () => store.config.settings.queue,
+    (event, item, decision) => {
+      if (event === "added") logger.aviso(`Fila: item ${item.n} aguardando (${item.kind === "request" ? "pedido" : "resposta"}, ${item.category}). Digite "fila" para ver, "aprovar ${item.n}" ou "rejeitar ${item.n}".`);
+      else if (decision === "expired") logger.info(`Fila: item ${item.n} expirou.`);
+    },
+  );
+  startConsole(queue);
+
   const stop = (): void => {
+    const left = queue.shutdown();
+    if (left > 0) logger.info(`${left} item(ns) da fila marcado(s) como expirado(s), sem mensagem no chat.`);
     stopChat();
     session.close();
     store.close();
@@ -104,7 +119,7 @@ async function main(): Promise<void> {
   helix.start(() => store.config.settings.helix.pollIntervalMin);
 
   // O pipeline lê store.config a cada mensagem: alterações em config/ valem na hora.
-  const pipeline = new Pipeline({ getConfig: () => store.config, optout, buffer, router, getStream: () => helix.current });
+  const pipeline = new Pipeline({ getConfig: () => store.config, optout, buffer, router, getStream: () => helix.current, moderation, queue });
   const chat = connectChat({ provider, channel: env.twitchChannel, botUsername: cfg.settings.twitch.botUsername, pipeline, buffer, optout, log: logger });
   stopChat = () => {
     helix.stop();
