@@ -1,6 +1,6 @@
 {
   "resumo": {
-    "keywords": ["resuma", "resumo", "resumir"],
+    "keywords": ["resuma", "resumo", "resumir", "resume", "resumao"],
     "cooldownMs": 45000,
     "maxTokens": 150,
     "historySize": 25,
@@ -33,7 +33,7 @@
     "systemPrompt": "Sugira uma enquete divertida (uma pergunta e de 2 a 4 opções) sobre o assunto do chat abaixo."
   },
   "explica": {
-    "keywords": ["explica", "explique"],
+    "keywords": ["explica", "explique", "explicar", "explicacao"],
     "cooldownMs": 20000,
     "maxTokens": 120,
     "historySize": 0,

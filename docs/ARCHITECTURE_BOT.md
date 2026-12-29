@@ -108,7 +108,7 @@ Papéis válidos (lista única em todos os documentos): `todos`, `inscritos`, `v
 * **Palavra-chave:** procurada nas primeiras **5 palavras** após a marcação (janela configurável, padrão 5). Se houver duas ou mais, vale a primeira que aparecer. Texto normalizado (minúsculas, sem acentos).
 * **Fallback:** sem palavra-chave, mas com `?` → pergunta. Sem `?` → ignora, sem gastar API.
 * **Dicionário (arquivo de configuração):**
-  * Sinônimos por ação: `resumo`/`resuma`/`resumir`, `vibe`/`clima`, `explica`/`explique`.
+  * Sinônimos por ação: `resumo`/`resuma`/`resumir`/`resume`/`resumao`, `vibe`/`clima`, `explica`/`explique`/`explicar`/`explicacao` (`resume`, `resumao`, `explicar` e `explicacao` entraram em 29/12/2026, decisão do streamer; como acentos são ignorados, `resumão`, `explicação`, `explicacão` e `explicaçao` também valem).
   * Tags por persona: palavras que escolhem a persona (ex.: `raiva`, `sarcastico`). Ver [PERSONAS_BOT.md](PERSONAS_BOT.md).
   * Não há dicionário de palavras de enchimento: a janela de busca já cobre frases naturais.
 * **Persona por mensagem:** a tag só vale se as **últimas palavras** da mensagem forem `com`/`como` + tag, ignorando a pontuação final (`@Pixiu_bot explica o que é parry como narrador?`). Fora do fim, não vale (`explica como rpg funciona?` não ativa persona). **Exceção:** o nome próprio da persona (`Ironildo`, `Bardin`, `Ranzildo`) vale em qualquer posição, sem `com`/`como`. Sem custo de API. Sem persona na frase, usa a persona padrão. O pedido de persona é retirado do texto enviado à IA; a persona entra pelo `systemPrompt`. Detalhes e decisões em [PERSONAS_BOT.md](PERSONAS_BOT.md), "Escolha da persona".

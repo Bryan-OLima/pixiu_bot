@@ -43,9 +43,9 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 
 | Ação | Palavras-chave (exemplos) | Função | Buffer Lido |
 | :--- | :--- | :--- | :--- |
-| **Resumo** | `resuma`, `resumo`, `resumir` | Resume as principais dúvidas, assuntos e piadas recentes do chat em 2 frases divertidas. | Últimas 25 msgs |
+| **Resumo** | `resuma`, `resumo`, `resumir`, `resume`, `resumao` | Resume as principais dúvidas, assuntos e piadas recentes do chat em 2 frases divertidas. | Últimas 25 msgs |
 | **Vibe** | `vibe`, `clima` | Analisa a "temperatura" da live (ex.: *"Chat 80% rindo da morte e 20% pedindo pra você usar cura"*). | Últimas 20 msgs (até 2.500 caracteres) |
-| **Explica** | `explica`, `explique` | Explica gírias, mecânicas de jogo ou conceitos de programação/RPG de forma direta e sem spoiler. | Nenhum |
+| **Explica** | `explica`, `explique`, `explicar`, `explicacao` | Explica gírias, mecânicas de jogo ou conceitos de programação/RPG de forma direta e sem spoiler. | Nenhum |
 | **Pergunta** | *(fallback com `?`)* | Responde usando a persona escolhida (a pedida na mensagem ou a padrão). | Nenhum |
 | **Enquete** | `enquete`, `votacao`, `poll` | Sugere uma enquete divertida (pergunta e 2 a 4 opções) baseada no assunto atual do chat. O bot só escreve a sugestão no chat; ele não cria a enquete na Twitch. | Últimas 20 msgs (até 2.500 caracteres) |
 

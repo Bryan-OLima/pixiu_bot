@@ -109,3 +109,14 @@ describe("corte do pedido", () => {
     if (r.kind === "request") expect(r.request.length).toBe(200);
   });
 });
+
+describe("variações das palavras-chave", () => {
+  it("resume, resumão, explicar e explicação (com ou sem acento)", () => {
+    expect(run("@pixiu_bot resume o chat ai")).toMatchObject({ action: "resumo" });
+    expect(run("@pixiu_bot manda um resumão")).toMatchObject({ action: "resumo" });
+    expect(run("@pixiu_bot pode explicar isso")).toMatchObject({ action: "explica" });
+    for (const v of ["explicação", "explicacão", "explicaçao", "explicacao"]) {
+      expect(run(`@pixiu_bot uma ${v} do parry`)).toMatchObject({ action: "explica" });
+    }
+  });
+});
