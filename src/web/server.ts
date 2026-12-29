@@ -129,6 +129,42 @@ export function createApp(d: ServerDeps): express.Express {
     res.json({ ...d.getStatus(), serverNow: new Date(now()).toISOString() });
   });
 
+  // Tempo real do cabeçalho: avisa na hora quando um chip ou o número de alertas muda.
+  // Confere a cada segundo, só enquanto houver página aberta. O /api/status de 5 s fica como reserva.
+  const streams = new Set<Response>();
+  let lastKey = "";
+  let watcher: NodeJS.Timeout | null = null;
+  const statusEvent = (): string => `event: status\ndata: ${JSON.stringify({ ...d.getStatus(), serverNow: new Date(now()).toISOString() })}\n\n`;
+  const tick = (): void => {
+    const s = d.getStatus();
+    const key = JSON.stringify([s.chips, s.alertsPending]);
+    if (key === lastKey) return;
+    lastKey = key;
+    const msg = statusEvent();
+    for (const c of streams) c.write(msg);
+  };
+  let pings = 0;
+  api.get("/status/stream", (req, res) => {
+    res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store", Connection: "keep-alive" });
+    res.write(statusEvent());
+    streams.add(res);
+    if (!watcher) {
+      lastKey = JSON.stringify([d.getStatus().chips, d.getStatus().alertsPending]);
+      watcher = setInterval(() => {
+        tick();
+        if (++pings % 20 === 0) for (const c of streams) c.write("event: ping\ndata: {}\n\n");
+      }, 1000);
+      watcher.unref();
+    }
+    req.on("close", () => {
+      streams.delete(res);
+      if (streams.size === 0 && watcher) {
+        clearInterval(watcher);
+        watcher = null;
+      }
+    });
+  });
+
   api.post("/shutdown", (_req, res) => {
     d.sessions.delete(res.locals.sessionId as string, now());
     res.json({ ok: true });

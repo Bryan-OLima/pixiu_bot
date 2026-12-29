@@ -63,6 +63,9 @@ Alimenta o cabeçalho (todas as telas).
 * `chips` (marco 6, 29/12/2026): `state` é `ok`, `warn` ou `down`; `label` vai no lugar do "OK" (`OK`, `caiu`, `429`, `timeout`, `erro`, `vazia`, `cota`); `detail` é o motivo para o hover. Regras em [FRONTEND_BOT.md](FRONTEND_BOT.md), seção 3.1. Os provedores seguem os `id` do `limits.json`.
 * `alertsPending` é o número da aba "Alertas (n)": itens aguardando decisão na fila de aprovação.
 
+### `GET /api/status/stream` (SSE)
+Tempo real do cabeçalho (marco 6, 29/12/2026): ao abrir, manda um evento `status` com o mesmo conteúdo do `/api/status`; depois, um novo `status` sempre que um chip ou o `alertsPending` muda (o servidor confere a cada segundo, só enquanto houver página aberta), e `ping` a cada 20 s. As páginas continuam consultando o `/api/status` a cada 5 s, como reserva.
+
 ### `GET /api/sessions`
 Lista as sessões (um arquivo por execução em `data/stats/`), da mais nova para a mais antiga.
 ```json
@@ -138,7 +141,7 @@ Lista na ordem do `limits.json` (marco 6, 29/12/2026; antes, chaves fixas e `lab
 `resetsAt`: a próxima meia-noite no fuso do provedor (Gemini); `null` na janela deslizante de 24 h (Groq).
 
 ### Atualização
-O front consulta `/api/status`, `/api/stats` e `/api/quota` a cada **5 segundos** enquanto a aba estiver visível. Sem SSE na dashboard.
+O front consulta `/api/status`, `/api/stats` e `/api/quota` a cada **5 segundos** enquanto a aba estiver visível. O cabeçalho também recebe `/api/status/stream`, para os chips mudarem na hora; os cartões seguem só na consulta de 5 s.
 
 ## 5. Alertas
 
@@ -239,6 +242,7 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | POST | `/api/login` | Login | Não |
 | GET | `/api/session` | Todas | Sim |
 | GET | `/api/status` | Todas | Sim |
+| GET | `/api/status/stream` | Todas (cabeçalho, SSE) | Sim |
 | GET | `/api/sessions` | Dashboard | Sim |
 | GET | `/api/stats` | Dashboard | Sim |
 | GET | `/api/quota` | Dashboard | Sim |

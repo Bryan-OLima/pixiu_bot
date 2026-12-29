@@ -144,3 +144,29 @@ describe("parseCookies", () => {
     expect(parseCookies("a=1; pixiu_session=abc")).toEqual({ a: "1", pixiu_session: "abc" });
   });
 });
+
+describe("GET /api/status/stream", () => {
+  it("manda o status ao abrir e de novo quando um chip muda", async () => {
+    let state: "ok" | "warn" = "ok";
+    const s = await boot({
+      getStatus: () => ({ bot: "b", channel: "c", uptimeSec: 1, url: null, chips: { gemini: { state, label: state === "ok" ? "OK" : "timeout", detail: null } }, alertsPending: 0, currentSession: "s" }),
+    });
+    expect((await s.get("/api/status/stream")).status).toBe(401);
+    const cookie = await s.login();
+    const ctrl = new AbortController();
+    const res = await fetch(`${s.base}/api/status/stream`, { headers: { cookie }, signal: ctrl.signal });
+    const reader = res.body!.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    const next = async (): Promise<{ chips: Record<string, { state: string; label: string }> }> => {
+      while (!buf.includes("\n\n")) buf += dec.decode((await reader.read()).value);
+      const [chunk, ...rest] = buf.split("\n\n");
+      buf = rest.join("\n\n");
+      return JSON.parse(chunk!.split("\n").find((l) => l.startsWith("data: "))!.slice(6));
+    };
+    expect((await next()).chips.gemini).toMatchObject({ state: "ok", label: "OK" });
+    state = "warn";
+    expect((await next()).chips.gemini).toMatchObject({ state: "warn", label: "timeout" });
+    ctrl.abort();
+  });
+});

@@ -47,11 +47,8 @@ function fmtSession(id) {
   return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : id;
 }
 
-/** Preenche o cabeçalho com /api/status. Devolve o status (ou null). */
-async function refreshHeader() {
-  const r = await api("/api/status");
-  if (!r.ok) return null;
-  const s = r.body;
+/** Preenche o cabeçalho com o status (de /api/status ou do tempo real). */
+function renderHeader(s) {
   const chips = [`<span class="chip">Canal: ${esc(s.channel)}</span>`];
   // Conexões: verde (ok), amarelo (falhou) e vermelho (pausa, cota ou queda), com o motivo no lugar do "OK".
   for (const [k, v] of Object.entries(s.chips)) {
@@ -66,6 +63,12 @@ async function refreshHeader() {
   const sl = $("#sessionLabel");
   if (sl && s.currentSession) sl.textContent = fmtSession(s.currentSession);
   return s;
+}
+
+/** Consulta /api/status (reserva do tempo real). Devolve o status (ou null). */
+async function refreshHeader() {
+  const r = await api("/api/status");
+  return r.ok ? renderHeader(r.body) : null;
 }
 
 /** Modal genérico: fecha com clique fora, Esc e botão da barra. */
@@ -115,6 +118,9 @@ function initHeader() {
   const b = $("#shutdownBtn");
   if (b) b.addEventListener("click", confirmShutdown);
   refreshHeader().catch(() => {});
+  // Tempo real: o servidor avisa na hora quando um chip ou o número de alertas muda.
+  const es = new EventSource("/api/status/stream");
+  es.addEventListener("status", (e) => renderHeader(JSON.parse(e.data)));
   setInterval(() => {
     if (!document.hidden) refreshHeader().catch(() => {});
   }, 5000);
