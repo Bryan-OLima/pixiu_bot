@@ -34,7 +34,7 @@ Decisões técnicas firmes do bot. Ideias e alternativas ficam em [SUGGESTIONS_B
 | **Teste** | Acabou a pausa: o próximo pedido tenta o provedor. Deu certo → normal. Falhou → nova pausa |
 
 * **Gatilhos:** `429` → pausa pelo tempo informado pelo provedor (`retry-after`, quando existe) ou **2 minutos**; **3 falhas seguidas** (timeout ou erro) → pausa de **2 minutos**.
-* **Vale para os dois provedores.** Gemini em pausa → direto à Groq. Groq em pausa → só o Gemini, sem fallback. **Os dois em pausa** → frase de falha (coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md)) **na hora**, sem a espera de ~8s.
+* **Vale para os dois provedores.** Gemini em pausa → direto à Groq. Groq em pausa → só o Gemini, sem fallback. **Os dois em pausa** → frase de falha (coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md)) **na hora**, sem a espera de até ~12s.
 * **Não é a cota diária:** a pausa cobre falhas momentâneas (minutos). Cota do dia esgotada é tratada pelo orçamento diário (seção 8).
 * Tempos e número de falhas configuráveis por provedor. Fica em memória: reiniciar o bot volta tudo ao estado normal.
 
@@ -154,10 +154,10 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 * Um pedido precisa passar pelas três camadas de cooldown.
 * **Regras dos cooldowns** (decisão do streamer, 28/12/2026):
   * **Só o pedido que passa pelas três camadas inicia os cooldowns.** Pedido barrado (em qualquer camada) não inicia nem estende nada.
-  * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~8s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 9) também já consumiu o cooldown.
+  * **Reserva no início:** os cooldowns são marcados quando o pedido passa a etapa 6 do fluxo ([SPECS_BOT.md](SPECS_BOT.md), "Fluxo Técnico"), **antes** de chamar a IA. Assim, dois pedidos que chegam durante a espera da API (até ~12s) não furam o limite. Se a chamada falhar, o cooldown **continua valendo** (evita loop de pedidos com provedor fora do ar). Pedido segurado em `ofensas` (etapa 9) também já consumiu o cooldown.
   * **Broadcaster:** isento do cooldown individual e do por ação, mas **conta no global** (que protege o TPM da Groq).
   * **Mods:** sem isenção.
-* **Timeout das APIs:** 4s no Gemini e, se falhar, 4s na Groq. Pior caso ~8s. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md).
+* **Timeout das APIs:** 8s no Gemini e, se falhar, 4s na Groq. Pior caso ~12s. Subido de 4s para 8s em 29/12/2026 (decisão do streamer): medido no marco 4, a primeira chamada ao Gemini depois de um tempo parado levou 7,5s e as seguintes ~0,6s; com 4s, a primeira de cada live caía na Groq, que tem cota menor. Cada falha (`timeout`, `429`, erro) é registrada nas estatísticas. Se os dois falharem, vai a mensagem de falha da coleção 2b de [MESSAGES_BOT.md](MESSAGES_BOT.md).
 * **Respostas problemáticas** (decisão do streamer, 28/12/2026):
 
 | Situação | O que o bot faz |
