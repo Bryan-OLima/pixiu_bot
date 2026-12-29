@@ -235,7 +235,7 @@ Conteúdo do `settings.json`:
 
 ## 13. Login e Sessão
 * **Senha única** do streamer, sem usuários. Acesso apenas na rede local, via HTTP. Limitação aceita: a senha trafega sem criptografia pelo Wi-Fi de casa (risco baixo em rede doméstica).
-* **Verificação:** `scrypt` (módulo nativo do Node) contra o hash em `DASHBOARD_PASSWORD_HASH` no `.env`. Sem hash configurado, **o servidor não sobe**; não existe senha padrão.
+* **Verificação:** `scrypt` (módulo nativo do Node) contra o hash em `DASHBOARD_PASSWORD_HASH` no `.env`. Sem hash configurado, **o servidor não sobe**; não existe senha padrão. Formato do hash (marco 5, 29/12/2026): `scrypt:N:r:p:sal:hash` (base64), sem `$`. Senha com no mínimo 8 caracteres, digitada duas vezes.
 * **Sessão:** identificador aleatório em cookie `HttpOnly` e `SameSite=Strict`. Guardada em `data/auth/sessions.json` (só o hash do identificador), então sobrevive ao reinício do bot. Duração de **30 dias**, renovada a cada uso.
 * **Tentativas erradas:** no máximo 5 por IP a cada 15 minutos, com bloqueio temporário e registro no log.
 * **Recuperação de senha:** só local, no PC. `npm run set-password` pede a nova senha (entrada oculta), grava o novo hash no `.env` e apaga `sessions.json`, o que desloga todos os aparelhos. Serve também para definir a senha inicial. Não há recuperação remota nem por e-mail.
