@@ -66,6 +66,8 @@ export interface BlocklistCategory {
   permitidos?: string[];
 }
 export interface Blocklist {
+  /** Palavras legítimas que contêm um termo bloqueado (vale para todas as categorias). */
+  permitidos?: string[];
   nivel1: Record<string, BlocklistCategory>;
   nivel2: Record<string, BlocklistCategory>;
 }

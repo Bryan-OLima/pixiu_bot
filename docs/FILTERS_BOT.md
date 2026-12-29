@@ -65,6 +65,12 @@ O **mesmo procedimento** vale para o pedido ao bot (entrada) e para a resposta d
 * **Prefixo `@usuario`** (estilo `mention`): o filtro roda só sobre o texto gerado pela IA; o `@usuario` é acrescentado **depois**. Um nome como `merdinha123` não manda a resposta para a fila.
 * **Nomes citados no texto** (ex.: num resumo): antes de filtrar, os nomes de usuário que aparecem no buffer ou no pedido são **mascarados** (substituídos por um marcador neutro só para a verificação). A IA continua podendo citar quem disse o quê; o texto enviado ao chat é o original.
 
+**Como ficou no código** (marco 4, 29/12/2026, `src/filter/filter.ts`):
+* Na cópia normalizada, toda pontuação (inclusive o hífen) vira espaço e espaços seguidos viram um. Por isso `foda-se` na lista bate com "foda se", "foda-se" e "foda... se".
+* `permitidos` existe no topo do arquivo (vale para todas as categorias) e dentro de cada categoria. As palavras permitidas saem da cópia normalizada antes da busca.
+* No nível 2, se o texto tiver termos dos dois grupos, vale o que **segura** (`ofensas`).
+* O marcador neutro dos nomes mascarados é `usuario`. Os testes usam uma lista falsa de palavras neutras; nenhum termo real é escrito em teste.
+
 **Na saída**, depois da verificação:
 1. **Truncamento** em 500 caracteres (limite da Twitch).
 2. **Resultado:** nível 1 → barrada (coleção 3); nível 2 (os dois grupos) → fila de aprovação; nenhum → enviada.
