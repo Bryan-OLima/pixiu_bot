@@ -50,7 +50,7 @@
   * Clonar no PC **fora da pasta do código** (ex.: uma pasta `pixiu_reports` ao lado de `Bot/`).
   * Pôr o caminho do clone em `REPORTS_REPO_PATH` no `.env`. O envio usa o login do git que já está no PC; nenhum token vai para o `.env`.
   * Detalhes em `STATS_BOT.md`, seção 3.1.
-- [ ] **8. Escolher a senha da dashboard** quando o código existir (a IA explica como gerar o hash).
+- [x] **8. Escolher a senha da dashboard** quando o código existir (a IA explica como gerar o hash).
 - [x] **9. Comentar a observação sobre o uso dos prompts para treino pelos provedores.** Feito: o streamer assina o Google AI Pro. Ver `ARCHITECTURE_BOT.md`, seção 3.
 
 ---
