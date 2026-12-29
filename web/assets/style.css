@@ -279,3 +279,15 @@ ol.top .pos { color: var(--amber); min-width: 22px; }
 /* Bolinha de "ao vivo" no título da fila (alerts) */
 .live { color: var(--green); }
 .live.off { color: var(--red); }
+
+/* Enviar relatório: enviando, sucesso e erro (design/states.png, linha de baixo) */
+#reportBtn .pbar { display: block; height: 5px; margin-top: 5px; background: #3b2a1c; overflow: hidden; }
+#reportBtn .pbar i { display: block; height: 100%; width: 40%; background: repeating-linear-gradient(90deg, var(--amber) 0 4px, transparent 4px 6px); animation: pbar 1.2s steps(10) infinite; }
+@keyframes pbar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.report-msg { --s: 2px; --bw: 1px; position: relative; isolation: isolate; display: inline-block; padding: 4px 8px; font-size: 11px; line-height: 1.3; align-self: center; }
+.report-msg.ok { --bc: #2f4a2a; background: var(--bc); color: #9fe39f; }
+.report-msg.err { --bc: #5e2620; background: var(--bc); color: #ffb3a8; }
+.report-msg::after { content: ""; position: absolute; inset: var(--bw); z-index: -1; pointer-events: none; }
+.report-msg.ok::after { background: #1d2e1a; }
+.report-msg.err::after { background: #33150f; }
+.report-detail { margin: 8px 0 0 auto; width: fit-content; max-width: 100%; border: 1px solid #5e2620; background: #2a1210; color: #ffb3a8; padding: 6px 10px; font-size: 12px; }

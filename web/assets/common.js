@@ -60,6 +60,7 @@ function renderHeader(s) {
   const c = $("#chips");
   if (c) c.innerHTML = chips.join("");
   for (const el of document.querySelectorAll("[data-alerts-count]")) el.textContent = String(s.alertsPending);
+  renderReport(s.report);
   const sl = $("#sessionLabel");
   if (sl && s.currentSession) sl.textContent = fmtSession(s.currentSession);
   return s;
@@ -113,7 +114,56 @@ function confirmShutdown() {
   );
 }
 
+// ---------- Enviar relatório (FRONTEND_BOT.md, seção 3.4.1) ----------
+let reportSending = false;
+
+/** Botão ativo só com o repositório configurado; sem ele, desativado com o aviso no hover. */
+function renderReport(r) {
+  const b = $("#reportBtn");
+  if (!b || reportSending || !r) return;
+  b.disabled = !r.configured || r.busy;
+  b.title = r.configured ? "Envia data/stats/ para o repositório privado de relatórios" : r.reason || "repositório de relatórios não configurado";
+}
+
+function showReport(kind, text, detail) {
+  const m = $("#reportMsg");
+  m.className = `report-msg ${kind}`;
+  m.innerHTML = text;
+  const d = $("#reportDetail");
+  d.classList.toggle("hidden", !detail);
+  d.textContent = detail || "";
+}
+
+async function sendReport() {
+  const b = $("#reportBtn");
+  reportSending = true;
+  b.disabled = true;
+  b.innerHTML = 'Enviando...<span class="pbar"><i></i></span>';
+  $("#reportMsg").classList.add("hidden");
+  $("#reportDetail").classList.add("hidden");
+  try {
+    const r = await api("/api/report", { method: "POST", body: "{}" });
+    if (r.ok) {
+      const at = new Date(r.body.sentAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      showReport("ok", `Relatório enviado<br>às ${at}`, null);
+    } else if (r.status === 409) {
+      showReport("err", "Já há um envio<br>em andamento.", null);
+    } else {
+      showReport("err", "Falha ao enviar.<br>Veja o terminal do bot.", (r.body && r.body.detail) || "erro desconhecido");
+    }
+  } catch {
+    showReport("err", "Falha ao enviar.<br>Veja o terminal do bot.", "sem conexão com o bot");
+  } finally {
+    reportSending = false;
+    b.textContent = "Enviar relatório";
+    b.disabled = false;
+    refreshHeader().catch(() => {});
+  }
+}
+
 function initHeader() {
+  const rb = $("#reportBtn");
+  if (rb) rb.addEventListener("click", sendReport);
   for (const el of document.querySelectorAll(".avatar")) avatar(el);
   const b = $("#shutdownBtn");
   if (b) b.addEventListener("click", confirmShutdown);

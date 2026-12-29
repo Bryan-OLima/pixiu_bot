@@ -18,11 +18,13 @@
             <div class="chips wide" id="chips"></div>
           </div>
           <div class="actions">
-            <button class="btn btn-outline" disabled title="Chega no marco 7">Enviar relatório</button>
+            <button class="btn btn-outline" id="reportBtn" disabled>Enviar relatório</button>
+            <span class="report-msg hidden" id="reportMsg"></span>
             <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
           </div>
           <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
         </div>
+        <div class="report-detail hidden" id="reportDetail"></div>
         <div class="navrow">
           <nav class="tabs wide">
             <a class="tab" href="/">[ DASHBOARD ]</a>

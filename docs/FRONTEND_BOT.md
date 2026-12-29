@@ -40,7 +40,7 @@ Contexto: [STATS_BOT.md](STATS_BOT.md) (dados), [MODERATION_BOT.md](MODERATION_B
 * `Uptime` conta desde que o processo do bot subiu: depois de uma queda, volta a zero mesmo que a sessão continue.
 * Botões: **Enviar relatório** (a função depende do ambiente de produção, ver [TECH_STACK_BOT.md](TECH_STACK_BOT.md)) e **Encerrar bot**, que abre um **modal de confirmação** dizendo que o bot vai gravar tudo e fechar sem reiniciar.
 * Abas: **Dashboard** e **Alertas (n)**, onde `n` é o número de itens pendentes. A aba Alertas é um link para a rota `/alerts`. Não há aba de Permissões (a edição de permissões está no [ROADMAP_BOT.md](ROADMAP_BOT.md)).
-* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Na dashboard, o seletor troca a sessão dos cartões "SESSÃO" (os "HOJE" não mudam); no `/alerts` ele só mostra a atual. O botão "Enviar relatório" aparece desativado até o marco 7.
+* **Seletor de sessão:** lista as sessões de `data/stats/` (um arquivo por execução do bot), com a atual marcada como "(Atual)". Os cartões de escopo "sessão" mostram a sessão escolhida. Na dashboard, o seletor troca a sessão dos cartões "SESSÃO" (os "HOJE" não mudam); no `/alerts` ele só mostra a atual. O botão "Enviar relatório" fica ativo quando o repositório de relatórios está configurado; sem ele, aparece desativado e o aviso ("repositório de relatórios não configurado") aparece ao passar o mouse.
 
 ### 3.2 Cartões
 Cada cartão tem uma etiqueta de escopo: `SESSÃO` (sessão escolhida) ou `HOJE` (dia de cota do provedor).
@@ -87,7 +87,7 @@ Os cartões se atualizam sozinhos. Sugestão: consulta à API a cada 5 segundos 
 Imagem: [design/states.png](../design/states.png), linha de baixo.
 * **Enviando:** botão desabilitado com o texto "Enviando..." e barrinha pixelada animada.
 * **Sucesso:** botão volta ao normal e aparece a etiqueta verde "Relatório enviado às HH:MM".
-* **Erro:** etiqueta vermelha "Falha ao enviar. Veja o terminal do bot." e, abaixo, uma caixa com o motivo curto. O texto de exemplo da imagem ("git push recusado...") é só ilustração; as mensagens reais dependem das dependências do botão, definidas no ambiente de produção.
+* **Erro:** etiqueta vermelha "Falha ao enviar. Veja o terminal do bot." e, abaixo, uma caixa com o motivo curto (lista em [STATS_BOT.md](STATS_BOT.md), seção 3.1). O texto de exemplo da imagem ("git push recusado...") é só ilustração; as mensagens reais dependem das dependências do botão, definidas no ambiente de produção.
 
 ### 3.5 Modal "Encerrar bot"
 Imagem: [design/states.png](../design/states.png), canto inferior esquerdo. Texto na imagem: "O bot vai gravar tudo e fechar. Ele NÃO reinicia sozinho. Para voltar, será preciso iniciá-lo no PC."
