@@ -165,6 +165,7 @@ Estado inicial da página. Escopo: **sessão atual** (não aceita `session`).
 }
 ```
 * `id`: UUID v4, o mesmo do registro de moderação ([MODERATION_BOT.md](MODERATION_BOT.md), seção 5).
+* `category` também vem nos itens de `pending` (marco 5, 29/12/2026), para o cartão mostrar o tipo.
 * `direction`: `input` (ENTRADA) ou `output` (SAÍDA). Na fila: `output` é resposta da IA com termo do nível 2; `input` é pedido com termo de `ofensas`, segurado antes da API (nesse caso `response` é `null` e o destaque fica em `request`).
 * `flagged` lista os termos que causaram o item, para o destaque em âmbar.
 * `request` e `response` usam os mesmos nomes do registro de moderação. `category` é a **chave da categoria no `config/blocklist.json`** ([FILTERS_BOT.md](FILTERS_BOT.md)), a mesma gravada no registro de moderação: `racismo`, `homofobia`, `ameacas`, `dadosPessoais`, etc. O front traduz para o rótulo exibido (`ameaça`, `dado pessoal`, ...).
@@ -256,8 +257,8 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | 500 | `internal_error` | Erro inesperado |
 
 ## 9. Em aberto
-* **Horário de reinício das cotas** (`resetsAt`): depende do estudo dos provedores. Também define a estrutura final de `config/limits.json`.
-* **Envio do relatório:** síncrono ou em segundo plano, e as mensagens reais de erro, dependem do ambiente de produção.
+* ~~**Horário de reinício das cotas** (`resetsAt`).~~ Resolvido no marco 3 ([ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seções 3.1 e 8): o Gemini zera à meia-noite do Pacífico (`resetsAt` = esse horário); a Groq usa janela deslizante de 24 h, sem horário fixo (`resetsAt: null`). O `limits.json` já tem a estrutura final.
+* ~~**Envio do relatório:** síncrono ou em segundo plano.~~ Síncrono, decidido em 28/12/2026 (seção 6). As mensagens reais de erro ainda dependem do ambiente de produção.
 * **APK futuro:** o login devolveria um token (por exemplo, quando o pedido traz `X-Client: app`). O `EventSource` do navegador não envia cabeçalho `Authorization`; o APK teria de ler o SSE por outro meio ou receber o token por parâmetro. Decidir quando o APK entrar.
 * **Ranking de todas as sessões** (além do da sessão escolhida): fora do MVP; se entrar, vira um parâmetro `session=all` em `/api/stats`.
 * **Edição de permissões** pelo painel: fora do MVP ([ROADMAP_BOT.md](ROADMAP_BOT.md)); exigirá rotas novas (`GET`/`PUT /api/permissions`).

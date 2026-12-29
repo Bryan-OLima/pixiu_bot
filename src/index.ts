@@ -11,6 +11,7 @@ import { ModerationLog } from "./moderation/log.js";
 import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
 import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
+import { AlertsHub } from "./web/alerts.js";
 import { createApp, privateIPv4s, startServer } from "./web/server.js";
 import { OptOutStore } from "./bot/optout.js";
 import { Pipeline } from "./bot/pipeline.js";
@@ -75,7 +76,7 @@ async function main(): Promise<void> {
     moderation,
     () => store.config.settings.queue,
     (event, item, decision) => {
-      if (event === "added") logger.aviso(`Fila: item ${item.n} aguardando (${item.kind === "request" ? "pedido" : "resposta"}, ${item.category}). Digite "fila" para ver, "aprovar ${item.n}" ou "rejeitar ${item.n}".`);
+      if (event === "added") logger.aviso(`Fila: item ${item.n} aguardando (${item.kind === "request" ? "pedido" : "resposta"}, ${item.category}). Decida em /alerts ou no terminal ("fila", "aprovar ${item.n}", "rejeitar ${item.n}").`);
       else if (decision === "expired") logger.info(`Fila: item ${item.n} expirou.`);
     },
   );
@@ -134,7 +135,18 @@ async function main(): Promise<void> {
   // Servidor web: dashboard, /alerts e API, na rede local. Sobe depois da autorização da Twitch (que usa a mesma porta).
   const startedAt = Date.now();
   const ips = privateIPv4s();
+  const alerts = new AlertsHub({
+    queue,
+    moderation,
+    getSettings: () => ({
+      queueMax: store.config.settings.queue.maxItems,
+      reviewTimeoutMs: store.config.settings.queue.decisionTimeoutMs,
+      level1SoundMuteMin: store.config.settings.alerts.level1SoundMuteMin,
+    }),
+    log: logger,
+  });
   const app = createApp({
+    extend: (api) => alerts.mount(api),
     webDir: paths.web,
     sessions: new SessionStore(),
     limiter: new LoginLimiter(),
@@ -158,6 +170,7 @@ async function main(): Promise<void> {
     const server = await startServer(app, env.port);
     const closeChat = stopChat;
     stopChat = () => {
+      alerts.close();
       server.close();
       closeChat();
     };

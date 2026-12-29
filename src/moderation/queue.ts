@@ -29,15 +29,35 @@ interface Pending {
   resolve: (d: ReviewDecision) => void;
 }
 
+export type QueueListener = (event: "added" | "decided", item: ReviewItem, decision?: ReviewDecision) => void;
+
 export class ReviewQueue {
   private pending = new Map<number, Pending>();
   private nextN = 1;
+  private listeners: QueueListener[] = [];
 
   constructor(
     private readonly log: ModerationLog,
     private readonly getLimits: () => { maxItems: number; decisionTimeoutMs: number },
-    private readonly onChange: (event: "added" | "decided", item: ReviewItem, decision?: ReviewDecision) => void = () => {},
-  ) {}
+    onChange?: QueueListener,
+  ) {
+    if (onChange) this.listeners.push(onChange);
+  }
+
+  /** Mais um ouvinte (ex.: a página /alerts, em tempo real). */
+  on(listener: QueueListener): void {
+    this.listeners.push(listener);
+  }
+
+  private emit(event: "added" | "decided", item: ReviewItem, decision?: ReviewDecision): void {
+    for (const l of this.listeners) l(event, item, decision);
+  }
+
+  /** Número do item pendente com esse id, ou null. */
+  findN(id: string): number | null {
+    for (const [n, p] of this.pending) if (p.item.id === id) return n;
+    return null;
+  }
 
   private entry(i: ReviewInput) {
     return {
@@ -77,7 +97,7 @@ export class ReviewQueue {
       timer.unref();
       this.pending.set(item.n, { item, timer, resolve });
     });
-    this.onChange("added", item);
+    this.emit("added", item);
     return { item, decision };
   }
 
@@ -90,7 +110,7 @@ export class ReviewQueue {
     const type = decision === "approved" ? "review_approved" : decision === "rejected" ? "review_rejected" : "review_expired";
     this.log.append({ ...this.entry(p.item), id: p.item.id, type }, now);
     p.resolve(decision);
-    this.onChange("decided", p.item, decision);
+    this.emit("decided", p.item, decision);
     return p.item;
   }
 

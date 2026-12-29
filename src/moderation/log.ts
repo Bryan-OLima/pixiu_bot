@@ -40,12 +40,20 @@ const DECISIONS = new Set<ModerationType>(["review_approved", "review_rejected",
 
 export class ModerationLog {
   readonly file: string;
+  /** Linhas da sessão atual em memória (para a página /alerts e a busca por id). */
+  private session: ModerationEntry[];
+  private listeners: ((e: ModerationEntry) => void)[] = [];
 
   constructor(
     sessionId: string,
     private readonly dir = MODERATION_DIR,
   ) {
     this.file = path.join(dir, `${sessionId}.jsonl`);
+    this.session = ModerationLog.read(this.file); // sessão continuada depois de uma queda
+  }
+
+  onAppend(listener: (e: ModerationEntry) => void): void {
+    this.listeners.push(listener);
   }
 
   /** Grava uma linha. Devolve o id (UUID v4, ou o informado, para a decisão de um item da fila). */
@@ -53,7 +61,37 @@ export class ModerationLog {
     const entry: ModerationEntry = { ...e, id: e.id ?? randomUUID(), ts: new Date(now).toISOString() };
     fs.mkdirSync(this.dir, { recursive: true });
     fs.appendFileSync(this.file, `${JSON.stringify(entry)}\n`, "utf8");
+    this.session.push(entry);
+    for (const l of this.listeners) l(entry);
     return entry.id;
+  }
+
+  /** Linhas da sessão atual de certos tipos, as mais recentes primeiro. */
+  recent(types: ModerationType[], limit: number): ModerationEntry[] {
+    const set = new Set(types);
+    return this.session.filter((e) => set.has(e.type)).reverse().slice(0, limit);
+  }
+
+  /** Última linha com esse id: primeiro na sessão atual, depois nos arquivos antigos. */
+  findById(id: string): ModerationEntry | null {
+    const mine = this.session.filter((e) => e.id === id).at(-1);
+    if (mine) return mine;
+    for (const file of this.files()) {
+      if (file === this.file) continue;
+      const found = ModerationLog.read(file).filter((e) => e.id === id).at(-1);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  /** Histórico de um usuário em todos os arquivos (a retenção já limita a 30 dias), mais recente primeiro. Itens da fila aparecem uma vez, com o estado final. */
+  userHistory(user: string): ModerationEntry[] {
+    const u = user.toLowerCase();
+    const byId = new Map<string, ModerationEntry>();
+    for (const file of this.files()) {
+      for (const e of ModerationLog.read(file)) if (e.user.toLowerCase() === u) byId.set(e.id + (e.type === "manual" ? `:${e.ts}` : ""), e);
+    }
+    return [...byId.values()].sort((a, b) => b.ts.localeCompare(a.ts));
   }
 
   private static read(file: string): ModerationEntry[] {
