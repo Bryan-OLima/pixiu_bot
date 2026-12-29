@@ -20,14 +20,19 @@ let audio = null;
 function beep() {
   if (navigator.vibrate) navigator.vibrate(200);
   if (!audio) return;
+  // "Moeda" retrô: duas notas de onda quadrada subindo, a segunda some aos poucos.
+  const t = audio.currentTime;
   const o = audio.createOscillator();
   const g = audio.createGain();
   o.type = "square";
-  o.frequency.value = 880;
-  g.gain.value = 0.08;
+  o.frequency.setValueAtTime(1047, t); // dó
+  o.frequency.setValueAtTime(1568, t + 0.08); // sol
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.setValueAtTime(0.07, t + 0.08);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
   o.connect(g).connect(audio.destination);
-  o.start();
-  o.stop(audio.currentTime + 0.18);
+  o.start(t);
+  o.stop(t + 0.5);
 }
 $("#soundBtn").addEventListener("click", () => {
   audio = new (window.AudioContext || window.webkitAudioContext)();

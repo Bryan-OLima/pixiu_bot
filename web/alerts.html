@@ -7,30 +7,32 @@
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <div class="win">
-    <div class="bar"><span></span><span class="deco"><i></i><i></i><i></i></span></div>
-    <div class="body">
-      <div class="header">
-        <div class="avatar">P</div>
-        <div>
-          <h1>PIXIU_BOT <span class="mobile-only chip">🔔 <span data-alerts-count>0</span></span></h1>
-          <div class="chips wide" id="chips"></div>
+  <header class="top">
+    <div class="win head">
+      <div class="bar"><span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body">
+        <div class="header">
+          <div class="avatar">P</div>
+          <div>
+            <h1>PIXIU_BOT <span class="mobile-only chip">🔔 <span data-alerts-count>0</span></span></h1>
+            <div class="chips wide" id="chips"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline" disabled title="Chega no marco 7">Enviar relatório</button>
+            <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
+          </div>
+          <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
         </div>
-        <div class="actions">
-          <button class="btn btn-outline" disabled title="Chega no marco 7">Enviar relatório</button>
-          <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
+        <div class="navrow">
+          <nav class="tabs wide">
+            <a class="tab" href="/">[ DASHBOARD ]</a>
+            <a class="tab active" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+          </nav>
+          <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
         </div>
-        <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
-      </div>
-      <div class="navrow">
-        <nav class="tabs wide">
-          <a class="tab" href="/">[ DASHBOARD ]</a>
-          <a class="tab active" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
-        </nav>
-        <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
       </div>
     </div>
-  </div>
+  </header>
 
   <div id="conn" class="banner warn dot">Conectando...</div>
   <div id="soundBar" class="banner warn">Som desativado. <button class="btn btn-outline" id="soundBtn">Ativar som</button></div>

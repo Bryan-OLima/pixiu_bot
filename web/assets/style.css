@@ -7,7 +7,7 @@
   --muted: #b89a78;
   --orange: #e8913a;
   --amber: #f2b45a;
-  --border: #d9884a;
+  --border: #ec9a52;
   --red: #d9483b;
   --green: #4caf50;
   --dark: #120c08;
@@ -18,7 +18,7 @@ html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--font);
   color: var(--ink);
-  background: linear-gradient(180deg, #2c2a3a 0, #6b3f33 90px, #b9653a 150px, var(--bg) 152px) no-repeat, var(--bg);
+  background: linear-gradient(180deg, #2c2a3a 0, #6b3f33 90px, #b9653a 150px, var(--border) 150px, var(--border) 153px, var(--bg) 153px) no-repeat, var(--bg);
   font-size: 15px;
 }
 a { color: var(--amber); }
@@ -26,23 +26,29 @@ button { font-family: var(--font); font-size: 15px; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 .hidden { display: none !important; }
 
-/* Cantos em degrau (pixel art): corta um quadrado de --n em cada canto. */
-.win, .card, .banner, .btn, .login .note, .session-sel, .tab, .modal .bar button {
-  --n: 3px;
-  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
-    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%,
-    var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+/* Moldura pixelada: a borda faz a curva em degraus (2 degraus de --s por canto).
+   O elemento pinta a cor da borda (--bc) recortada pela curva de fora; o ::after pinta o
+   miolo (--fill), recuado --bw e recortado pela mesma curva, o que dá a curva de dentro.
+   Todo bloco usa esta moldura: janelas, cartões, faixas, botões, abas, campos e avatar. */
+.win, .card, .banner, .btn, .note, .session-sel, .tab, .field, .avatar, .modal .bar button, .mtabs button, .chip, .tag {
+  --s: 3px; --bw: 3px; --bc: var(--border); --fill: var(--panel);
+  --px: polygon(
+    0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
+    100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%,
+    calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2));
+  position: relative; isolation: isolate;
+  border: 0; background: var(--bc); clip-path: var(--px);
 }
-.card, .banner, .login .note, .session-sel, .tab, .modal .bar button { --n: 2px; }
+.win::after, .card::after, .banner::after, .btn::after, .note::after, .session-sel::after, .tab::after, .field::after, .avatar::after, .modal .bar button::after, .mtabs button::after, .chip::after, .tag::after {
+  content: ""; position: absolute; inset: var(--bw); z-index: -1;
+  background: var(--fill); clip-path: var(--px); pointer-events: none;
+}
+.card, .banner, .note, .session-sel, .tab, .modal .bar button, .mtabs button { --s: 2px; --bw: 2px; }
+.chip, .tag { --s: 1px; --bw: 1px; }
 
-/* Janela com moldura dupla: linha de fora, vão escuro e linha de dentro */
-.win {
-  background: var(--panel);
-  border: 3px solid var(--border);
-  box-shadow: inset 0 0 0 3px var(--dark), inset 0 0 0 5px #a8653a;
-  padding: 3px;
-  margin: 12px;
-}
+/* Janela */
+.win { margin: 12px; padding: var(--bw); }
 .win > .bar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 6px 10px; border-bottom: 3px solid var(--border); font-weight: bold;
@@ -58,58 +64,66 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .deco i:nth-child(3)::before { content: "×"; font-size: 15px; }
 .win > .body { padding: 12px; }
 
-/* Botões: relevo (topo claro, base escura), borda no tom do botão e cantos em degrau */
-.btn { border: 2px solid; padding: 7px 14px; font-weight: bold; box-shadow: inset 0 2px 0 #ffffff40, inset 0 -3px 0 #00000045; }
-.btn:active:not(:disabled) { box-shadow: inset 0 3px 0 #00000045; }
-.btn-primary { background: var(--orange); color: var(--dark); border-color: #f7bf7a; }
-.btn-ok { background: #4e9b3e; color: #fff; border-color: #8fd47c; }
-.btn-danger { background: #cf4536; color: #fff; border-color: #f08a7a; }
-.btn-ghost { background: var(--dark); color: var(--ink); border-color: #d8c3a5; box-shadow: none; }
-.btn-outline { background: var(--dark); color: var(--amber); border-color: var(--amber); box-shadow: none; }
+/* Botões: relevo no miolo (topo claro, base escura) e borda no tom do botão */
+.btn { --s: 2px; --bw: 2px; padding: 9px 16px; font-weight: bold; }
+.btn::after { box-shadow: inset 0 2px 0 #ffffff40, inset 0 -3px 0 #00000045; }
+.btn:active:not(:disabled)::after { box-shadow: inset 0 3px 0 #00000045; }
+.btn-primary { --bc: #f7bf7a; --fill: var(--orange); color: var(--dark); }
+.btn-ok { --bc: #8fd47c; --fill: #4e9b3e; color: #fff; }
+.btn-danger { --bc: #f08a7a; --fill: #cf4536; color: #fff; }
+.btn-ghost { --bc: #d8c3a5; --fill: var(--dark); color: var(--ink); }
+.btn-outline { --bc: var(--amber); --fill: var(--dark); color: var(--amber); }
+.btn-ghost::after, .btn-outline::after { box-shadow: none; }
 .btn:disabled { opacity: 1; filter: saturate(.35) brightness(.6); }
 
-/* Avatar */
-.avatar { width: 64px; height: 64px; border: 3px solid var(--border); background: #5a2a1a; image-rendering: pixelated; object-fit: cover; display: grid; place-items: center; font-size: 32px; font-weight: bold; color: var(--amber); }
+/* Avatar: a foto fica dentro da moldura e segue a mesma curva */
+.avatar { --fill: #5a2a1a; width: 64px; height: 64px; padding: var(--bw); display: grid; place-items: center; font-size: 32px; font-weight: bold; color: var(--amber); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; clip-path: var(--px); }
 
 /* Faixas */
-.banner { border: 2px solid; padding: 8px 12px; margin: 10px 12px; }
-.banner.ok { border-color: var(--green); color: #7fd37f; background: #13240f; }
-.banner.err { border-color: var(--red); color: #ff8b7f; background: #2a1210; }
-.banner.warn { border-color: var(--amber); color: var(--amber); background: #2a2010; }
+.banner { padding: 10px 14px; margin: 10px 12px; }
+.banner.ok { --bc: var(--green); --fill: #13240f; color: #7fd37f; }
+.banner.err { --bc: var(--red); --fill: #2a1210; color: #ff8b7f; }
+.banner.warn { --bc: var(--amber); --fill: #2a2010; color: var(--amber); }
 .dot::before { content: "● "; }
 
 /* Cabeçalho */
 .header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .header h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: 1px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { background: var(--dark); border: 1px solid #4a3424; padding: 2px 8px; font-size: 12px; color: var(--muted); }
+.chip { --bc: #4a3424; --fill: var(--dark); padding: 2px 8px; font-size: 12px; color: var(--muted); }
 .chip.ok::before { content: "● "; color: var(--green); }
 .header .actions { margin-left: auto; display: flex; gap: 10px; }
-.navrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 10px; }
+/* Abas e sessão assentam na borda de baixo da janela do cabeçalho */
+.win.head > .body { padding-bottom: 0; }
+.navrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 10px 0 -3px; }
 .navrow .tabs { margin-top: 0; }
-.session-sel { border: 2px solid var(--border); background: var(--dark); padding: 4px 10px; font-size: 13px; color: var(--muted); }
+.session-sel { --fill: var(--dark); padding: 6px 12px; font-size: 13px; color: var(--muted); }
 .session-sel b { color: var(--ink); font-weight: normal; }
 .session-sel .ok { color: var(--green); }
 .tabs { display: flex; gap: 6px; margin-top: 10px; }
-.tab { padding: 5px 10px; border: 2px solid var(--border); color: var(--amber); text-decoration: none; background: var(--dark); }
-.tab.active { background: var(--orange); color: var(--dark); }
+.tab { --fill: var(--dark); padding: 7px 12px; color: var(--amber); text-decoration: none; }
+.tab.active { --fill: var(--orange); color: var(--dark); }
+
+/* Campo de texto: a moldura fica num span em volta do input */
+.field { --fill: var(--dark); display: block; padding: var(--bw); }
+.field:has(input.bad) { --bc: var(--red); }
+.field input { width: 100%; padding: 10px; background: transparent; color: var(--ink); border: 0; outline: none; font-family: var(--font); font-size: 16px; }
+.note { padding: 10px; font-size: 12px; margin-top: 12px; }
+.note code { color: var(--orange); }
 
 /* Login */
 .login { max-width: 420px; margin: 110px auto 20px; }
 .login .body { text-align: center; }
 .login h2 { margin: 14px 0; }
 .login label { display: block; text-align: left; color: var(--amber); margin-bottom: 4px; }
-.login input { width: 100%; padding: 10px; background: var(--dark); color: var(--ink); border: 3px solid var(--border); font-family: var(--font); font-size: 16px; }
-.login input.bad { border-color: var(--red); }
 .login .err { color: #ff8b7f; text-align: left; margin: 6px 0 0; min-height: 1.2em; }
 .login .btn { width: 100%; margin-top: 12px; padding: 10px; font-size: 18px; }
-.login .note { border: 2px solid var(--border); padding: 8px; font-size: 12px; margin-top: 12px; }
-.login .note code { color: var(--orange); }
-.login .avatar { width: 140px; height: 140px; margin: 0 auto; font-size: 64px; }
+.login .avatar { width: 146px; height: 146px; margin: 0 auto; font-size: 64px; }
 
 /* Alertas */
 .cols { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-.card { border: 2px solid var(--border); background: var(--bg2); padding: 10px; margin-bottom: 10px; }
+.card { --fill: var(--bg2); padding: 10px; margin-bottom: 10px; }
 .card .meta { display: flex; justify-content: space-between; gap: 10px; }
 .card .who { cursor: pointer; color: var(--amber); }
 .card .who:hover { text-decoration: underline; }
@@ -120,8 +134,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .timer.low .fill { background: var(--red); }
 .quote { background: var(--dark); border-left: 3px solid var(--border); padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
 .quote mark { background: none; color: var(--amber); font-weight: bold; }
-.tag { border: 1px solid var(--amber); color: var(--amber); padding: 0 6px; font-size: 12px; margin-left: 6px; }
-.tag.out { border-color: var(--red); color: #ff8b7f; }
+.tag { --bc: var(--amber); --fill: #3a2614; color: var(--amber); padding: 0 6px; font-size: 12px; margin-left: 6px; }
+.tag.out { --bc: var(--red); --fill: #3a1612; color: #ff8b7f; }
 .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .row { border-bottom: 1px solid #4a3424; padding: 8px 0; }
 .row:last-child { border-bottom: 0; }
@@ -134,7 +148,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 /* Modal */
 .overlay { position: fixed; inset: 0; background: #0009; backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 10; }
 .modal { max-width: 520px; width: calc(100% - 24px); }
-.modal .bar button { background: var(--red); border: 2px solid var(--dark); color: #fff; width: 22px; height: 22px; line-height: 14px; padding: 0; }
+.modal .bar button { --bc: var(--dark); --fill: var(--red); color: #fff; width: 22px; height: 22px; line-height: 14px; padding: 0; }
 .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 .history .row { font-size: 14px; }
 
@@ -146,10 +160,44 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .avatar { width: 48px; height: 48px; font-size: 24px; }
   .mtabs { display: flex; margin: 0 12px; }
   .mobile-only { display: inline-block; }
-  .mtabs button { flex: 1; background: var(--dark); color: var(--amber); border: 2px solid var(--border); padding: 10px 4px; font-size: 14px; }
-  .mtabs button.active { background: var(--orange); color: var(--dark); }
+  .mtabs button { flex: 1; --fill: var(--dark); color: var(--amber); padding: 10px 4px; font-size: 14px; }
+  .mtabs button.active { --fill: var(--orange); color: var(--dark); }
   .mtabs.off button { opacity: .4; }
   .cols section { display: none; }
   .cols section.show { display: block; }
   .row-actions .btn { flex: 1; min-height: 48px; }
 }
+
+/* Abas e sessão: encostam na borda de baixo da janela, sem curva nem linha embaixo (só estes 3). */
+.navrow .tab, .navrow .session-sel {
+  --px: polygon(
+    0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
+    100% 100%, 0 100%);
+  padding-bottom: 10px;
+}
+.navrow .tab::after, .navrow .session-sel::after { inset: var(--bw) var(--bw) 0; }
+
+/* Topo das páginas: o fade do céu termina numa linha que corta a página inteira,
+   na altura da borda de baixo da janela do cabeçalho. */
+body:has(.top) { background: var(--bg); }
+.top { background: linear-gradient(180deg, #2c2a3a 0, #6b3f33 55%, #b9653a 100%); border-bottom: 3px solid var(--border); padding: 12px 12px 0; margin-bottom: 12px; }
+.top > .win { margin: 0 0 -3px; }
+
+/* Alertas no PC: as 3 caixas ocupam a altura que sobra na tela; a lista rola dentro da caixa. */
+@media (min-width: 761px) {
+  body:has(.cols) { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(.cols) .cols { flex: 1; min-height: 0; align-items: stretch; }
+  .cols > section, .cols > div { min-height: 0; display: flex; flex-direction: column; }
+  .cols > div > section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cols section > .win { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cols section > .win > .body { flex: 1; min-height: 0; overflow-y: auto; }
+}
+
+/* Barra de rolagem no tema: trilho escuro, polegar laranja com borda */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--orange) var(--dark); } }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--dark); border-left: 2px solid #4a3424; }
+::-webkit-scrollbar-thumb { background: var(--orange); border: 2px solid var(--dark); box-shadow: inset 0 2px 0 #ffffff40, inset 0 -2px 0 #00000045; }
+::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+::-webkit-scrollbar-corner { background: var(--dark); }

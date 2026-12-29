@@ -27,12 +27,11 @@ async function api(path, opts = {}) {
   return { ok: res.ok, status: res.status, body };
 }
 
-/** Avatar do streamer (web/assets/avatar.png); sem o arquivo, um quadrado com "P". */
+/** Avatar do streamer (web/assets/avatar.png) dentro da moldura; sem o arquivo, fica o "P". */
 function avatar(el) {
   const img = new Image();
   img.alt = "";
-  img.className = el.className;
-  img.onload = () => el.replaceWith(img);
+  img.onload = () => el.replaceChildren(img);
   img.src = "/assets/avatar.png";
 }
 
