@@ -10,6 +10,8 @@ import { startConsole } from "./console.js";
 import { ModerationLog } from "./moderation/log.js";
 import { ReviewQueue } from "./moderation/queue.js";
 import { Session } from "./session.js";
+import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
+import { createApp, privateIPv4s, startServer } from "./web/server.js";
 import { OptOutStore } from "./bot/optout.js";
 import { Pipeline } from "./bot/pipeline.js";
 import { ConfigError, ConfigStore } from "./config/store.js";
@@ -18,7 +20,7 @@ import { logger } from "./logger.js";
 import { paths } from "./paths.js";
 
 /** Marco atual do projeto: define quais variáveis do .env são obrigatórias. */
-const MILESTONE = 4;
+const MILESTONE = 5;
 /** Erro fatal de configuração ao iniciar: o supervisor não reinicia (scripts/supervisor.mjs). */
 const EXIT_CONFIG_ERROR = 2;
 /** Fecha a conexão com o chat no encerramento (troca quando o chat conecta). */
@@ -39,6 +41,9 @@ async function main(): Promise<void> {
   for (const w of warnings) logger.aviso(w);
   if (!env) fatal(errors);
   logger.setLevel(env.logLevel);
+  if (!isValidHashFormat(env.dashboardPasswordHash ?? "")) {
+    fatal(["DASHBOARD_PASSWORD_HASH não está no formato esperado. Rode npm run set-password para definir a senha."]);
+  }
   logger.info(`.env ok. Canal: ${env.twitchChannel}. Porta: ${env.port}.`);
 
   let store: ConfigStore;
@@ -125,6 +130,41 @@ async function main(): Promise<void> {
     helix.stop();
     chat.quit();
   };
+
+  // Servidor web: dashboard, /alerts e API, na rede local. Sobe depois da autorização da Twitch (que usa a mesma porta).
+  const startedAt = Date.now();
+  const ips = privateIPv4s();
+  const app = createApp({
+    webDir: paths.web,
+    sessions: new SessionStore(),
+    limiter: new LoginLimiter(),
+    getPasswordHash: () => process.env.DASHBOARD_PASSWORD_HASH ?? "",
+    getStatus: () => ({
+      bot: cfg.settings.twitch.botUsername,
+      channel: env.twitchChannel,
+      uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
+      url: ips[0] ? `http://${ips[0]}:${env.port}` : null,
+      chips: { twitch: "ok", gemini: env.geminiApiKey ? "ok" : "down", groq: env.groqApiKey ? "ok" : "down" },
+      alertsPending: queue.size,
+      currentSession: session.id,
+    }),
+    onShutdown: () => {
+      logger.info("Encerrar bot: pedido pela dashboard.");
+      stop();
+    },
+    log: logger,
+  });
+  try {
+    const server = await startServer(app, env.port);
+    const closeChat = stopChat;
+    stopChat = () => {
+      server.close();
+      closeChat();
+    };
+    logger.info(`Dashboard: ${[`http://localhost:${env.port}`, ...ips.map((ip) => `http://${ip}:${env.port}`)].join("  |  ")}`);
+  } catch (e) {
+    logger.erro(`Não consegui abrir a porta ${env.port} (${e instanceof Error ? e.message : String(e)}). O bot segue sem a dashboard.`);
+  }
 }
 
 main().catch((e: unknown) => {

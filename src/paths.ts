@@ -13,6 +13,7 @@ export const paths = {
   data: path.join(ROOT_DIR, "data"),
   logs: path.join(ROOT_DIR, "data", "logs"),
   auth: path.join(ROOT_DIR, "data", "auth"),
+  web: path.join(ROOT_DIR, "web"),
 };
 
 /** Resolve um caminho do .env: absoluto fica como está; relativo parte da raiz do projeto. */

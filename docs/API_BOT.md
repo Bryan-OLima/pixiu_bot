@@ -32,7 +32,7 @@ Pedido: `{ "password": "..." }`
 | 401 | `{ "error": "invalid_password", "attemptsLeft": 3 }` | Senha errada |
 | 429 | `{ "error": "locked", "retryAfterSec": 872 }` | 5 erros do mesmo IP em 15 min |
 
-Regras: o bloqueio vale por IP; com o IP bloqueado, mesmo a senha certa é recusada até o fim do prazo. `attemptsLeft` alimenta a mensagem "Restam N tentativas".
+Regras: o bloqueio vale por IP; com o IP bloqueado, mesmo a senha certa é recusada até o fim do prazo. `attemptsLeft` alimenta a mensagem "Restam N tentativas". O 5º erro já responde `429 locked` (marco 5, 29/12/2026). Um corpo sem `password` devolve `400 bad_request`.
 
 ### `GET /api/session`
 Usado pelo front ao abrir qualquer página.

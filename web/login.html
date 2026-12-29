@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixiu_bot · login</title></head>
+<body>
+<form id="f"><label>Senha <input type="password" id="p" autofocus></label> <button>Entrar</button></form>
+<p id="msg"></p>
+<script>
+document.getElementById("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: document.getElementById("p").value }) });
+  const j = await r.json();
+  if (r.ok) location.href = "/alerts"; else document.getElementById("msg").textContent = j.message + (j.attemptsLeft !== undefined ? " Restam " + j.attemptsLeft + " tentativas." : "");
+};
+</script>
+</body></html>
