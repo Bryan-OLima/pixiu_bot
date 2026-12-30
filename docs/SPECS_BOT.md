@@ -7,7 +7,7 @@ Um micro-serviço em Node.js e TypeScript (Twurple) que mantém um buffer das me
 ---
 
 ## Como o bot é acionado
-Só por **marcação** (`@Pixiu_bot ...`). Não há comandos de ação com `!`. A única exceção é o opt-out (`!ignorar` e `!voltar`), que não exige marcar o bot.
+As ações de IA são chamadas por **marcação** (`@Pixiu_bot ...`). Haverá também **comandos com `!`**, que o bot lê sem ser marcado: primeiro com texto fixo (ex.: `!personas`) e, depois, disparando ações de IA (decisão de 30/12/2026, ainda não implementada; ver [ROADMAP_BOT.md](ROADMAP_BOT.md), "Comandos com `!`"). No MVP, os únicos comandos com `!` são os de opt-out (`!ignorar` e `!voltar`).
 
 1. **Palavra-chave nas primeiras palavras.** O bot procura uma palavra-chave (ou sinônimo) nas primeiras 5 palavras depois da marcação (janela configurável). Se houver mais de uma, vale a primeira que aparecer. Maiúsculas e acentos são ignorados.
    * Exemplo: `@Pixiu_bot pode resumir o chat?` → resumo.

@@ -11,11 +11,25 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 ## Plataformas
 * **Suporte à Kick.** API e autenticação diferentes das da Twitch, e as regras de bot da plataforma ainda precisam ser verificadas.
 
+## Configurações (página única)
+Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma página só, dividida em **seções** (não em páginas ou subabas), atrás do mesmo login e usável no celular. Não fica na dashboard, para não misturar estatística com configuração.
+
+**Regras de todas as seções**
+* **Salvar:** cada seção tem um botão cheio no cabeçalho. Ao salvar, o arquivo correspondente em `config/` é validado e recarregado sem reiniciar o bot. Se a validação falhar, nada é gravado, e o erro aparece em `#notices` (assim como o sucesso), como no "Enviar relatório".
+* **Fora da página:** a lista de bloqueio (`config/blocklist.json` tem termos ofensivos reais; a edição continua direto no arquivo) e qualquer chave ou valor do `.env`.
+
+**Seções**
+* **Ações e permissões:** um quadro com uma linha por ação (resumo, vibe, explica, pergunta, enquete e, quando existir, `conversa`). Cada linha tem um interruptor liga/desliga (`actions.json`), o cooldown da ação e as colunas todos, inscritos, vips e mods (`permissions.json`). O broadcaster não aparece, porque é sempre liberado. Os cooldowns por usuário e global também ficam aqui.
+* **Personas** (`personas.json`): troca da persona padrão; criação e edição de personas (nome, emoji, palavras que a chamam e system prompt).
+  * O system prompt de cada persona pode ser editado e detalhado à vontade. As **regras base** (segurança, regras da Twitch, formato da resposta) são montadas à parte e **não aparecem nem são editáveis** nesta tela.
+  * Ao salvar, recusa palavras de chamada repetidas entre personas ou iguais às palavras-chave das ações.
+* **Comandos** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos. `!ignorar` e `!voltar` são fixos e não podem ser removidos.
+* **Frases** (`messages.json`): as frases do bot (cooldown, cota esgotada, resposta barrada, recusa por persona, opt-out, pedido em análise).
+* **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite; o tempo até um pedido em análise expirar e o tamanho máximo da fila.
+* **Alertas:** liga/desliga do som, além do volume que já existe.
+* **Opt-out:** ver e remover quem está em `data/optout.json`. Só pela rede local: o arquivo nunca sai do PC.
+
 ## Controle de acesso
-* **Painel simples em HTML/CSS** para gerir as permissões por ação, com checkboxes (`[x] todos`, `[ ] inscritos`, `[ ] vips`, `[ ] mods`; o broadcaster é sempre liberado). Ele edita o `config/permissions.json`, que já existe desde a primeira versão.
-  * **Onde fica** (decisão de 30/12/2026): terceira aba do cabeçalho, **Permissões** (pode virar **Config** se entrarem outros ajustes, como cooldowns e personas), atrás do mesmo login e usável no celular. Não fica na dashboard, para não misturar estatística com configuração.
-  * **Tela:** um quadro no estilo das caixas atuais, com uma linha por ação (resumo, vibe, explica, pergunta, enquete) e as colunas todos, inscritos, vips e mods. O broadcaster não aparece, porque é sempre liberado.
-  * **Salvar:** botão cheio no cabeçalho do quadro. Grava o `permissions.json` e recarrega sem reiniciar o bot. Sucesso e erro aparecem em `#notices`, como no "Enviar relatório".
 * **Shared Chat:** incluir no buffer as mensagens dos outros canais em lives em colaboração (hoje são ignoradas por completo), se fizer falta no resumo e na vibe.
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
@@ -32,6 +46,9 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **App Android (APK)** consumindo a mesma API. O login devolve um token `Bearer` (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md), seção 13) e o app precisa de permissão explícita para HTTP na rede local. Permitirá também o alerta com a tela apagada.
 
 ## Comandos
+* **Comandos com `!`** (decisão de 30/12/2026): comandos que o bot lê sem ser marcado, gerenciados na seção Comandos da página Configurações. A [SPECS_BOT.md](SPECS_BOT.md) já prevê esses comandos; no MVP só existem `!ignorar` e `!voltar`.
+  * **Primeira versão: texto fixo.** Cada comando responde um texto definido pelo streamer (ex.: `!personas`). Vale só como primeira palavra, sem diferenciar maiúsculas, com cooldown próprio e com a permissão da tabela.
+  * **Ponta solta para IA:** o formato do comando já prevê um tipo (`texto` ou `acao`). No tipo `acao`, que fica para depois, o comando dispara uma ação de IA existente (ex.: `!resumo`), passando pelo mesmo fluxo de uma marcação: permissão, filtros, cooldowns, cota e persona.
 * **`!ideia` / `!desafio`**: depende do nome do jogo atual, que vem do HUD. Exige integração entre os dois projetos.
 * **Ação `conversa`** (decisão do streamer, 29/12/2026; para depois do marco 7): responder a frases que marcam o bot sem ação reconhecida, como "@pixiu_bot bardin me dê um feliz natal". Hoje elas são ignoradas, porque não têm palavra-chave nas 5 primeiras palavras nem terminam em `?`.
   * Entra só quando nenhuma outra ação foi reconhecida e segue o mesmo fluxo das outras: permissão, filtros de entrada e saída, cooldowns, cota e persona (o nome da persona no texto continua escolhendo quem responde).
