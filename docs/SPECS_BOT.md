@@ -55,6 +55,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 
 ## Acesso
 * **Permissões por ação, configuráveis.** Cada ação tem uma lista de papéis permitidos: `todos`, `inscritos`, `vips`, `mods`, `broadcaster`. O broadcaster sempre pode. As permissões ficam em arquivo de configuração, não no código (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md)).
+* **Ação desligada** (`enabled: false` no `actions.json`, marco 8): o bot ignora a ação em silêncio, até para o broadcaster. As permissões, os cooldowns e o liga/desliga são editados na página Configurações, seção Ações e permissões.
 * **Fase inicial:**
   * Resumo, vibe, explica e pergunta: broadcaster, mods, VIPs e inscritos.
   * **Enquete:** só broadcaster e mods.

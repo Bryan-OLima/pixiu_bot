@@ -241,6 +241,7 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 ### 6.1 Configurações (marco 8, ainda não implementado)
 Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"). `<seção>` é `actions` (ações, permissões e cooldowns), `personas`, `messages`, `limits` ou `commands`.
 * **`GET /api/config/<seção>`**: devolve o conteúdo atual dos arquivos da seção. Personas trazem só a parte editável do system prompt; as regras base nunca saem pela API. Em `limits`, cada valor vem com o teto do provedor (`cap`).
+* **`actions`** (etapa 2): `GET` devolve `{ roles: ["todos","inscritos","vips","mods"], actions: [{ id, enabled, cooldownMs, roles }], cooldowns: { userMs, globalPerMinute } }`. O `PUT` recebe o mesmo formato (sem `roles` no topo). Só ações que já existem; o broadcaster não entra no corpo e, se já estiver na lista de uma ação, é mantido. Grava `actions.json`, `permissions.json` e só `cooldowns` no `settings.json`.
 * **Ligadas por etapa:** a base (etapa 1) já responde, mas cada seção só existe depois da sua etapa; antes disso, `404 not_found`. Corpo mal formado para a seção: `400 bad_request`.
 * **`PUT /api/config/<seção>`**: recebe a seção inteira, valida com as regras do `validate.ts` (incluindo as que cruzam arquivos), grava com segurança (temporário + renomear, com `.bak` da versão anterior) e recarrega.
   * `200 { "ok": true, "savedAt": "..." }`

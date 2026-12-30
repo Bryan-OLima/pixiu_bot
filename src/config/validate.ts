@@ -91,6 +91,7 @@ export function validateActions(data: unknown): Report {
     }
     if (a.replyStyle !== "mention" && a.replyStyle !== "none") c.err(`${id}.replyStyle`, 'precisa ser "mention" ou "none".');
     if (a.gameContext !== undefined && typeof a.gameContext !== "boolean") c.err(`${id}.gameContext`, "precisa ser true ou false.");
+    if (a.enabled !== undefined && typeof a.enabled !== "boolean") c.err(`${id}.enabled`, "precisa ser true ou false.");
     c.str(a.systemPrompt, `${id}.systemPrompt`);
   }
   return c.report();

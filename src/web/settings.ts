@@ -1,8 +1,10 @@
 // Rotas da página Configurações (API_BOT.md, seção 6.1; marco 8).
 // Cada seção diz quais arquivos lê e como o corpo do PUT vira arquivos. As seções são ligadas
 // uma por etapa do marco; seção desconhecida responde 404.
+import fs from "node:fs";
+import path from "node:path";
 import type { Router } from "express";
-import type { Config } from "../config/types.js";
+import { CONFIG_FILES, type Config } from "../config/types.js";
 import { saveConfig, type ConfigKey } from "../config/save.js";
 import type { ConfigStore } from "../config/store.js";
 import { apiError } from "./server.js";
@@ -10,8 +12,12 @@ import { apiError } from "./server.js";
 export interface SettingsSection {
   /** O que o GET devolve, a partir da config atual. */
   read(config: Config): unknown;
-  /** Converte o corpo do PUT nos arquivos a gravar. Devolve null se o corpo for mal formado. */
-  toFiles(body: unknown, config: Config): Partial<Record<ConfigKey, unknown>> | null;
+  /**
+   * Converte o corpo do PUT nos arquivos a gravar. Devolve null se o corpo for mal formado.
+   * `raw(key)` lê o arquivo como está no disco (sem a normalização da carga), para as seções
+   * que mexem em parte de um arquivo copiarem o resto sem mudança.
+   */
+  toFiles(body: unknown, raw: (key: ConfigKey) => any): Partial<Record<ConfigKey, unknown>> | null;
 }
 
 export interface SettingsDeps {
@@ -35,7 +41,8 @@ export function mountSettings(api: Router, d: SettingsDeps): void {
   api.put("/config/:section", (req, res) => {
     const s = sectionOf(req.params.section);
     if (!s) return apiError(res, 404, "not_found", "Seção inexistente.");
-    const files = s.toFiles(req.body, d.store.config);
+    const raw = (key: ConfigKey): any => JSON.parse(fs.readFileSync(path.join(d.dir, CONFIG_FILES[key]), "utf8").replace(/^\uFEFF/, ""));
+    const files = s.toFiles(req.body, raw);
     if (!files) return apiError(res, 400, "bad_request", "Corpo mal formado.");
     const r = saveConfig(d.dir, d.store, files);
     if (!r.ok) return apiError(res, 422, "invalid_config", "Configuração recusada.", { errors: r.errors });

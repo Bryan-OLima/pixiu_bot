@@ -296,3 +296,23 @@ main.settings { display: flex; flex-direction: column; gap: 14px; max-width: 980
 .set-actions .btn { padding: 2px 12px; font-size: 12px; }
 .notice-list { margin: 6px 0 0; padding-left: 18px; }
 .notice-list li { margin: 2px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.field.small { display: inline-block; width: 84px; vertical-align: middle; }
+.field.small input { padding: 5px 8px; font-size: 14px; }
+.set-table { width: 100%; border-collapse: collapse; }
+.set-table th { color: var(--muted); font-weight: normal; font-size: 12px; text-align: center; padding: 4px 6px; }
+.set-table td { text-align: center; padding: 6px; border-top: 2px solid #3a281b; }
+.set-table td.name { text-align: left; color: var(--amber); font-weight: bold; }
+.table-wrap { overflow-x: auto; }
+.set-row { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 8px; }
+.set-row label { display: inline-flex; align-items: center; gap: 8px; }
+/* Checkbox e interruptor em pixel: quadrados de borda grossa, sem curvas (pequenos demais para os degraus). */
+.pxcheck, .switch { position: relative; display: inline-block; cursor: pointer; vertical-align: middle; }
+.pxcheck input, .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pxcheck span { display: block; width: 20px; height: 20px; border: 3px solid var(--border); background: var(--dark); }
+.pxcheck input:checked + span { box-shadow: inset 0 0 0 3px var(--dark); background: var(--orange); }
+.switch span { display: block; width: 42px; height: 22px; border: 3px solid var(--muted); background: var(--dark); position: relative; }
+.switch span::before { content: ""; position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; background: var(--muted); }
+.switch input:checked + span { border-color: var(--border); background: #4a2a14; }
+.switch input:checked + span::before { left: 23px; background: var(--orange); }
+.pxcheck input:focus-visible + span, .switch input:focus-visible + span { outline: 2px solid var(--amber); outline-offset: 2px; }

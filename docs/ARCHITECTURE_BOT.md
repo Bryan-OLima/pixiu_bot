@@ -193,7 +193,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
-| `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle`, `gameContext` ([SPECS_BOT.md](SPECS_BOT.md)) |
+| `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle`, `gameContext`, `enabled` (ausente = ligada; desligada, o bot ignora a ação em silêncio, até para o broadcaster, sem estatística; marco 8) ([SPECS_BOT.md](SPECS_BOT.md)) |
 | `permissions.json` | Papéis por ação |
 | `blocklist.json` | Lista de bloqueio ([FILTERS_BOT.md](FILTERS_BOT.md)) |
 | `limits.json` | Por provedor: modelo, unidade, limite diário, horário de reset, raciocínio, timeout, pausa automática e "perto do teto" (95%) |

@@ -67,6 +67,14 @@ describe("Pipeline.handle", () => {
     expect(setup().pipeline.handle({ ...sub("@pixiu_bot enquete"), roles: [] }, T)).toMatchObject({ kind: "ignored", reason: "noPermission", action: "enquete" });
   });
 
+  it("ação desligada: ignorada em silêncio, até para o broadcaster", () => {
+    const off: Config = { ...config, actions: { ...config.actions, explica: { ...config.actions.explica!, enabled: false } } };
+    const p = setup({ cfg: off }).pipeline;
+    expect(p.handle(sub("@pixiu_bot explica parry?"), T)).toEqual({ kind: "ignored", reason: "disabled", action: "explica" });
+    expect(p.handle({ ...sub("@pixiu_bot explica parry?"), roles: ["broadcaster"] }, T)).toMatchObject({ kind: "ignored", reason: "disabled" });
+    expect(p.handle(sub("@pixiu_bot qual o boss?", "2"), T)).toMatchObject({ kind: "accepted", action: "pergunta" });
+  });
+
   it("opt-out: confirma, tira do buffer, passa a ignorar e volta", () => {
     const { pipeline: p, buffer } = setup();
     buffer.add({ userId: "1", userName: "user1", text: "mensagem antiga", emoteRanges: [] }, T);

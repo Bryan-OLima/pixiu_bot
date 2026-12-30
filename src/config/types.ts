@@ -13,6 +13,8 @@ export interface Action {
   replyStyle: ReplyStyle;
   /** Recebe a linha "Jogo atual: ... Título da live: ..." no prompt. Ausente = false. */
   gameContext?: boolean;
+  /** Desligada: o bot ignora a ação em silêncio, até para o broadcaster. Ausente = ligada. */
+  enabled?: boolean;
   systemPrompt: string;
 }
 export type Actions = Record<string, Action>;

@@ -50,7 +50,7 @@ export interface HeldDecision {
 
 export type Decision =
   | { kind: "optout"; command: "ignore" | "back"; changed: boolean; say?: string }
-  | { kind: "ignored"; reason: "optout" | "noMention" | "noAction" | "noPermission"; action?: string; personaId?: string }
+  | { kind: "ignored"; reason: "optout" | "noMention" | "noAction" | "disabled" | "noPermission"; action?: string; personaId?: string }
   | { kind: "blocked"; action: string; personaId: string; category: string }
   | { kind: "cooldown"; action: string; personaId: string; layers: CooldownLayer[]; remainingMs: number; say?: string }
   | { kind: "quota"; action: string; personaId: string; say?: string }
@@ -203,6 +203,8 @@ export class Pipeline {
       requestMaxChars: s.text.requestMaxChars,
     });
     if (it.kind !== "request") return { kind: "ignored", reason: it.kind };
+    // Ação desligada na página Configurações: ignora em silêncio, para todos (sem estatística).
+    if (cfg.actions[it.action]?.enabled === false) return { kind: "ignored", reason: "disabled", action: it.action };
 
     // 4. Permissão: sem permissão, ignora em silêncio.
     if (!canUse(m.roles, it.action, cfg.permissions)) return { kind: "ignored", reason: "noPermission", action: it.action, personaId: it.personaId };

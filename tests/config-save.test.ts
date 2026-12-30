@@ -12,6 +12,7 @@ import { Logger } from "../src/logger.js";
 import { paths } from "../src/paths.js";
 import { LoginLimiter, SessionStore, hashPassword } from "../src/web/auth.js";
 import { createApp } from "../src/web/server.js";
+import { actionsSection } from "../src/web/sections/actions.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
 const cleanups: (() => void)[] = [];
@@ -121,10 +122,10 @@ describe("rotas /api/config", () => {
   }
   const wordsSection: SettingsSection = {
     read: (c) => ({ keywordWindowWords: c.settings.keywordWindowWords }),
-    toFiles: (body, c) => {
+    toFiles: (body, raw) => {
       const n = (body as { keywordWindowWords?: unknown })?.keywordWindowWords;
       if (typeof n !== "number") return null;
-      return { settings: { ...c.settings, keywordWindowWords: n } };
+      return { settings: { ...raw("settings"), keywordWindowWords: n } };
     },
   };
 
@@ -172,5 +173,80 @@ describe("rotas /api/config", () => {
     const s = await boot({ words: wordsSection });
     const r = await s.put("/api/config/words", { keywordWindowWords: 6, pad: "x".repeat(40_000) });
     expect(r.status).toBe(200);
+  });
+});
+
+describe("seção ações e permissões", () => {
+  async function boot() {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const app = createApp({
+      webDir: paths.web,
+      sessions: new SessionStore(path.join(dir, "sessions.json")),
+      limiter: new LoginLimiter(),
+      getPasswordHash: () => hashPassword("senha-de-teste"),
+      getStatus: () => ({ bot: "b", channel: "c", uptimeSec: 1, url: null, chips: {}, alertsPending: 0, currentSession: "s" }),
+      onShutdown: () => {},
+      log: quiet(),
+      extend: (api) => mountSettings(api, { dir, store, sections: { actions: actionsSection } }),
+    });
+    const server: Server = await new Promise((r) => {
+      const s = app.listen(0, "127.0.0.1", () => r(s));
+    });
+    cleanups.push(() => server.close());
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const login = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ password: "senha-de-teste" }) });
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+    const get = async () => (await fetch(base + "/api/config/actions", { headers: { cookie } })).json();
+    const put = (body: unknown) => fetch(base + "/api/config/actions", { method: "PUT", headers: { "content-type": "application/json", origin: base, cookie }, body: JSON.stringify(body) });
+    return { dir, store, get, put };
+  }
+
+  it("GET traz as ações, os papéis editáveis (sem broadcaster) e os cooldowns", async () => {
+    const s = await boot();
+    const d = await s.get();
+    expect(d.roles).toEqual(["todos", "inscritos", "vips", "mods"]);
+    expect(d.actions.find((a: any) => a.id === "enquete")).toEqual({ id: "enquete", enabled: true, cooldownMs: 45000, roles: ["mods"] });
+    expect(d.cooldowns).toEqual({ userMs: 60000, globalPerMinute: 5 });
+  });
+
+  it("PUT grava liga/desliga, cooldown e papéis; o resto dos arquivos fica igual", async () => {
+    const s = await boot();
+    const d = await s.get();
+    const promptBefore = readJson(s.dir, "actions.json").enquete.systemPrompt;
+    const baseRule = readJson(s.dir, "settings.json").baseRule;
+    for (const a of d.actions) if (a.id === "enquete") Object.assign(a, { enabled: false, cooldownMs: 30000, roles: ["todos"] });
+    d.cooldowns.userMs = 90000;
+    const r = await s.put({ actions: d.actions, cooldowns: d.cooldowns });
+    expect(r.status).toBe(200);
+    const actions = readJson(s.dir, "actions.json");
+    expect(actions.enquete).toMatchObject({ enabled: false, cooldownMs: 30000, systemPrompt: promptBefore });
+    expect(readJson(s.dir, "permissions.json").enquete).toEqual(["todos"]);
+    expect(readJson(s.dir, "settings.json").baseRule).toEqual(baseRule);
+    expect(s.store.config.settings.cooldowns.userMs).toBe(90000);
+    expect(s.store.config.actions.enquete!.enabled).toBe(false);
+  });
+
+  it("papel desconhecido, ação inexistente ou broadcaster no corpo: 400", async () => {
+    const s = await boot();
+    const d = await s.get();
+    const bad = (mut: (a: any[]) => void) => {
+      const copy = JSON.parse(JSON.stringify(d.actions));
+      mut(copy);
+      return s.put({ actions: copy, cooldowns: d.cooldowns });
+    };
+    expect((await bad((a) => (a[0].roles = ["admin"]))).status).toBe(400);
+    expect((await bad((a) => (a[0].roles = ["broadcaster"]))).status).toBe(400);
+    expect((await bad((a) => a.push({ id: "nova", enabled: true, cooldownMs: 1, roles: [] }))).status).toBe(400);
+  });
+
+  it("valor que a validação recusa: 422 e nada muda", async () => {
+    const s = await boot();
+    const d = await s.get();
+    const before = fs.readFileSync(path.join(s.dir, "actions.json"), "utf8");
+    d.actions[0].cooldownMs = 1.5;
+    const r = await s.put({ actions: d.actions, cooldowns: d.cooldowns });
+    expect(r.status).toBe(422);
+    expect(fs.readFileSync(path.join(s.dir, "actions.json"), "utf8")).toBe(before);
   });
 });
