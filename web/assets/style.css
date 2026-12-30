@@ -327,3 +327,7 @@ main.settings { display: flex; flex-direction: column; gap: 14px; max-width: 980
 .radio { display: inline-flex; align-items: center; gap: 6px; color: var(--amber); cursor: pointer; }
 .radio input { accent-color: var(--orange); width: 16px; height: 16px; }
 @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.set-sub { font-size: 14px; color: var(--amber); margin: 16px 0 4px; letter-spacing: 1px; }
+label.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+.set-sec select { background: var(--dark); color: var(--ink); border: 3px solid var(--border); font-family: var(--font); font-size: 14px; padding: 4px 6px; }
+.set-sec .body > p.muted { margin: 4px 0 10px; font-size: 13px; }

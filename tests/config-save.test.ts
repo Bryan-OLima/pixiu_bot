@@ -14,6 +14,7 @@ import { LoginLimiter, SessionStore, hashPassword } from "../src/web/auth.js";
 import { createApp } from "../src/web/server.js";
 import { actionsSection } from "../src/web/sections/actions.js";
 import { personasSection } from "../src/web/sections/personas.js";
+import { messagesSection } from "../src/web/sections/messages.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
 const cleanups: (() => void)[] = [];
@@ -323,5 +324,42 @@ describe("seção personas", () => {
     expect((await s.put({ default: d.default, personas: [...d.personas, semEmoji] })).status).toBe(400);
     expect((await s.put({ default: d.default, personas: [...d.personas, { ...nova, extra: "x" }] })).status).toBe(200);
     expect(readJson(s.dir, "personas.json").personas[3].extra).toBeUndefined();
+  });
+});
+
+describe("seção frases", () => {
+  it("GET traz as frases e as personas (para os grupos)", async () => {
+    const s = await bootSection("messages", messagesSection);
+    const d = await s.get();
+    expect(d.messages.cooldown.length).toBeGreaterThan(0);
+    expect(d.personas.map((p: any) => p.id)).toEqual(["narrador", "npc", "rabugento"]);
+  });
+
+  it("PUT grava a coleção alterada e descarta grupo vazio", async () => {
+    const s = await bootSection("messages", messagesSection);
+    const d = await s.get();
+    d.messages.cooldown = ["Calma, {usuario}! Faltam {segundos}s."];
+    d.messages.refusal.npc = [];
+    const r = await s.put({ messages: d.messages });
+    expect(r.status).toBe(200);
+    const file = readJson(s.dir, "messages.json");
+    expect(file.cooldown).toEqual(["Calma, {usuario}! Faltam {segundos}s."]);
+    expect(file.refusal.npc).toBeUndefined();
+    expect(file.refusal.generica.length).toBeGreaterThan(0);
+  });
+
+  it("lista obrigatória vazia ou sem a recusa genérica: 422", async () => {
+    const s = await bootSection("messages", messagesSection);
+    const d = await s.get();
+    expect((await s.put({ messages: { ...d.messages, underReview: [] } })).status).toBe(422);
+    const { generica: _g, ...semGenerica } = d.messages.refusal;
+    expect((await s.put({ messages: { ...d.messages, refusal: semGenerica } })).status).toBe(422);
+  });
+
+  it("corpo sem optout: 400", async () => {
+    const s = await bootSection("messages", messagesSection);
+    const d = await s.get();
+    const { optout: _o, ...sem } = d.messages;
+    expect((await s.put({ messages: sem })).status).toBe(400);
   });
 });

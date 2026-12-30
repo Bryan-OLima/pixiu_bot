@@ -161,6 +161,51 @@ SECTIONS.personas = {
   },
 };
 
+// ---- Seção: Frases (etapa 4) ----
+const MSG_LISTS = [
+  ["cooldown", "Cooldown", "Use {segundos} para o tempo que falta."],
+  ["quotaExhausted", "Cota esgotada", ""],
+  ["providerFailure", "Falha dos provedores", ""],
+  ["blockedResponse", "Resposta barrada", ""],
+  ["underReview", "Pedido em análise", ""],
+];
+const lines = (s) => String(s).split("\n").map((l) => l.trim()).filter(Boolean);
+const phraseBox = (attrs, list) => `<span class="field area"><textarea rows="${Math.min(8, Math.max(3, list.length + 1))}" ${attrs}>${esc(list.join("\n"))}</textarea></span>`;
+
+SECTIONS.messages = {
+  render(body, d) {
+    const m = d.messages;
+    const personaGroups = (key, extra) =>
+      [...d.personas.map((p) => [p.id, `${p.emoji} ${p.name}`]), ...extra]
+        .map(([id, label]) => `<label>${esc(label)}${phraseBox(`data-group="${key}" data-id="${esc(id)}"`, m[key][id] || [])}</label>`)
+        .join("");
+    body.innerHTML = `
+      <p class="muted">Uma frase por linha. O bot sorteia uma. Use {usuario} para o nome de quem pediu.</p>
+      <div class="grid2">${MSG_LISTS.map(([k, label, hint]) => `<label>${esc(label)}${hint ? ` <small class="muted">${esc(hint)}</small>` : ""}${phraseBox(`data-list="${k}"`, m[k])}</label>`).join("")}</div>
+      <h3 class="set-sub">Recusa, por persona</h3>
+      <p class="muted">Persona sem frases usa a recusa genérica.</p>
+      <div class="grid2">${personaGroups("refusal", [["generica", "Genérica (reserva)"]])}</div>
+      <h3 class="set-sub">Chat parado, por persona</h3>
+      <div class="grid2">${personaGroups("chatIdle", [])}</div>
+      <label class="inline">Reserva do chat parado (persona sem frases usa esta):
+        <select data-f="chatIdleFallback">${d.personas.map((p) => `<option value="${esc(p.id)}" ${p.id === m.chatIdleFallback ? "selected" : ""}>${esc(p.emoji + " " + p.name)}</option>`).join("")}</select>
+      </label>
+      <h3 class="set-sub">Opt-out</h3>
+      <div class="grid2">
+        <label>Ao entrar (!ignorar)${textField('data-f="optIgnore"', m.optout.ignore)}</label>
+        <label>Ao sair (!voltar)${textField('data-f="optBack"', m.optout.back)}</label>
+      </div>`;
+  },
+  collect(body) {
+    const messages = { refusal: {}, chatIdle: {}, optout: {} };
+    body.querySelectorAll("[data-list]").forEach((ta) => (messages[ta.dataset.list] = lines(ta.value)));
+    body.querySelectorAll("[data-group]").forEach((ta) => (messages[ta.dataset.group][ta.dataset.id] = lines(ta.value)));
+    messages.chatIdleFallback = body.querySelector('[data-f="chatIdleFallback"]').value;
+    messages.optout = { ignore: body.querySelector('[data-f="optIgnore"]').value.trim(), back: body.querySelector('[data-f="optBack"]').value.trim() };
+    return { messages };
+  },
+};
+
 document.querySelectorAll(".set-sec").forEach((el) => {
   const name = el.dataset.section;
   el.querySelector("[data-save]").addEventListener("click", () => saveSection(name));

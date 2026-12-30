@@ -114,3 +114,6 @@ Enviada quando resumo, vibe ou enquete são pedidos, mas o buffer tem menos mens
 1. Ninguém falou nada ainda, {usuario}! Vem me acordar à toa? No meu tempo o chat pelo menos reclamava.
 2. Esse chat tá mais parado que fila de banco, {usuario}. Volta quando esse povo abrir a boca!
 3. Quer que eu invente assunto, {usuario}? Não vou! Chama de novo quando alguém digitar alguma coisa.
+
+## Edição pela página Configurações (marco 8, etapa 4)
+Todas as coleções podem ser editadas na seção Frases da página Configurações: uma frase por linha, com grupos por persona para a recusa e o chat parado (a recusa genérica é a reserva). As mesmas regras da carga valem ao salvar: listas obrigatórias não podem ficar vazias, a recusa genérica é obrigatória e a reserva do chat parado precisa ter frases.
