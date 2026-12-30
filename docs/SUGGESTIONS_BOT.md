@@ -126,3 +126,33 @@ A numeração é compartilhada com as sugestões do live-status (`SUGGESTIONS_HU
 * Marcos desbloqueáveis: "100 mortes no mesmo jogo", "primeira live no Switch 2", "boss na primeira tentativa".
 * Ao desbloquear, o bot anuncia no chat e dispara um pop-up pixel no HUD.
 * Depende de F2, F3 e #17. Os detalhes do pop-up ficam na documentação do live-status.
+
+---
+
+# Integração com o blog
+
+O blog do canal é outro projeto do streamer: [live-blogds](https://github.com/Bryan-OLima/live-blogds). Hoje ele tem uma área de administração própria, a **Mesa do Siu**, que salva tudo no `localStorage` do navegador. A decisão é **levar a Mesa do Siu para a dashboard deste projeto**: o streamer administra o blog pela dashboard do bot, e o blog passa a só ler e mostrar os dados. Os itens desta seção usam o prefixo **B** (B1–B4) para não colidir com a numeração compartilhada com o live-status. As anotações do lado do blog estão em `docs/IDEIAS.md`, no repositório dele.
+
+## O que a Mesa do Siu faz hoje (e viria para a dashboard)
+
+### B1. Agenda da semana
+* Dias, horários, jogo, console e nota rápida de cada live. Ao salvar, o blog cria um post de aviso.
+* Combina com o `!agenda` do bot, que passaria a ler a mesma agenda.
+
+### B2. Publicação no blog
+* Categoria, jogo, título e texto, com prévia de como fica no blog. Hoje o blog também simula o envio para o Discord.
+
+### B3. Conquistas e canhotos das lives
+* Nova conquista do canal (combina com #18) e novo canhoto de live (data, duração, jogos, destaque).
+
+### B4. Zerados e fila de aprovação
+* Registro dos jogos zerados pelo Siu: jogo, console, data, horas, nota (1–5), tag (`zerado`, `100` ou `limbado`) e comentário.
+* **Fila de aprovação** dos zerados que a comunidade envia pelo blog ("Enviar meu zerado"), com Aprovar e Rejeitar. Encaixa na aba **ALERTAS**, ao lado da fila de aprovação de respostas, ou numa aba própria.
+* A imagem do jogo nos cards viria de uma API de jogos (SteamGridDB, IGDB ou RAWG, ainda a escolher). A busca passaria pelo servidor do bot, que guarda a chave no `.env`.
+
+## Pontos para decidir
+
+* **Armazenamento**: este projeto não usa banco de dados, só arquivos JSON/JSONL em `data/`. Os dados do blog seguiriam esse padrão ou ficariam num serviço separado? As anotações do blog citam um banco, mas isso ainda não está decidido.
+* **Como o blog lê os dados**: o blog é um site estático. Ele precisa de um endereço público com os dados publicados, porque a dashboard roda no PC do streamer, na rede local.
+* **Envios da comunidade**: um endpoint público para receber os pedidos de zerados, com limite contra spam e um jeito de identificar quem envia (só o @ digitado ou login com Twitch/Discord).
+* **Login**: a dashboard já tem login, então a Mesa ganha proteção que hoje não tem no blog.
