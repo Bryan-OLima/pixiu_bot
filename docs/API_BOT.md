@@ -237,6 +237,15 @@ Copia `data/stats/` para o clone do repositório privado (`REPORTS_REPO_PATH`), 
 
 A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Envio síncrono confirmado em 28/12/2026.
 
+### 6.1 Configurações (marco 8, ainda não implementado)
+Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"). `<seção>` é `actions` (ações, permissões e cooldowns), `personas`, `messages`, `limits` ou `commands`.
+* **`GET /api/config/<seção>`**: devolve o conteúdo atual dos arquivos da seção. Personas trazem só a parte editável do system prompt; as regras base nunca saem pela API. Em `limits`, cada valor vem com o teto do provedor (`cap`).
+* **`PUT /api/config/<seção>`**: recebe a seção inteira, valida com as regras do `validate.ts` (incluindo as que cruzam arquivos), grava com segurança (temporário + renomear, com `.bak` da versão anterior) e recarrega.
+  * `200 { "ok": true, "savedAt": "..." }`
+  * `422 { "error": "invalid_config", "errors": ["..."] }` se a validação falhar. Nada é gravado. As mensagens citam campo e motivo, nunca termos da lista de bloqueio.
+* **`GET /api/optout`** e **`DELETE /api/optout/:id`**: lista quem está em opt-out (id e nome) e remove alguém. O arquivo nunca sai do PC; a rota só responde na rede local, como todas as outras.
+* A lista de bloqueio e o `.env` não têm rota.
+
 ## 7. Resumo das rotas
 
 | Método | Rota | Tela | Auth |
@@ -256,6 +265,9 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | GET | `/api/moderation/user/:nome` | Alertas (histórico do usuário) | Sim |
 | POST | `/api/shutdown` | Dashboard (Encerrar bot) | Sim |
 | POST | `/api/report` | Dashboard | Sim |
+| GET/PUT | `/api/config/<seção>` | Configurações (marco 8) | Sim |
+| GET | `/api/optout` | Configurações (marco 8) | Sim |
+| DELETE | `/api/optout/:id` | Configurações (marco 8) | Sim |
 
 ## 8. Códigos de erro
 
@@ -269,6 +281,7 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 | 404 | `not_found` | Item ou sessão inexistente |
 | 409 | `already_resolved` | Item já decidido ou expirado (só `approve`/`reject`) |
 | 409 | `report_busy` | Relatório já em andamento |
+| 422 | `invalid_config` | Configuração recusada pela validação (traz `errors`; marco 8) |
 | 429 | `locked` | Login bloqueado (traz `retryAfterSec`) |
 | 500 | `report_failed` | Falha no envio do relatório |
 | 500 | `internal_error` | Erro inesperado |
@@ -278,4 +291,4 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 * ~~**Envio do relatório:** síncrono ou em segundo plano.~~ Síncrono, decidido em 28/12/2026 (seção 6). As mensagens reais de erro ainda dependem do ambiente de produção.
 * **APK futuro:** o login devolveria um token (por exemplo, quando o pedido traz `X-Client: app`). O `EventSource` do navegador não envia cabeçalho `Authorization`; o APK teria de ler o SSE por outro meio ou receber o token por parâmetro. Decidir quando o APK entrar.
 * **Ranking de todas as sessões** (além do da sessão escolhida): fora do MVP; se entrar, vira um parâmetro `session=all` em `/api/stats`.
-* **Edição de permissões** pelo painel: fora do MVP ([ROADMAP_BOT.md](ROADMAP_BOT.md)); exigirá rotas novas (`GET`/`PUT /api/permissions`).
+* ~~**Edição de permissões** pelo painel.~~ Definida em 30/12/2026 como parte da página Configurações (seção 6.1, marco 8).

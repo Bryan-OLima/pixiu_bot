@@ -144,3 +144,13 @@ Marcos, nesta ordem, cada um testável sozinho (stack em [TECH_STACK_BOT.md](TEC
 5. Servidor, login e `/alerts` com a fila de aprovação.
 6. Estatísticas na dashboard.
 7. Botão "Enviar relatório" (último passo; depende do repositório privado de relatórios). **Aqui o MVP está completo.**
+
+### Depois do MVP
+8. **Página Configurações** (decisão de 30/12/2026; ainda não iniciado, começa só quando o streamer pedir). Uma página única (`/settings`), dividida em seções, que edita os arquivos de `config/` sem reiniciar o bot. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"; tela no [FRONTEND_BOT.md](FRONTEND_BOT.md), seção 8; rotas no [API_BOT.md](API_BOT.md), seção 6.1. Etapas, nesta ordem:
+   1. Base comum: rota `/settings`, aba no cabeçalho, gravação segura, validação, recarga e avisos.
+   2. Ações e permissões (`actions.json`, `permissions.json`, cooldowns).
+   3. Personas (`personas.json`).
+   4. Frases (`messages.json`).
+   5. Limites e fila (`limits.json`).
+   6. Alertas e opt-out.
+   7. Comandos com `!` do tipo texto (`config/commands.json`, novo; única etapa com lógica nova no chat).

@@ -16,6 +16,9 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 
 **Regras de todas as seções**
 * **Salvar:** cada seção tem um botão cheio no cabeçalho. Ao salvar, o arquivo correspondente em `config/` é validado e recarregado sem reiniciar o bot. Se a validação falhar, nada é gravado, e o erro aparece em `#notices` (assim como o sucesso), como no "Enviar relatório".
+* **Gravação segura:** grava num arquivo temporário e renomeia por cima (o arquivo nunca fica pela metade). Antes, guarda a versão anterior como `<arquivo>.bak` em `config/`, para desfazer à mão.
+* **Recarga:** a carga já existe desde o marco 1 (`src/config/store.ts` observa `config/` e, se o arquivo novo for inválido, mantém o anterior). A página valida **antes** de gravar, com as mesmas regras do `validate.ts`, para o erro voltar na hora em vez de só no terminal. Cooldowns em andamento e itens na fila não são zerados quando uma regra muda: a regra nova vale a partir do pedido seguinte.
+* **Acesso:** qualquer aparelho logado na rede local pode editar tudo, inclusive system prompts e opt-out (decisão do streamer, 30/12/2026: tudo fica na rede local).
 * **Fora da página:** a lista de bloqueio (`config/blocklist.json` tem termos ofensivos reais; a edição continua direto no arquivo) e qualquer chave ou valor do `.env`.
 
 **Seções**
@@ -25,8 +28,8 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
   * Ao salvar, recusa palavras de chamada repetidas entre personas ou iguais às palavras-chave das ações.
 * **Comandos** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos. `!ignorar` e `!voltar` são fixos e não podem ser removidos.
 * **Frases** (`messages.json`): as frases do bot (cooldown, cota esgotada, resposta barrada, recusa por persona, opt-out, pedido em análise).
-* **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite; o tempo até um pedido em análise expirar e o tamanho máximo da fila.
-* **Alertas:** liga/desliga do som, além do volume que já existe.
+* **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite (o teto do provedor aparece ao lado de cada campo, e valores acima dele são recusados); o tempo até um pedido em análise expirar e o tamanho máximo da fila.
+* **Alertas:** liga/desliga do som dos alertas, guardado no próprio aparelho (`localStorage`), sem arquivo em `config/`.
 * **Opt-out:** ver e remover quem está em `data/optout.json`. Só pela rede local: o arquivo nunca sai do PC.
 
 ## Controle de acesso
@@ -47,7 +50,8 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 
 ## Comandos
 * **Comandos com `!`** (decisão de 30/12/2026): comandos que o bot lê sem ser marcado, gerenciados na seção Comandos da página Configurações. A [SPECS_BOT.md](SPECS_BOT.md) já prevê esses comandos; no MVP só existem `!ignorar` e `!voltar`.
-  * **Primeira versão: texto fixo.** Cada comando responde um texto definido pelo streamer (ex.: `!personas`). Vale só como primeira palavra, sem diferenciar maiúsculas, com cooldown próprio e com a permissão da tabela.
+  * **Primeira versão: texto fixo.** Cada comando responde um texto definido pelo streamer (ex.: `!personas`). Vale só como primeira palavra, sem diferenciar maiúsculas, com cooldown próprio e com a permissão da tabela. A resposta passa pelo filtro de saída, como qualquer mensagem do bot.
+  * **Arquivo:** `config/commands.json`, uma entrada por comando com nome, tipo (`texto` ou `acao`), texto (ou ação), cooldown e permissão. Nomes não podem repetir nem colidir com `!ignorar` e `!voltar`.
   * **Ponta solta para IA:** o formato do comando já prevê um tipo (`texto` ou `acao`). No tipo `acao`, que fica para depois, o comando dispara uma ação de IA existente (ex.: `!resumo`), passando pelo mesmo fluxo de uma marcação: permissão, filtros, cooldowns, cota e persona.
 * **`!ideia` / `!desafio`**: depende do nome do jogo atual, que vem do HUD. Exige integração entre os dois projetos.
 * **Ação `conversa`** (decisão do streamer, 29/12/2026; para depois do marco 7): responder a frases que marcam o bot sem ação reconhecida, como "@pixiu_bot bardin me dê um feliz natal". Hoje elas são ignoradas, porque não têm palavra-chave nas 5 primeiras palavras nem terminam em `?`.
