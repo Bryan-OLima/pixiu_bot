@@ -334,6 +334,15 @@ export function crossCheck(cfg: Config): Report {
   for (const id of Object.keys(cfg.messages.chatIdle)) {
     if (!personaIds.has(id)) warnings.push(`messages.json > chatIdle: "${id}" não é uma persona cadastrada.`);
   }
+  // Palavra que chama persona não pode ser palavra-chave de ação (o pedido ficaria ambíguo; marco 8).
+  const keywordOf = new Map<string, string>();
+  for (const [id, a] of Object.entries(cfg.actions)) for (const k of a.keywords) keywordOf.set(normalize(k), id);
+  for (const p of cfg.personas.personas) {
+    for (const w of [p.properName, ...p.tags]) {
+      const action = keywordOf.get(normalize(w));
+      if (action) errors.push(`personas.json: a palavra "${normalize(w)}" da persona "${p.id}" já é palavra-chave da ação "${action}".`);
+    }
+  }
   if (!personaIds.has(cfg.messages.chatIdleFallback)) {
     errors.push(`messages.json > chatIdleFallback: "${cfg.messages.chatIdleFallback}" não é uma persona cadastrada.`);
   }

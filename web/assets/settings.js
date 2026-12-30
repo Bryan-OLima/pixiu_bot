@@ -104,6 +104,63 @@ SECTIONS.actions = {
   },
 };
 
+// ---- Seção: Personas (etapa 3) ----
+const textField = (attrs, value, placeholder = "") =>
+  `<span class="field"><input type="text" ${attrs} value="${esc(value)}" placeholder="${esc(placeholder)}"></span>`;
+const textArea = (attrs, value) => `<span class="field area"><textarea rows="6" ${attrs}>${esc(value)}</textarea></span>`;
+const listOf = (s) => String(s).split(",").map((w) => w.trim()).filter(Boolean);
+
+function personaCard(p, isDefault, isNew) {
+  return `<div class="item-card" data-persona>
+    <div class="item-head">
+      <label class="radio"><input type="radio" name="defaultPersona" ${isDefault ? "checked" : ""}> Padrão</label>
+      <button class="btn btn-outline small" data-remove type="button">Remover</button>
+    </div>
+    <div class="grid2">
+      <label>Id ${isNew ? "" : '<small class="muted">(não muda)</small>'}${textField(`data-f="id" ${isNew ? "" : "readonly"}`, p.id, "ex.: pirata")}</label>
+      <label>Emoji${textField('data-f="emoji"', p.emoji, "🏴‍☠️")}</label>
+      <label>Nome${textField('data-f="name"', p.name, "ex.: Barbarroxa, o pirata")}</label>
+      <label>Nome próprio (chama a persona)${textField('data-f="properName"', p.properName, "ex.: barbarroxa")}</label>
+    </div>
+    <label>Palavras que chamam a persona <small class="muted">(separadas por vírgula)</small>${textField('data-f="tags"', p.tags.join(", "), "pirata, marujo")}</label>
+    <label>System prompt da persona <small class="muted">(as regras base do bot são somadas à parte)</small>${textArea('data-f="systemPrompt"', p.systemPrompt)}</label>
+  </div>`;
+}
+
+SECTIONS.personas = {
+  render(body, d) {
+    body.innerHTML = `<div data-list>${d.personas.map((p) => personaCard(p, p.id === d.default, false)).join("")}</div>
+      <button class="btn btn-outline" data-add type="button">+ Nova persona</button>`;
+    const list = body.querySelector("[data-list]");
+    body.querySelector("[data-add]").addEventListener("click", () => {
+      list.insertAdjacentHTML("beforeend", personaCard({ id: "", name: "", properName: "", emoji: "", tags: [], systemPrompt: "" }, false, true));
+    });
+    list.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-remove]");
+      if (!b) return;
+      const card = b.closest("[data-persona]");
+      const name = card.querySelector('[data-f="name"]').value || "esta persona";
+      if (confirm(`Remover ${name}? Só vale depois de Salvar.`)) card.remove();
+    });
+  },
+  collect(body) {
+    const cards = [...body.querySelectorAll("[data-persona]")];
+    const val = (c, f) => c.querySelector(`[data-f="${f}"]`).value.trim();
+    const def = cards.find((c) => c.querySelector('input[type="radio"]').checked);
+    return {
+      default: def ? val(def, "id") : "",
+      personas: cards.map((c) => ({
+        id: val(c, "id"),
+        name: val(c, "name"),
+        properName: val(c, "properName"),
+        emoji: val(c, "emoji"),
+        tags: listOf(val(c, "tags")),
+        systemPrompt: c.querySelector('[data-f="systemPrompt"]').value,
+      })),
+    };
+  },
+};
+
 document.querySelectorAll(".set-sec").forEach((el) => {
   const name = el.dataset.section;
   el.querySelector("[data-save]").addEventListener("click", () => saveSection(name));

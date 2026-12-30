@@ -13,6 +13,7 @@ import { paths } from "../src/paths.js";
 import { LoginLimiter, SessionStore, hashPassword } from "../src/web/auth.js";
 import { createApp } from "../src/web/server.js";
 import { actionsSection } from "../src/web/sections/actions.js";
+import { personasSection } from "../src/web/sections/personas.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
 const cleanups: (() => void)[] = [];
@@ -248,5 +249,79 @@ describe("seção ações e permissões", () => {
     const r = await s.put({ actions: d.actions, cooldowns: d.cooldowns });
     expect(r.status).toBe(422);
     expect(fs.readFileSync(path.join(s.dir, "actions.json"), "utf8")).toBe(before);
+  });
+});
+
+async function bootSection(name: string, section: SettingsSection) {
+  const dir = copyConfig();
+  const store = new ConfigStore(dir, quiet());
+  const app = createApp({
+    webDir: paths.web,
+    sessions: new SessionStore(path.join(dir, "sessions.json")),
+    limiter: new LoginLimiter(),
+    getPasswordHash: () => hashPassword("senha-de-teste"),
+    getStatus: () => ({ bot: "b", channel: "c", uptimeSec: 1, url: null, chips: {}, alertsPending: 0, currentSession: "s" }),
+    onShutdown: () => {},
+    log: quiet(),
+    extend: (api) => mountSettings(api, { dir, store, sections: { [name]: section } }),
+  });
+  const server: Server = await new Promise((r) => {
+    const s = app.listen(0, "127.0.0.1", () => r(s));
+  });
+  cleanups.push(() => server.close());
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const login = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ password: "senha-de-teste" }) });
+  const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+  const get = async (): Promise<any> => (await fetch(base + "/api/config/" + name, { headers: { cookie } })).json();
+  const put = (body: unknown) => fetch(base + "/api/config/" + name, { method: "PUT", headers: { "content-type": "application/json", origin: base, cookie }, body: JSON.stringify(body) });
+  return { dir, store, get, put };
+}
+
+describe("seção personas", () => {
+  const nova = { id: "pirata", name: "Barbarroxa, o pirata", properName: "barbarroxa", emoji: "🏴‍☠️", tags: ["pirata", "marujo"], systemPrompt: "Você é um pirata." };
+
+  it("GET traz padrão e personas, sem a regra base", async () => {
+    const s = await bootSection("personas", personasSection);
+    const d = await s.get();
+    expect(d.default).toBe("narrador");
+    expect(d.personas.map((p: any) => p.id)).toEqual(["narrador", "npc", "rabugento"]);
+    expect(JSON.stringify(d)).not.toContain("baseRule");
+  });
+
+  it("criar persona, trocar a padrão e editar o system prompt", async () => {
+    const s = await bootSection("personas", personasSection);
+    const d = await s.get();
+    d.personas[1].systemPrompt += " Fale de hidromel.";
+    const r = await s.put({ default: "pirata", personas: [...d.personas, nova] });
+    expect(r.status).toBe(200);
+    expect(s.store.config.personas.default).toBe("pirata");
+    expect(s.store.config.personas.personas.find((p) => p.id === "npc")!.systemPrompt).toContain("hidromel");
+    expect(readJson(s.dir, "personas.json").personas).toHaveLength(4);
+  });
+
+  it("palavra repetida entre personas ou igual a palavra-chave de ação: 422", async () => {
+    const s = await bootSection("personas", personasSection);
+    const d = await s.get();
+    const r1 = await s.put({ default: d.default, personas: [...d.personas, { ...nova, tags: ["velho"] }] });
+    expect(r1.status).toBe(422);
+    const r2 = await s.put({ default: d.default, personas: [...d.personas, { ...nova, tags: ["resumo"] }] });
+    expect(r2.status).toBe(422);
+    expect((await r2.json()).errors.join(" ")).toContain('ação "resumo"');
+  });
+
+  it("remover a persona do chat parado (chatIdleFallback): 422", async () => {
+    const s = await bootSection("personas", personasSection);
+    const d = await s.get();
+    const r = await s.put({ default: d.default, personas: d.personas.filter((p: any) => p.id !== "rabugento") });
+    expect(r.status).toBe(422);
+  });
+
+  it("campo faltando: 400; campo extra não vai para o arquivo", async () => {
+    const s = await bootSection("personas", personasSection);
+    const d = await s.get();
+    const { emoji: _e, ...semEmoji } = nova;
+    expect((await s.put({ default: d.default, personas: [...d.personas, semEmoji] })).status).toBe(400);
+    expect((await s.put({ default: d.default, personas: [...d.personas, { ...nova, extra: "x" }] })).status).toBe(200);
+    expect(readJson(s.dir, "personas.json").personas[3].extra).toBeUndefined();
   });
 });

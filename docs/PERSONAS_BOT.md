@@ -69,3 +69,6 @@ Revisadas pelo streamer em 28/12/2026: nomes, tags e prompts. Os prompts não re
 
 ## Persona padrão
 **Ironildo, o narrador sarcástico.** Vale sempre que a mensagem não pedir outra persona.
+
+## Edição pela página Configurações (marco 8, etapa 3)
+As personas podem ser criadas, editadas e removidas na seção Personas da página Configurações, e a persona padrão pode ser trocada lá. O system prompt editado é só o da persona: a regra base comum (`settings.json > baseRule`) é somada à parte e não aparece na tela. Ao salvar, a validação recusa palavras de chamada repetidas entre personas ou iguais a palavras-chave das ações. Persona nova sem frases próprias usa as reservas de `messages.json` (recusa genérica e chat parado).
