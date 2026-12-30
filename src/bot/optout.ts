@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { paths } from "../paths.js";
+import { writeFileAtomic } from "../fsutil.js";
 
 export const OPTOUT_FILE = path.join(paths.data, "optout.json");
 
@@ -65,9 +66,6 @@ export class OptOutStore {
 
   /** Gravação atômica (temporário + renomear). */
   private save(): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ users: Object.fromEntries(this.users) }, null, 2), "utf8");
-    fs.renameSync(tmp, this.file);
+    writeFileAtomic(this.file, JSON.stringify({ users: Object.fromEntries(this.users) }, null, 2));
   }
 }

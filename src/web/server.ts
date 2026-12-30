@@ -69,7 +69,10 @@ export function createApp(d: ServerDeps): express.Express {
   const now = d.now ?? Date.now;
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.json({ limit: "16kb" }));
+  // Corpo pequeno em toda a API; as rotas de configuração aceitam mais (system prompts longos).
+  const smallJson = express.json({ limit: "16kb" });
+  const configJson = express.json({ limit: "256kb" });
+  app.use((req, res, next) => (req.path.startsWith("/api/config/") ? configJson : smallJson)(req, res, next));
 
   const sessionOf = (req: Request): { state: SessionState; id?: string } => {
     const id = parseCookies(req.headers.cookie)[COOKIE];
@@ -86,9 +89,9 @@ export function createApp(d: ServerDeps): express.Express {
     res.setHeader("Cache-Control", "no-store");
     next();
   });
-  // CSRF: POST só da mesma origem (o navegador sempre manda Origin em POST).
+  // CSRF: escrita (POST, PUT, DELETE) só da mesma origem (o navegador sempre manda Origin nesses métodos).
   api.use((req, res, next) => {
-    if (req.method !== "POST") return next();
+    if (req.method === "GET" || req.method === "HEAD") return next();
     const origin = req.headers.origin;
     if (!origin || origin !== `http://${req.headers.host}`) return apiError(res, 403, "bad_origin", "Origem da requisição não confere.");
     next();
@@ -186,6 +189,7 @@ export function createApp(d: ServerDeps): express.Express {
   };
   app.get("/", page("index.html"));
   app.get("/alerts", page("alerts.html"));
+  app.get("/settings", page("settings.html"));
   app.get("/login", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.sendFile(path.join(d.webDir, "login.html"));

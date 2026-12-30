@@ -1,0 +1,176 @@
+// Gravação segura de config/ pela página Configurações (marco 8, etapa 1).
+import fs from "node:fs";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { saveConfig } from "../src/config/save.js";
+import { ConfigStore } from "../src/config/store.js";
+import { writeFileAtomic } from "../src/fsutil.js";
+import { Logger } from "../src/logger.js";
+import { paths } from "../src/paths.js";
+import { LoginLimiter, SessionStore, hashPassword } from "../src/web/auth.js";
+import { createApp } from "../src/web/server.js";
+import { mountSettings, type SettingsSection } from "../src/web/settings.js";
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  for (const c of cleanups.splice(0)) c();
+});
+const quiet = (): Logger => new Logger({ dir: null, console: false });
+
+function copyConfig(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pixiu-save-"));
+  cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const f of fs.readdirSync(paths.config)) fs.copyFileSync(path.join(paths.config, f), path.join(dir, f));
+  return dir;
+}
+const readJson = (dir: string, f: string): any => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
+describe("writeFileAtomic", () => {
+  it("cria a pasta, grava e não deixa .tmp", () => {
+    const dir = copyConfig();
+    const f = path.join(dir, "sub", "x.json");
+    writeFileAtomic(f, "{}");
+    expect(fs.readFileSync(f, "utf8")).toBe("{}");
+    expect(fs.existsSync(`${f}.tmp`)).toBe(false);
+  });
+});
+
+describe("saveConfig", () => {
+  it("válido: guarda .bak, grava, recarrega e não deixa .tmp", () => {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const before = fs.readFileSync(path.join(dir, "messages.json"), "utf8");
+    const messages = clone(readJson(dir, "messages.json"));
+    const firstKey = Object.keys(messages)[0]!;
+    const r = saveConfig(dir, store, { messages });
+    expect(r).toEqual({ ok: true });
+    expect(fs.readFileSync(path.join(dir, "messages.json.bak"), "utf8")).toBe(before);
+    expect(fs.existsSync(path.join(dir, "messages.json.tmp"))).toBe(false);
+    expect(readJson(dir, "messages.json")[firstKey]).toEqual(messages[firstKey]);
+  });
+
+  it("valor novo passa a valer na hora", () => {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const settings = clone(readJson(dir, "settings.json"));
+    settings.keywordWindowWords = 7;
+    expect(saveConfig(dir, store, { settings }).ok).toBe(true);
+    expect(store.config.settings.keywordWindowWords).toBe(7);
+  });
+
+  it("inválido no arquivo: devolve os erros e não grava nada", () => {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const before = fs.readFileSync(path.join(dir, "personas.json"), "utf8");
+    const r = saveConfig(dir, store, { personas: { personas: "não é lista" } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.length).toBeGreaterThan(0);
+    expect(fs.readFileSync(path.join(dir, "personas.json"), "utf8")).toBe(before);
+    expect(fs.existsSync(path.join(dir, "personas.json.bak"))).toBe(false);
+  });
+
+  it("inválido entre arquivos (referência quebrada): recusado sem gravar", () => {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const before = fs.readFileSync(path.join(dir, "personas.json"), "utf8");
+    const personas = clone(readJson(dir, "personas.json"));
+    personas.personas = personas.personas.filter((p: any) => p.id !== "rabugento");
+    expect(saveConfig(dir, store, { personas }).ok).toBe(false);
+    expect(fs.readFileSync(path.join(dir, "personas.json"), "utf8")).toBe(before);
+    expect(store.config.personas.personas.some((p) => p.id === "rabugento")).toBe(true);
+  });
+
+  it("a lista de bloqueio nunca é gravada pela página", () => {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const before = fs.readFileSync(path.join(dir, "blocklist.json"), "utf8");
+    const r = saveConfig(dir, store, { blocklist: readJson(dir, "blocklist.json") });
+    expect(r.ok).toBe(false);
+    expect(fs.readFileSync(path.join(dir, "blocklist.json"), "utf8")).toBe(before);
+  });
+});
+
+describe("rotas /api/config", () => {
+  async function boot(sections: Record<string, SettingsSection>) {
+    const dir = copyConfig();
+    const store = new ConfigStore(dir, quiet());
+    const app = createApp({
+      webDir: paths.web,
+      sessions: new SessionStore(path.join(dir, "sessions.json")),
+      limiter: new LoginLimiter(),
+      getPasswordHash: () => hashPassword("senha-de-teste"),
+      getStatus: () => ({ bot: "b", channel: "c", uptimeSec: 1, url: null, chips: {}, alertsPending: 0, currentSession: "s" }),
+      onShutdown: () => {},
+      log: quiet(),
+      extend: (api) => mountSettings(api, { dir, store, sections, now: () => Date.UTC(2026, 11, 30, 12) }),
+    });
+    const server: Server = await new Promise((r) => {
+      const s = app.listen(0, "127.0.0.1", () => r(s));
+    });
+    cleanups.push(() => server.close());
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const login = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ password: "senha-de-teste" }) });
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+    const put = (p: string, body: unknown, headers: Record<string, string> = {}) =>
+      fetch(base + p, { method: "PUT", headers: { "content-type": "application/json", origin: base, cookie, ...headers }, body: JSON.stringify(body) });
+    return { base, cookie, put, dir, store };
+  }
+  const wordsSection: SettingsSection = {
+    read: (c) => ({ keywordWindowWords: c.settings.keywordWindowWords }),
+    toFiles: (body, c) => {
+      const n = (body as { keywordWindowWords?: unknown })?.keywordWindowWords;
+      if (typeof n !== "number") return null;
+      return { settings: { ...c.settings, keywordWindowWords: n } };
+    },
+  };
+
+  it("pedem login", async () => {
+    const s = await boot({ words: wordsSection });
+    const r = await fetch(s.base + "/api/config/words");
+    expect(r.status).toBe(401);
+  });
+
+  it("seção desconhecida ou não ligada: 404", async () => {
+    const s = await boot({});
+    for (const name of ["words", "blocklist", "settings", "__proto__", "toString"]) {
+      const r = await fetch(s.base + "/api/config/" + name, { headers: { cookie: s.cookie } });
+      expect(r.status).toBe(404);
+    }
+  });
+
+  it("GET devolve a seção; PUT válido grava e responde savedAt", async () => {
+    const s = await boot({ words: wordsSection });
+    const g = await fetch(s.base + "/api/config/words", { headers: { cookie: s.cookie } });
+    expect(await g.json()).toEqual({ keywordWindowWords: 5 });
+    const r = await s.put("/api/config/words", { keywordWindowWords: 6 });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true, savedAt: "2026-12-30T12:00:00.000Z" });
+    expect(s.store.config.settings.keywordWindowWords).toBe(6);
+  });
+
+  it("PUT recusado pela validação: 422 com a lista de erros", async () => {
+    const s = await boot({ words: wordsSection });
+    const r = await s.put("/api/config/words", { keywordWindowWords: -3 });
+    expect(r.status).toBe(422);
+    const b = await r.json();
+    expect(b.error).toBe("invalid_config");
+    expect(b.errors.length).toBeGreaterThan(0);
+    expect(s.store.config.settings.keywordWindowWords).toBe(5);
+  });
+
+  it("corpo mal formado: 400; origem diferente: 403", async () => {
+    const s = await boot({ words: wordsSection });
+    expect((await s.put("/api/config/words", { outra: 1 })).status).toBe(400);
+    expect((await s.put("/api/config/words", { keywordWindowWords: 6 }, { origin: "http://evil.test" })).status).toBe(403);
+  });
+
+  it("aceita corpo maior que 16 KB nas rotas de config", async () => {
+    const s = await boot({ words: wordsSection });
+    const r = await s.put("/api/config/words", { keywordWindowWords: 6, pad: "x".repeat(40_000) });
+    expect(r.status).toBe(200);
+  });
+});

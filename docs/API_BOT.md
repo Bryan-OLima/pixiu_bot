@@ -18,7 +18,8 @@ Contrato revisado e aprovado. Os pontos em aberto estão na seção 9.
 ## 2. Autenticação
 * Cookie de sessão `HttpOnly` + `SameSite=Strict`, 30 dias renovados a cada uso.
 * Toda rota `/api/*` exige sessão, **exceto** `POST /api/login`.
-* Rotas que alteram estado (`POST`) conferem o cabeçalho `Origin` (CSRF). Origem diferente: `403 bad_origin`.
+* Rotas que alteram estado (`POST`, `PUT`, `DELETE`) conferem o cabeçalho `Origin` (CSRF). Origem diferente: `403 bad_origin`.
+* Corpo JSON de até 16 KB; as rotas `/api/config/*` aceitam até 256 KB (system prompts longos).
 * Páginas: `/` (dashboard), `/alerts` e `/login`. Sem sessão, as duas primeiras redirecionam para `/login`.
 * Cliente futuro (APK): `Authorization: Bearer <token>` em vez do cookie. Ver seção 9.
 * **Não há logout; há Encerrar bot.** A rota `POST /api/shutdown` é a do botão **Encerrar bot**: encerra a sessão do aparelho **e fecha o bot** (seção 6). Não existe logout que só desloga. Fora isso, a sessão acaba por expiração (30 dias) ou por `npm run set-password`, que apaga todas.
@@ -240,6 +241,7 @@ A chamada **espera o fim** do envio (o front mostra "Enviando..." até a respost
 ### 6.1 Configurações (marco 8, ainda não implementado)
 Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"). `<seção>` é `actions` (ações, permissões e cooldowns), `personas`, `messages`, `limits` ou `commands`.
 * **`GET /api/config/<seção>`**: devolve o conteúdo atual dos arquivos da seção. Personas trazem só a parte editável do system prompt; as regras base nunca saem pela API. Em `limits`, cada valor vem com o teto do provedor (`cap`).
+* **Ligadas por etapa:** a base (etapa 1) já responde, mas cada seção só existe depois da sua etapa; antes disso, `404 not_found`. Corpo mal formado para a seção: `400 bad_request`.
 * **`PUT /api/config/<seção>`**: recebe a seção inteira, valida com as regras do `validate.ts` (incluindo as que cruzam arquivos), grava com segurança (temporário + renomear, com `.bak` da versão anterior) e recarrega.
   * `200 { "ok": true, "savedAt": "..." }`
   * `422 { "error": "invalid_config", "errors": ["..."] }` se a validação falhar. Nada é gravado. As mensagens citam campo e motivo, nunca termos da lista de bloqueio.

@@ -288,3 +288,11 @@ ol.top .pos { color: var(--amber); min-width: 22px; }
 .notice { display: flex; align-items: center; gap: 10px; }
 .notice > span { flex: 1; }
 .notice-x { background: none; border: 0; color: inherit; font-size: 18px; line-height: 1; padding: 0 4px; }
+
+/* ---- Configurações (FRONTEND_BOT.md, seção 8) ---- */
+main.settings .win { margin: 0; }
+main.settings { display: flex; flex-direction: column; gap: 14px; max-width: 980px; margin: 0 auto; padding: 0 12px; }
+.set-actions { display: inline-flex; align-items: center; gap: 10px; }
+.set-actions .btn { padding: 2px 12px; font-size: 12px; }
+.notice-list { margin: 6px 0 0; padding-left: 18px; }
+.notice-list li { margin: 2px 0; }

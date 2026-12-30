@@ -125,13 +125,17 @@ function renderReport(r) {
   b.title = r.configured ? "Envia data/stats/ para o repositório privado de relatórios" : r.reason || "repositório de relatórios não configurado";
 }
 
-/** Aviso na área de avisos da página (a mesma da faixa de conexão). Sucesso some sozinho; erro fica até fechar. */
-function notice(kind, text) {
+/**
+ * Aviso na área de avisos da página (a mesma da faixa de conexão). Sucesso some sozinho; erro fica até fechar.
+ * `items` (opcional) vira uma lista abaixo do texto (ex.: campos recusados ao salvar uma configuração).
+ */
+function notice(kind, text, items = []) {
   const box = $("#notices");
   if (!box) return;
   const el = document.createElement("div");
   el.className = `banner dot ${kind} notice`;
-  el.innerHTML = `<span>${esc(text)}</span><button class="notice-x" aria-label="Fechar">×</button>`;
+  const list = items.length ? `<ul class="notice-list">${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "";
+  el.innerHTML = `<span>${esc(text)}${list}</span><button class="notice-x" aria-label="Fechar">×</button>`;
   el.querySelector("button").addEventListener("click", () => el.remove());
   box.prepend(el);
   if (kind === "ok") setTimeout(() => el.remove(), 8000);

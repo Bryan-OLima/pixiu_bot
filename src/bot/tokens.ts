@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { AccessToken } from "@twurple/auth";
 import { paths } from "../paths.js";
+import { writeFileAtomic } from "../fsutil.js";
 
 export interface StoredTokens {
   userId: string;
@@ -25,10 +26,7 @@ export function readTokens(file = TOKENS_FILE): StoredTokens | null {
 
 /** Grava de forma atômica (arquivo temporário + renomear), para uma queda no meio não corromper. */
 export function writeTokens(tokens: StoredTokens, file = TOKENS_FILE): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(tokens, null, 2), { encoding: "utf8", mode: 0o600 });
-  fs.renameSync(tmp, file);
+  writeFileAtomic(file, JSON.stringify(tokens, null, 2), 0o600);
 }
 
 export function deleteTokens(file = TOKENS_FILE): void {
