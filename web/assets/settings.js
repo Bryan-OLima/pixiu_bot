@@ -206,6 +206,47 @@ SECTIONS.messages = {
   },
 };
 
+// ---- Seção: Limites (etapa 5) ----
+const UNIT = { requests: "pedidos", tokens: "tokens" };
+SECTIONS.limits = {
+  render(body, d) {
+    const rows = d.providers
+      .map(
+        (p) => `<tr data-id="${esc(p.id)}">
+          <td class="name">${esc(p.id)}<br><small class="muted">${esc(p.model || "")}</small></td>
+          <td>${numField('data-f="limit"', p.limit, UNIT[p.unit] || p.unit)}</td>
+          <td class="muted">${p.providerMax == null ? "não informado" : `teto do plano: ${p.providerMax}`}<br><small>${p.reset === "daily" ? "zera à meia-noite do Pacífico" : "janela de 24 h"}</small></td>
+          <td>${numField('data-f="pct" max="100"', p.thresholdPct, "%")}</td>
+        </tr>`,
+      )
+      .join("");
+    body.innerHTML = `
+      <p class="muted">Orçamento diário de cada provedor. O bot para de usar o provedor ao chegar na porcentagem indicada do orçamento.</p>
+      <div class="table-wrap"><table class="set-table">
+        <thead><tr><th>Provedor</th><th>Orçamento por dia</th><th>Teto</th><th>Parar em</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <h3 class="set-sub">Fila de aprovação</h3>
+      <div class="set-row">
+        <label>Máximo de itens ${numField('data-f="qMax"', d.queue.maxItems, "")}</label>
+        <label>Tempo para decidir ${numField('data-f="qTimeout"', secs(d.queue.decisionTimeoutMs), "s")}</label>
+      </div>`;
+  },
+  collect(body) {
+    return {
+      providers: [...body.querySelectorAll("tbody tr")].map((tr) => ({
+        id: tr.dataset.id,
+        limit: intOf(tr.querySelector('[data-f="limit"]')),
+        thresholdPct: intOf(tr.querySelector('[data-f="pct"]')),
+      })),
+      queue: {
+        maxItems: intOf(body.querySelector('[data-f="qMax"]')),
+        decisionTimeoutMs: intOf(body.querySelector('[data-f="qTimeout"]')) * 1000,
+      },
+    };
+  },
+};
+
 document.querySelectorAll(".set-sec").forEach((el) => {
   const name = el.dataset.section;
   el.querySelector("[data-save]").addEventListener("click", () => saveSection(name));

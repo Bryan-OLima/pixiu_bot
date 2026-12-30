@@ -15,6 +15,7 @@ import { createApp } from "../src/web/server.js";
 import { actionsSection } from "../src/web/sections/actions.js";
 import { personasSection } from "../src/web/sections/personas.js";
 import { messagesSection } from "../src/web/sections/messages.js";
+import { limitsSection } from "../src/web/sections/limits.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
 const cleanups: (() => void)[] = [];
@@ -361,5 +362,36 @@ describe("seção frases", () => {
     const d = await s.get();
     const { optout: _o, ...sem } = d.messages;
     expect((await s.put({ messages: sem })).status).toBe(400);
+  });
+});
+
+describe("seção limites", () => {
+  it("GET traz orçamento, teto do plano e fila", async () => {
+    const s = await bootSection("limits", limitsSection);
+    const d = await s.get();
+    expect(d.providers[0]).toMatchObject({ id: "gemini", limit: 500, providerMax: 500, thresholdPct: 95, reset: "daily" });
+    expect(d.queue).toEqual({ maxItems: 5, decisionTimeoutMs: 30000 });
+  });
+
+  it("PUT grava orçamento e fila, sem mexer no resto", async () => {
+    const s = await bootSection("limits", limitsSection);
+    const d = await s.get();
+    const models = readJson(s.dir, "limits.json").providers[0].models;
+    const r = await s.put({ providers: [{ id: "gemini", limit: 300, thresholdPct: 90 }], queue: { maxItems: 3, decisionTimeoutMs: 45000 } });
+    expect(r.status).toBe(200);
+    const g = readJson(s.dir, "limits.json").providers[0];
+    expect(g.daily).toMatchObject({ limit: 300, thresholdPct: 90, providerMax: 500 });
+    expect(g.models).toEqual(models);
+    expect(s.store.config.settings.queue).toEqual({ maxItems: 3, decisionTimeoutMs: 45000 });
+    expect(d.providers).toHaveLength(2);
+  });
+
+  it("acima do teto do plano: 422; provedor inexistente: 400", async () => {
+    const s = await bootSection("limits", limitsSection);
+    const q = { maxItems: 5, decisionTimeoutMs: 30000 };
+    const r = await s.put({ providers: [{ id: "groq", limit: 101, thresholdPct: 95 }], queue: q });
+    expect(r.status).toBe(422);
+    expect((await r.json()).errors.join(" ")).toContain("teto do provedor (100)");
+    expect((await s.put({ providers: [{ id: "outro", limit: 1, thresholdPct: 95 }], queue: q })).status).toBe(400);
   });
 });

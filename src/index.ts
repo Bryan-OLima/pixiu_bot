@@ -18,6 +18,7 @@ import { mountSettings } from "./web/settings.js";
 import { actionsSection } from "./web/sections/actions.js";
 import { personasSection } from "./web/sections/personas.js";
 import { messagesSection } from "./web/sections/messages.js";
+import { limitsSection } from "./web/sections/limits.js";
 import { LoginLimiter, SessionStore, isValidHashFormat } from "./web/auth.js";
 import { AlertsHub } from "./web/alerts.js";
 import { createApp, privateIPv4s, startServer } from "./web/server.js";
@@ -172,7 +173,7 @@ async function main(): Promise<void> {
       mountReport(api, report);
       mountStats(api, { dir: STATS_DIR, currentSession: session.id, getConfig: () => store.config, usage, optoutNames: () => optout.names() });
       // Seções da página Configurações: cada etapa do marco 8 liga a sua.
-      mountSettings(api, { dir: paths.config, store, sections: { actions: actionsSection, personas: personasSection, messages: messagesSection } });
+      mountSettings(api, { dir: paths.config, store, sections: { actions: actionsSection, personas: personasSection, messages: messagesSection, limits: limitsSection } });
     },
     webDir: paths.web,
     sessions: new SessionStore(),

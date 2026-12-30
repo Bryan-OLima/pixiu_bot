@@ -7,7 +7,7 @@
       "thinking": "default",
       "maxTokens": null,
       "timeoutMs": 8000,
-      "daily": { "unit": "requests", "limit": 500, "thresholdPct": 95, "reset": { "type": "daily", "timeZone": "America/Los_Angeles" } },
+      "daily": { "unit": "requests", "limit": 500, "providerMax": 500, "thresholdPct": 95, "reset": { "type": "daily", "timeZone": "America/Los_Angeles" } },
       "pause": { "on429Ms": 120000, "failuresInRow": 3, "failurePauseMs": 120000 }
     },
     {
@@ -17,7 +17,7 @@
       "thinking": "low",
       "maxTokens": 300,
       "timeoutMs": 4000,
-      "daily": { "unit": "requests", "limit": 100, "thresholdPct": 95, "reset": { "type": "rolling24h" } },
+      "daily": { "unit": "requests", "limit": 100, "providerMax": 100, "thresholdPct": 95, "reset": { "type": "rolling24h" } },
       "pause": { "on429Ms": 120000, "failuresInRow": 3, "failurePauseMs": 120000 }
     }
   ],

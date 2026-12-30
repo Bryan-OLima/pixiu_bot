@@ -196,7 +196,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | `actions.json` | Ações: palavras-chave, prompts, cooldown por ação, buffer (`historySize`, `maxChars`, `maxAgeMin`, `minMessages`), `maxTokens`, `replyStyle`, `gameContext`, `enabled` (ausente = ligada; desligada, o bot ignora a ação em silêncio, até para o broadcaster, sem estatística; marco 8) ([SPECS_BOT.md](SPECS_BOT.md)) |
 | `permissions.json` | Papéis por ação |
 | `blocklist.json` | Lista de bloqueio ([FILTERS_BOT.md](FILTERS_BOT.md)) |
-| `limits.json` | Por provedor: modelo, unidade, limite diário, horário de reset, raciocínio, timeout, pausa automática e "perto do teto" (95%) |
+| `limits.json` | Por provedor: modelo, unidade, limite diário, teto do plano (`daily.providerMax`, opcional: o `limit` não pode passar dele; marco 8), horário de reset, raciocínio, timeout, pausa automática e "perto do teto" (95%) |
 | `personas.json` | Personas: id, nome, emoji, tags, `systemPrompt` e qual é a padrão ([PERSONAS_BOT.md](PERSONAS_BOT.md)) |
 | `messages.json` | **Todas** as coleções de frases fixas ([MESSAGES_BOT.md](MESSAGES_BOT.md)). As que variam por persona (recusa, chat parado) ficam agrupadas pelo `id` da persona; a reserva é a genérica na recusa e o velho rabugento no chat parado. Substitui o antigo `refusals.json` |
 | `settings.json` | Parâmetros gerais e a regra base comum dos prompts (lista abaixo) |

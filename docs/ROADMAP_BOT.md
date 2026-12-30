@@ -29,7 +29,7 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 * **Comandos de texto** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos que respondem um texto fixo. `!ignorar` e `!voltar` aparecem como fixos e não podem ser removidos.
 * **Comandos com IA:** seção separada da anterior, para adicionar, editar e remover comandos que disparam uma ação de IA. Cada um escolhe a ação (e, se quiser, a persona).
 * **Frases** (`messages.json`): as frases do bot (cooldown, cota esgotada, resposta barrada, recusa por persona, opt-out, pedido em análise).
-* **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite (o teto do provedor aparece ao lado de cada campo, e valores acima dele são recusados); o tempo até um pedido em análise expirar e o tamanho máximo da fila.
+* **Limites** (`limits.json`): o orçamento diário de cada provedor e a porcentagem em que o bot para, dentro do teto do plano (`daily.providerMax`, que aparece ao lado e recusa valores acima; implementado na etapa 5, 30/12/2026). Não há cota por usuário: o uso por pessoa é controlado pelos cooldowns; o tempo até um pedido em análise expirar e o tamanho máximo da fila.
 * **Alertas:** liga/desliga do som dos alertas, guardado no próprio aparelho (`localStorage`), sem arquivo em `config/`.
 * **Opt-out:** ver e remover quem está em `data/optout.json`. Só pela rede local: o arquivo nunca sai do PC.
 

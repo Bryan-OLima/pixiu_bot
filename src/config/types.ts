@@ -91,7 +91,8 @@ export interface ProviderLimits {
   /** Teto de tokens de saída deste provedor; null = usa o maxTokens da ação. */
   maxTokens: number | null;
   timeoutMs: number;
-  daily: { unit: "requests" | "tokens"; limit: number; thresholdPct: number; reset: QuotaReset };
+  /** providerMax: teto do plano do provedor (o que a conta mostra); o limit não pode passar dele. */
+  daily: { unit: "requests" | "tokens"; limit: number; providerMax?: number; thresholdPct: number; reset: QuotaReset };
   pause: { on429Ms: number; failuresInRow: number; failurePauseMs: number };
 }
 export interface Limits {

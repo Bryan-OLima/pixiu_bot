@@ -284,6 +284,9 @@ export function validateLimits(data: unknown): Report {
       const d = p.daily;
       if (d.unit !== "requests" && d.unit !== "tokens") c.err(`${path}.daily.unit`, 'precisa ser "requests" ou "tokens".');
       c.int(d.limit, `${path}.daily.limit`, 1);
+      if (d.providerMax !== undefined && c.int(d.providerMax, `${path}.daily.providerMax`, 1) && typeof d.limit === "number" && d.limit > d.providerMax) {
+        c.err(`${path}.daily.limit`, `não pode passar do teto do provedor (${d.providerMax}).`);
+      }
       if (typeof d.thresholdPct !== "number" || d.thresholdPct <= 0 || d.thresholdPct > 100) {
         c.err(`${path}.daily.thresholdPct`, "precisa ser um número entre 1 e 100.");
       }
