@@ -138,11 +138,11 @@ Observações do streamer em 29/12/2026, comparando a página no ar com as image
 ## 8. Configurações (rota `/settings`, marco 8, ainda não implementado)
 Decisão de 30/12/2026. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"; rotas no [API_BOT.md](API_BOT.md), seção 6.1.
 * **Sem imagem de referência:** a página segue o estilo das outras telas (seção 1 e seção 7): mesmo cabeçalho, mesmo fundo, caixas com a moldura em degraus, botões cheios e chips. Os ajustes visuais vêm depois, com a tela pronta.
-* **Layout:** uma página só, com as seções empilhadas (Ações e permissões, Personas, Comandos, Frases, Limites, Alertas, Opt-out), cada uma numa caixa com título e o botão **Salvar** no cabeçalho dela. No celular, as caixas ocupam a largura toda.
+* **Layout:** uma página só, com as seções empilhadas (Ações e permissões, Personas, Comandos de texto, Comandos com IA, Frases, Limites, Alertas, Opt-out), cada uma numa caixa com título e o botão **Salvar** no cabeçalho dela. No celular, as caixas ocupam a largura toda.
 * **Aba:** terceira aba do cabeçalho, **Configurações**, depois de Dashboard e Alertas.
 * **Avisos:** sucesso e erro de cada Salvar aparecem em `#notices`, como no "Enviar relatório" (seção 3.4.1). O erro de validação lista os campos recusados.
 * **Componentes novos**, todos no estilo pixel art atual:
   * **Checkbox** e **interruptor liga/desliga** com a moldura em degraus.
   * **Campo de texto** como o do login (`.field`) e **caixa de texto grande** para o system prompt, com rolagem no tema.
-  * **Listas editáveis** (personas, comandos, opt-out) com botões de adicionar e remover; remover pede confirmação.
+  * **Listas editáveis** (personas, as duas listas de comandos, opt-out) com botões de adicionar e remover; remover pede confirmação.
   * **Teto ao lado** de cada campo de limite, em texto secundário.

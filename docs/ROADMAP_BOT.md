@@ -26,7 +26,8 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 * **Personas** (`personas.json`): troca da persona padrão; criação e edição de personas (nome, emoji, palavras que a chamam e system prompt).
   * O system prompt de cada persona pode ser editado e detalhado à vontade. As **regras base** (segurança, regras da Twitch, formato da resposta) são montadas à parte e **não aparecem nem são editáveis** nesta tela.
   * Ao salvar, recusa palavras de chamada repetidas entre personas ou iguais às palavras-chave das ações.
-* **Comandos** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos. `!ignorar` e `!voltar` são fixos e não podem ser removidos.
+* **Comandos de texto** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos que respondem um texto fixo. `!ignorar` e `!voltar` aparecem como fixos e não podem ser removidos.
+* **Comandos com IA:** seção separada da anterior, para adicionar, editar e remover comandos que disparam uma ação de IA. Cada um escolhe a ação (e, se quiser, a persona).
 * **Frases** (`messages.json`): as frases do bot (cooldown, cota esgotada, resposta barrada, recusa por persona, opt-out, pedido em análise).
 * **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite (o teto do provedor aparece ao lado de cada campo, e valores acima dele são recusados); o tempo até um pedido em análise expirar e o tamanho máximo da fila.
 * **Alertas:** liga/desliga do som dos alertas, guardado no próprio aparelho (`localStorage`), sem arquivo em `config/`.
@@ -52,7 +53,7 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 * **Comandos com `!`** (decisão de 30/12/2026): comandos que o bot lê sem ser marcado, gerenciados na seção Comandos da página Configurações. A [SPECS_BOT.md](SPECS_BOT.md) já prevê esses comandos; no MVP só existem `!ignorar` e `!voltar`.
   * **Primeira versão: texto fixo.** Cada comando responde um texto definido pelo streamer (ex.: `!personas`). Vale só como primeira palavra, sem diferenciar maiúsculas, com cooldown próprio e com a permissão da tabela. A resposta passa pelo filtro de saída, como qualquer mensagem do bot.
   * **Arquivo:** `config/commands.json`, uma entrada por comando com nome, tipo (`texto` ou `acao`), texto (ou ação), cooldown e permissão. Nomes não podem repetir nem colidir com `!ignorar` e `!voltar`.
-  * **Ponta solta para IA:** o formato do comando já prevê um tipo (`texto` ou `acao`). No tipo `acao`, que fica para depois, o comando dispara uma ação de IA existente (ex.: `!resumo`), passando pelo mesmo fluxo de uma marcação: permissão, filtros, cooldowns, cota e persona.
+  * **Comandos com IA** (etapa 8 do marco 8): o tipo `acao` dispara uma ação de IA existente (ex.: `!resumo`), passando pelo mesmo fluxo de uma marcação: permissão, filtros, cooldowns, cota e persona. Os dois tipos ficam no mesmo arquivo, mas em seções separadas na página.
 * **`!ideia` / `!desafio`**: depende do nome do jogo atual, que vem do HUD. Exige integração entre os dois projetos.
 * **Ação `conversa`** (decisão do streamer, 29/12/2026; para depois do marco 7): responder a frases que marcam o bot sem ação reconhecida, como "@pixiu_bot bardin me dê um feliz natal". Hoje elas são ignoradas, porque não têm palavra-chave nas 5 primeiras palavras nem terminam em `?`.
   * Entra só quando nenhuma outra ação foi reconhecida e segue o mesmo fluxo das outras: permissão, filtros de entrada e saída, cooldowns, cota e persona (o nome da persona no texto continua escolhendo quem responde).

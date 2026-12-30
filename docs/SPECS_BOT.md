@@ -153,4 +153,5 @@ Marcos, nesta ordem, cada um testável sozinho (stack em [TECH_STACK_BOT.md](TEC
    4. Frases (`messages.json`).
    5. Limites e fila (`limits.json`).
    6. Alertas e opt-out.
-   7. Comandos com `!` do tipo texto (`config/commands.json`, novo; única etapa com lógica nova no chat).
+   7. Comandos de texto fixo com `!` (`config/commands.json`, novo) e a seção **Comandos de texto**.
+   8. Comandos com IA com `!` (tipo `acao`, no mesmo arquivo) e a seção **Comandos com IA**. As etapas 7 e 8 são as únicas com lógica nova no chat.
