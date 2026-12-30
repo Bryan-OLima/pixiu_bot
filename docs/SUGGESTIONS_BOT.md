@@ -11,6 +11,46 @@ Ideias e alternativas ainda não decididas. Quando uma for aprovada, ela passa p
 
 ---
 
+## Personas com lore, cara e balão na live
+Ideia do streamer (30/12/2026): dar vida às personas, com uma história e uma imagem que aparece na live quando alguém interage com elas.
+
+### Lore
+* Campo novo `lore` em cada persona do `personas.json`, editável na seção Personas da página Configurações: quem é, de onde veio, manias, bordões e relação com as outras personas.
+* **No prompt:** só um **resumo bem curto** (campo `loreShort`, uma ou duas frases), para dar tom sem gastar tokens. A lore inteira não vai para a IA.
+* **Comando no chat:** `!<nome da persona>`, como `!ironildo`, `!bardin` e `!ranzildo`. O comando sai do `properName`, então muda junto quando a persona é renomeada ou trocada. Responde um trecho curto da lore com o emoji. A validação precisa recusar um comando de `config/commands.json` com o mesmo nome de uma persona.
+
+### Imagem e balão na live (overlay)
+* **Decisão:** overlay próprio do bot. Uma rota nova (ex.: `/overlay`) que o streamer adiciona no OBS como fonte de navegador. A página escuta o bot por SSE.
+* Quando uma persona responde, ela entra na tela com a imagem dela e um balão com a fala, que aparece digitando aos poucos. Depois de alguns segundos, ela sai.
+* **Variações de imagem por clima:** `falando` (padrão), `rindo`, `irritado` e `pensando`. A ação escolhe a variação: `pensando` enquanto espera a IA, e `irritado` no cooldown ou numa recusa, por exemplo. Se faltar uma variação, usa a imagem `falando`.
+* **Segurança:** o balão mostra só o texto que passou pelo filtro de saída, igual ao que foi para o chat. Nada é gravado, então logs e estatísticas continuam sem texto de mensagens. Pedidos barrados ou em análise na fila não aparecem.
+* **Migração:** o overlay fica isolado (uma página e um evento SSE), para poder ir depois para outra aplicação, como o HUD do [live-status](https://github.com/Bryan-OLima/live-status) (bloco temporário, F1). O bot só passaria a mandar o mesmo evento para a API do HUD.
+* As imagens ficam em `web/assets/personas/<id>/<variação>.png`.
+
+### Imagens: prompts para o Nano Banana
+Para manter as imagens parecidas entre si:
+1. Gerar primeiro a imagem `falando` de cada persona com o **bloco de estilo** e a **descrição** dela.
+2. Gerar as outras variações **mandando a imagem `falando` como referência**, com o bloco de estilo e só a mudança de expressão.
+3. Tirar o fundo verde (chroma key) antes de colocar no projeto. O Nano Banana não gera fundo transparente de forma confiável.
+
+**Bloco de estilo (igual em todas):**
+> 16-bit pixel art character portrait, chest-up, facing slightly to the right, crisp pixels with no anti-aliasing, limited warm sunset palette (deep brown #1a120d, orange #e8913a, amber #f2b45a, cream #f3e3c8), dark 1px outline, soft pixel shading from the upper left, square 512x512 image, character centered, solid flat pure green background #00FF00, no text, no border, no shadow on the background.
+
+**Descrição de cada persona:**
+* **Ironildo (narrador):** a middle-aged nature documentary narrator, neat grey mustache, raised eyebrow with a smug half-smile, tweed jacket with a bow tie, holding a vintage studio microphone.
+* **Bardin (NPC de taverna):** a cheerful stout tavern bard and innkeeper, red rosy cheeks, braided brown beard, feathered cap, apron over a medieval tunic, a lute on his back and a foaming wooden mug of ale in hand.
+* **Ranzildo (velho rabugento):** a grumpy old man, bald with tufts of white hair on the sides, thick eyebrows in a deep frown, round glasses on the tip of his nose, knitted cardigan, one hand on his aching lower back.
+
+**Variações (com a imagem `falando` como referência):**
+> Same character, same outfit, same style, same palette and framing as the reference image. Change only the expression and pose: `<variação>`.
+
+* `falando`: mouth open mid-sentence, one hand gesturing.
+* `rindo`: laughing with eyes squeezed shut, head tilted back.
+* `irritado`: angry frown, clenched teeth, small pixel steam puff above the head.
+* `pensando`: hand on chin, eyes looking up, small pixel "..." above the head.
+
+---
+
 # Integração com o HUD
 
 Ideias para implementar **neste projeto**. Elas usam a API do HUD, mas o código fica no bot. O HUD é outro projeto do streamer: [live-status](https://github.com/Bryan-OLima/live-status). A API dele está descrita no README de lá (seção "Integração com o bot").
