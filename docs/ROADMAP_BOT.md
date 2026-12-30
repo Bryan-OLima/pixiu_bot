@@ -13,6 +13,9 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 
 ## Controle de acesso
 * **Painel simples em HTML/CSS** para gerir as permissões por ação, com checkboxes (`[x] todos`, `[ ] inscritos`, `[ ] vips`, `[ ] mods`; o broadcaster é sempre liberado). Ele edita o `config/permissions.json`, que já existe desde a primeira versão.
+  * **Onde fica** (decisão de 30/12/2026): terceira aba do cabeçalho, **Permissões** (pode virar **Config** se entrarem outros ajustes, como cooldowns e personas), atrás do mesmo login e usável no celular. Não fica na dashboard, para não misturar estatística com configuração.
+  * **Tela:** um quadro no estilo das caixas atuais, com uma linha por ação (resumo, vibe, explica, pergunta, enquete) e as colunas todos, inscritos, vips e mods. O broadcaster não aparece, porque é sempre liberado.
+  * **Salvar:** botão cheio no cabeçalho do quadro. Grava o `permissions.json` e recarrega sem reiniciar o bot. Sucesso e erro aparecem em `#notices`, como no "Enviar relatório".
 * **Shared Chat:** incluir no buffer as mensagens dos outros canais em lives em colaboração (hoje são ignoradas por completo), se fizer falta no resumo e na vibe.
 * **Abrir o bot para todo o chat**, quando o projeto estiver estável e as cotas permitirem.
 
