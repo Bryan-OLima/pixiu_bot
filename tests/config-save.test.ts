@@ -16,6 +16,8 @@ import { actionsSection } from "../src/web/sections/actions.js";
 import { personasSection } from "../src/web/sections/personas.js";
 import { messagesSection } from "../src/web/sections/messages.js";
 import { limitsSection } from "../src/web/sections/limits.js";
+import { OptOutStore } from "../src/bot/optout.js";
+import { mountOptout } from "../src/web/optout.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
 const cleanups: (() => void)[] = [];
@@ -393,5 +395,50 @@ describe("seção limites", () => {
     expect(r.status).toBe(422);
     expect((await r.json()).errors.join(" ")).toContain("teto do provedor (100)");
     expect((await s.put({ providers: [{ id: "outro", limit: 1, thresholdPct: 95 }], queue: q })).status).toBe(400);
+  });
+});
+
+describe("opt-out pela página", () => {
+  async function boot() {
+    const dir = copyConfig();
+    const optout = new OptOutStore(path.join(dir, "optout.json"));
+    optout.apply("ignore", "11", "Zeca", 0, 0);
+    optout.apply("ignore", "22", "Ana", 0, 0);
+    const app = createApp({
+      webDir: paths.web,
+      sessions: new SessionStore(path.join(dir, "sessions.json")),
+      limiter: new LoginLimiter(),
+      getPasswordHash: () => hashPassword("senha-de-teste"),
+      getStatus: () => ({ bot: "b", channel: "c", uptimeSec: 1, url: null, chips: {}, alertsPending: 0, currentSession: "s" }),
+      onShutdown: () => {},
+      log: quiet(),
+      extend: (api) => mountOptout(api, optout),
+    });
+    const server: Server = await new Promise((r) => {
+      const s = app.listen(0, "127.0.0.1", () => r(s));
+    });
+    cleanups.push(() => server.close());
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const login = await fetch(base + "/api/login", { method: "POST", headers: { "content-type": "application/json", origin: base }, body: JSON.stringify({ password: "senha-de-teste" }) });
+    const cookie = (login.headers.get("set-cookie") ?? "").split(";")[0]!;
+    return { dir, optout, base, cookie };
+  }
+
+  it("lista em ordem de nome e remove; o arquivo acompanha", async () => {
+    const s = await boot();
+    const list = await (await fetch(s.base + "/api/optout", { headers: { cookie: s.cookie } })).json();
+    expect(list.users).toEqual([{ id: "22", name: "Ana" }, { id: "11", name: "Zeca" }]);
+    const r = await fetch(s.base + "/api/optout/11", { method: "DELETE", headers: { cookie: s.cookie, origin: s.base } });
+    expect(r.status).toBe(200);
+    expect(s.optout.has("11")).toBe(false);
+    expect(new OptOutStore(path.join(s.dir, "optout.json")).has("11")).toBe(false);
+  });
+
+  it("quem não está na lista: 404; sem origem: 403; sem login: 401", async () => {
+    const s = await boot();
+    expect((await fetch(s.base + "/api/optout/99", { method: "DELETE", headers: { cookie: s.cookie, origin: s.base } })).status).toBe(404);
+    expect((await fetch(s.base + "/api/optout/22", { method: "DELETE", headers: { cookie: s.cookie } })).status).toBe(403);
+    expect((await fetch(s.base + "/api/optout")).status).toBe(401);
+    expect(s.optout.has("22")).toBe(true);
   });
 });

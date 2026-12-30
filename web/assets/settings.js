@@ -17,10 +17,17 @@ async function loadSection(name) {
   if (!s || !el) return;
   const body = el.querySelector(".body");
   try {
-    const r = await api(`/api/config/${name}`);
-    if (!r.ok) throw new Error();
-    s.render(body, r.body);
-    el.querySelector("[data-save]").disabled = false;
+    let data = null;
+    if (s.load) data = await s.load();
+    else {
+      const r = await api(`/api/config/${name}`);
+      if (!r.ok) throw new Error();
+      data = r.body;
+    }
+    s.render(body, data);
+    const save = el.querySelector("[data-save]");
+    if (s.noSave) save.classList.add("hidden");
+    save.disabled = false;
   } catch {
     body.innerHTML = `<p class="muted">Não consegui carregar esta seção.</p>`;
   }
@@ -35,6 +42,11 @@ async function saveSection(name) {
   btn.disabled = true;
   btn.textContent = "Salvando...";
   try {
+    if (s.save) {
+      s.save(el.querySelector(".body"));
+      notice("ok", `${title}: salvo neste aparelho.`);
+      return;
+    }
     const r = await api(`/api/config/${name}`, { method: "PUT", body: JSON.stringify(s.collect(el.querySelector(".body"))) });
     if (r.ok) {
       notice("ok", `${title}: salvo. Já vale para os próximos pedidos.`);
@@ -244,6 +256,47 @@ SECTIONS.limits = {
         decisionTimeoutMs: intOf(body.querySelector('[data-f="qTimeout"]')) * 1000,
       },
     };
+  },
+};
+
+// ---- Seção: Alertas (etapa 6) ----
+// Guardado só neste aparelho (localStorage); não há arquivo em config/.
+SECTIONS.alerts = {
+  load: async () => ({ sound: localStorage.getItem("pixiu.sound") !== "off" }),
+  render(body, d) {
+    body.innerHTML = `<div class="set-row"><label>${toggle('data-f="sound"', d.sound, "Som dos alertas")} Som dos alertas neste aparelho</label></div>
+      <p class="muted">Vale só para este navegador. A vibração do celular continua ligada.</p>`;
+  },
+  save(body) {
+    localStorage.setItem("pixiu.sound", body.querySelector('[data-f="sound"]').checked ? "on" : "off");
+  },
+};
+
+// ---- Seção: Opt-out (etapa 6) ----
+SECTIONS.optout = {
+  noSave: true,
+  load: async () => {
+    const r = await api("/api/optout");
+    if (!r.ok) throw new Error();
+    return r.body;
+  },
+  render(body, d) {
+    body.innerHTML = d.users.length
+      ? `<p class="muted">Quem digitou !ignorar. Remover faz o bot voltar a responder a pessoa (como se ela tivesse digitado !voltar).</p>
+        <ul class="optout-list">${d.users.map((u) => `<li data-id="${esc(u.id)}"><span>${esc(u.name)}</span><button class="btn btn-outline small" type="button">Remover</button></li>`).join("")}</ul>`
+      : `<p class="muted">Ninguém na lista.</p>`;
+    body.querySelectorAll(".optout-list button").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const li = b.closest("li");
+        const name = li.querySelector("span").textContent;
+        if (!confirm(`Tirar ${name} do opt-out?`)) return;
+        const r = await api(`/api/optout/${encodeURIComponent(li.dataset.id)}`, { method: "DELETE" }).catch(() => null);
+        if (r && r.ok) {
+          notice("ok", `Opt-out: ${name} removido.`);
+          loadSection("optout");
+        } else notice("err", `Opt-out: não consegui remover ${name}.`);
+      }),
+    );
   },
 };
 

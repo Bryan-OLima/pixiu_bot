@@ -249,7 +249,7 @@ Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMA
 * **`PUT /api/config/<seção>`**: recebe a seção inteira, valida com as regras do `validate.ts` (incluindo as que cruzam arquivos), grava com segurança (temporário + renomear, com `.bak` da versão anterior) e recarrega.
   * `200 { "ok": true, "savedAt": "..." }`
   * `422 { "error": "invalid_config", "errors": ["..."] }` se a validação falhar. Nada é gravado. As mensagens citam campo e motivo, nunca termos da lista de bloqueio.
-* **`GET /api/optout`** e **`DELETE /api/optout/:id`**: lista quem está em opt-out (id e nome) e remove alguém. O arquivo nunca sai do PC; a rota só responde na rede local, como todas as outras.
+* **`GET /api/optout`** e **`DELETE /api/optout/:id`** (etapa 6): `GET` devolve `{ users: [{ id, name }] }` em ordem de nome; `DELETE` remove a pessoa (como se ela tivesse digitado `!voltar`, sem frase no chat) e responde `200 { ok: true }`, ou `404 not_found` se ela não estiver na lista. O arquivo nunca sai do PC; a rota só responde na rede local, como todas as outras.
 * A lista de bloqueio e o `.env` não têm rota.
 
 ## 7. Resumo das rotas

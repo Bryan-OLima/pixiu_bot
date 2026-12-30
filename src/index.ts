@@ -15,6 +15,7 @@ import { mountStats } from "./web/stats.js";
 import { ReportSender } from "./report/report.js";
 import { mountReport } from "./web/report.js";
 import { mountSettings } from "./web/settings.js";
+import { mountOptout } from "./web/optout.js";
 import { actionsSection } from "./web/sections/actions.js";
 import { personasSection } from "./web/sections/personas.js";
 import { messagesSection } from "./web/sections/messages.js";
@@ -172,6 +173,7 @@ async function main(): Promise<void> {
       alerts.mount(api);
       mountReport(api, report);
       mountStats(api, { dir: STATS_DIR, currentSession: session.id, getConfig: () => store.config, usage, optoutNames: () => optout.names() });
+      mountOptout(api, optout);
       // Seções da página Configurações: cada etapa do marco 8 liga a sua.
       mountSettings(api, { dir: paths.config, store, sections: { actions: actionsSection, personas: personasSection, messages: messagesSection, limits: limitsSection } });
     },

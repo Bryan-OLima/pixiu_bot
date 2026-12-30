@@ -51,6 +51,18 @@ export class OptOutStore {
     return new Set([...this.users.values()].map((n) => n.toLowerCase()));
   }
 
+  /** Lista para a página Configurações (só na rede local; o arquivo nunca sai do PC). */
+  list(): { id: string; name: string }[] {
+    return [...this.users].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Remove pela página Configurações. Devolve false se a pessoa não estava na lista. */
+  remove(userId: string): boolean {
+    if (!this.users.delete(userId)) return false;
+    this.save();
+    return true;
+  }
+
   apply(cmd: OptOutCommand, userId: string, userName: string, now: number, confirmIntervalMs: number): OptOutResult {
     const inList = this.users.has(userId);
     const changed = cmd === "ignore" ? !inList : inList;

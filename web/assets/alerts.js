@@ -17,9 +17,11 @@ const serverNow = () => Date.now() + state.offset;
 
 // ---------- som e vibração ----------
 let audio = null;
+/** Som desligado na página Configurações (guardado neste aparelho). A vibração continua. */
+const soundOff = () => localStorage.getItem("pixiu.sound") === "off";
 function beep() {
   if (navigator.vibrate) navigator.vibrate(200);
-  if (!audio) return;
+  if (!audio || soundOff()) return;
   // "Moeda" retrô: duas notas de onda quadrada subindo, a segunda some aos poucos.
   const t = audio.currentTime;
   const o = audio.createOscillator();
@@ -34,6 +36,7 @@ function beep() {
   o.start(t);
   o.stop(t + 0.5);
 }
+if (soundOff()) $("#soundBar").classList.add("hidden");
 $("#soundBtn").addEventListener("click", () => {
   audio = new (window.AudioContext || window.webkitAudioContext)();
   $("#soundBar").classList.add("hidden");

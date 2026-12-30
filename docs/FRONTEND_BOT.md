@@ -146,3 +146,5 @@ Decisão de 30/12/2026. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Co
   * **Campo de texto** como o do login (`.field`) e **caixa de texto grande** para o system prompt, com rolagem no tema.
   * **Listas editáveis** (personas, as duas listas de comandos, opt-out) com botões de adicionar e remover; remover pede confirmação.
   * **Teto ao lado** de cada campo de limite, em texto secundário.
+* **Seção Alertas** (etapa 6): o interruptor do som fica guardado no próprio navegador (`localStorage`, chave `pixiu.sound`). Com o som desligado, a página de alertas não toca nem mostra a faixa "Ativar som"; a vibração continua. O Salvar dessa seção não chama a API.
+* **Seção Opt-out** (etapa 6): lista com um botão Remover por pessoa, que pede confirmação e já remove (a seção não tem Salvar).
