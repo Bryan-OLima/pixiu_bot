@@ -76,7 +76,7 @@ export function describeDecision(userName: string, d: Decision): string | null {
       return `${userName}: ${what} (${d.changed ? "lista atualizada" : "repetido, nada mudou"}${d.say ? ", confirmação enviada" : ""}).`;
     }
     case "command": {
-      const why = { sent: "respondido", cooldown: "em cooldown, em silêncio", noPermission: "sem permissão (ignorado)", blocked: "texto barrado pelo filtro, não enviado", unsupported: "comando com IA ainda não disponível (ignorado)" }[d.result];
+      const why = { sent: "respondido", cooldown: "em cooldown, em silêncio", noPermission: "sem permissão (ignorado)", blocked: "texto barrado pelo filtro, não enviado", empty: "sem pedido depois do comando (ignorado)", unsupported: "ação do comando não existe (ignorado)" }[d.result];
       return `${userName}: !${d.name} (${why}).`;
     }
     case "ignored":

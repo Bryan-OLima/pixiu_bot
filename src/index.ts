@@ -176,7 +176,7 @@ async function main(): Promise<void> {
       mountStats(api, { dir: STATS_DIR, currentSession: session.id, getConfig: () => store.config, usage, optoutNames: () => optout.names() });
       mountOptout(api, optout);
       // Seções da página Configurações: cada etapa do marco 8 liga a sua.
-      mountSettings(api, { dir: paths.config, store, sections: { actions: actionsSection, personas: personasSection, messages: messagesSection, limits: limitsSection, "commands-text": commandsSection("texto") } });
+      mountSettings(api, { dir: paths.config, store, sections: { actions: actionsSection, personas: personasSection, messages: messagesSection, limits: limitsSection, "commands-text": commandsSection("texto"), "commands-ai": commandsSection("acao") } });
     },
     webDir: paths.web,
     sessions: new SessionStore(),

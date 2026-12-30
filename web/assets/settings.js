@@ -357,6 +357,7 @@ function commandsSectionUi(type) {
   };
 }
 SECTIONS["commands-text"] = commandsSectionUi("texto");
+SECTIONS["commands-ai"] = commandsSectionUi("acao");
 
 document.querySelectorAll(".set-sec").forEach((el) => {
   const name = el.dataset.section;

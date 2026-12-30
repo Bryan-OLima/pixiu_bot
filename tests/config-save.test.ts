@@ -472,3 +472,22 @@ describe("seção comandos de texto", () => {
     expect(readJson(s.dir, "commands.json").commands.map((c: any) => c.name)).toEqual(["discord", "resumo"]);
   });
 });
+
+describe("seção comandos com IA", () => {
+  const cmd = { name: "resumao", enabled: true, cooldownMs: 60000, roles: ["inscritos"], action: "resumo", persona: "" };
+
+  it("PUT grava ação e persona (vazia vira null); GET traz ações e personas", async () => {
+    const s = await bootSection("commands-ai", commandsSection("acao"));
+    const d = await s.get();
+    expect(d.actions).toContain("resumo");
+    expect(d.personas.length).toBe(3);
+    expect((await s.put({ commands: [cmd] })).status).toBe(200);
+    expect(readJson(s.dir, "commands.json").commands[0]).toEqual({ name: "resumao", type: "acao", enabled: true, cooldownMs: 60000, roles: ["inscritos"], action: "resumo", persona: null });
+  });
+
+  it("ação ou persona inexistente: 422", async () => {
+    const s = await bootSection("commands-ai", commandsSection("acao"));
+    expect((await s.put({ commands: [{ ...cmd, action: "danca" }] })).status).toBe(422);
+    expect((await s.put({ commands: [{ ...cmd, persona: "pirata" }] })).status).toBe(422);
+  });
+});

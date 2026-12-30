@@ -12,6 +12,8 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Suporte à Kick.** API e autenticação diferentes das da Twitch, e as regras de bot da plataforma ainda precisam ser verificadas.
 
 ## Configurações (página única)
+> **Implementado no marco 8** (30/12/2026, branch `feat/marco-8-configuracoes`). A especificação vigente está em [SPECS_BOT.md](SPECS_BOT.md), [API_BOT.md](API_BOT.md) (seção 6.1) e [FRONTEND_BOT.md](FRONTEND_BOT.md) (seção 8); esta seção fica como registro.
+
 Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma página só, dividida em **seções** (não em páginas ou subabas), atrás do mesmo login e usável no celular. Não fica na dashboard, para não misturar estatística com configuração.
 
 **Regras de todas as seções**

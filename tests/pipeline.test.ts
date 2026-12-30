@@ -96,6 +96,38 @@ describe("Pipeline.handle", () => {
     expect(p.handle(sub("!inexistente"), T)).toEqual({ kind: "ignored", reason: "noMention" });
   });
 
+  it("comando com IA: segue o fluxo da ação, com persona fixa ou pedida, e o cooldown do comando", () => {
+    const cmds: Config = {
+      ...config,
+      permissions: { ...config.permissions, explica: ["mods"] },
+      commands: {
+        commands: [
+          { name: "ex", type: "acao", action: "explica", persona: null, cooldownMs: 10_000, roles: ["todos"] },
+          { name: "velho", type: "acao", action: "explica", persona: "rabugento", cooldownMs: 0, roles: ["todos"] },
+        ],
+      },
+    };
+    const p = setup({ cfg: cmds }).pipeline;
+    // A permissão do comando vale no lugar da permissão da ação (explica só para mods).
+    const d = p.handle(sub("!ex parry como velho"), T);
+    expect(d).toMatchObject({ kind: "accepted", action: "explica", personaId: "rabugento" });
+    expect(d.kind === "accepted" && d.prompt.user).toContain("parry");
+    expect(p.handle(sub("!ex dash", "2"), T + 1000)).toMatchObject({ kind: "command", result: "cooldown" });
+    // O cooldown da ação (explica, 20 s) também vale para o comando.
+    expect(p.handle(sub("!velho dash", "3"), T + 1000)).toMatchObject({ kind: "cooldown", layers: ["acao"] });
+    expect(p.handle(sub("!velho dash", "3"), T + 21_000)).toMatchObject({ kind: "accepted", personaId: "rabugento" });
+    expect(p.handle(sub("!velho", "4"), T + 22_000)).toMatchObject({ kind: "command", result: "empty" });
+  });
+
+  it("comando com IA de ação desligada: ignorado", () => {
+    const cmds: Config = {
+      ...config,
+      actions: { ...config.actions, explica: { ...config.actions.explica!, enabled: false } },
+      commands: { commands: [{ name: "ex", type: "acao", action: "explica", persona: null, cooldownMs: 0, roles: ["todos"] }] },
+    };
+    expect(setup({ cfg: cmds }).pipeline.handle(sub("!ex parry"), T)).toMatchObject({ kind: "ignored", reason: "disabled" });
+  });
+
   it("comando de texto com termo bloqueado não vai para o chat", () => {
     const cmds: Config = { ...fakeCfg, commands: { commands: [{ name: "fruta", type: "texto", text: "banana!", cooldownMs: 0, roles: ["todos"] }] } };
     expect(setup({ cfg: cmds }).pipeline.handle(sub("!fruta"), T)).toEqual({ kind: "command", name: "fruta", type: "texto", result: "blocked" });

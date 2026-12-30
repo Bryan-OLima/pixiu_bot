@@ -11,7 +11,7 @@ import type { ReviewDecision, ReviewItem, ReviewQueue } from "../moderation/queu
 import type { ChatBuffer } from "./buffer.js";
 import { Cooldowns, PhraseGate, type CooldownLayer } from "./cooldowns.js";
 import type { StreamInfo } from "./helix.js";
-import { interpret, stripBotMentions } from "./interpret.js";
+import { findPersona, interpret, stripBotMentions } from "./interpret.js";
 import { parseOptOutCommand, type OptOutStore } from "./optout.js";
 import { canUse } from "./permissions.js";
 import { fillPhrase, pickRandom } from "./phrases.js";
@@ -49,7 +49,7 @@ export interface HeldDecision {
 }
 
 /** Comando com ! (marco 8). sent: respondeu; os outros resultados ficam em silêncio. */
-export type CommandResult = "sent" | "cooldown" | "noPermission" | "blocked" | "unsupported";
+export type CommandResult = "sent" | "cooldown" | "noPermission" | "blocked" | "empty" | "unsupported";
 
 export type Decision =
   | { kind: "optout"; command: "ignore" | "back"; changed: boolean; say?: string }
@@ -191,9 +191,20 @@ export class Pipeline {
     const base = { kind: "command" as const, name: cmd.name, type: cmd.type };
     const allowed = m.roles.includes("broadcaster") || cmd.roles.includes("todos") || m.roles.some((r) => cmd.roles.includes(r));
     if (!allowed) return { ...base, result: "noPermission" };
-    if (cmd.type !== "texto") return { ...base, result: "unsupported" };
     const last = this.commandLast.get(cmd.name);
     if (last !== undefined && now - last < cmd.cooldownMs) return { ...base, result: "cooldown" };
+    if (cmd.type === "acao") {
+      // Comando com IA: o resto da mensagem é o pedido; segue o fluxo de uma marcação (filtros, cooldowns, cota, persona).
+      const action = cfg.actions[cmd.action ?? ""];
+      if (!action) return { ...base, result: "unsupported" };
+      const rest = m.text.trim().split(/\s+/).slice(1).join(" ");
+      if (!rest && action.historySize === 0) return { ...base, result: "empty" };
+      const p = findPersona(rest, cfg.personas);
+      const request = Array.from(p.cleaned).slice(0, cfg.settings.text.requestMaxChars).join("");
+      const d = this.proceed(m, cfg, { action: cmd.action!, personaId: cmd.persona || p.personaId, request }, rest, false, now);
+      if (d.kind === "accepted" || d.kind === "held") this.commandLast.set(cmd.name, now);
+      return d;
+    }
     // Filtro de saída: um texto fixo com termo bloqueado não vai para o chat.
     const text = fillPhrase(cmd.text ?? "", { displayName: m.displayName });
     const check = this.filters.get(cfg.blocklist).check(text);
@@ -233,14 +244,22 @@ export class Pipeline {
       requestMaxChars: s.text.requestMaxChars,
     });
     if (it.kind !== "request") return { kind: "ignored", reason: it.kind };
+    return this.proceed(m, cfg, it, stripBotMentions(m.text, s.twitch.botUsername) ?? m.text, true, now);
+  }
+
+  /**
+   * Passos 4 a 9 de um pedido já interpretado (marcação ou comando com IA).
+   * checkPermission false: o comando com ! já conferiu os papéis dele.
+   */
+  private proceed(m: MessageIn, cfg: Config, it: { action: string; personaId: string; request: string }, fullRequest: string, checkPermission: boolean, now: number): Decision {
+    const s = cfg.settings;
     // Ação desligada na página Configurações: ignora em silêncio, para todos (sem estatística).
     if (cfg.actions[it.action]?.enabled === false) return { kind: "ignored", reason: "disabled", action: it.action };
 
     // 4. Permissão: sem permissão, ignora em silêncio.
-    if (!canUse(m.roles, it.action, cfg.permissions)) return { kind: "ignored", reason: "noPermission", action: it.action, personaId: it.personaId };
+    if (checkPermission && !canUse(m.roles, it.action, cfg.permissions)) return { kind: "ignored", reason: "noPermission", action: it.action, personaId: it.personaId };
 
     // 5. Filtro de entrada, nível 1: barra, registra e alerta, sem API e sem responder no chat.
-    const fullRequest = stripBotMentions(m.text, s.twitch.botUsername) ?? m.text;
     const inCheck = this.filters.get(cfg.blocklist).check(fullRequest, mentionedNames(fullRequest));
     if (inCheck.level1) {
       this.logHit(m, "auto_input_n1", inCheck.level1, it.action, it.personaId, fullRequest, null);

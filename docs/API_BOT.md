@@ -238,7 +238,7 @@ Copia `data/stats/` para o clone do repositório privado (`REPORTS_REPO_PATH`), 
 
 A chamada **espera o fim** do envio (o front mostra "Enviando..." até a resposta). `detail` é um texto curto para a caixinha vermelha; nunca contém caminhos, chaves nem tokens. Envio síncrono confirmado em 28/12/2026.
 
-### 6.1 Configurações (marco 8, ainda não implementado)
+### 6.1 Configurações (marco 8, implementado em 30/12/2026)
 Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"). `<seção>` é `actions` (ações, permissões e cooldowns), `personas`, `messages`, `limits` ou `commands`.
 * **`GET /api/config/<seção>`**: devolve o conteúdo atual dos arquivos da seção. Personas trazem só a parte editável do system prompt; as regras base nunca saem pela API. Em `limits`, cada provedor vem com o teto do plano (`providerMax`).
 * **`actions`** (etapa 2): `GET` devolve `{ roles: ["todos","inscritos","vips","mods"], actions: [{ id, enabled, cooldownMs, roles }], cooldowns: { userMs, globalPerMinute } }`. O `PUT` recebe o mesmo formato (sem `roles` no topo). Só ações que já existem; o broadcaster não entra no corpo e, se já estiver na lista de uma ação, é mantido. Grava `actions.json`, `permissions.json` e só `cooldowns` no `settings.json`.
@@ -246,7 +246,7 @@ Decisão de 30/12/2026. Uma rota por seção da página Configurações ([ROADMA
 * **`messages`** (etapa 4): `GET` devolve `{ messages, personas: [{ id, name, emoji }] }` (as personas servem para a tela mostrar um grupo por persona). O `PUT` recebe `{ messages }` e grava o `messages.json` só com as coleções conhecidas; grupo por persona vazio sai do arquivo (a persona passa a usar a reserva).
 * **`limits`** (etapa 5): `GET` devolve `{ providers: [{ id, model, unit, limit, providerMax, thresholdPct, reset }], queue: { maxItems, decisionTimeoutMs } }`. O `PUT` recebe `{ providers: [{ id, limit, thresholdPct }], queue }` e grava só esses campos do `limits.json` e do `settings.json`. `limit` acima de `providerMax`: `422`.
 * **`commands-text`** (etapa 7) e **`commands-ai`** (etapa 8): `GET` devolve `{ roles, reserved: ["ignorar","voltar"], actions, personas, commands }`, só com os comandos do tipo da seção. O `PUT` recebe `{ commands: [{ name, enabled, cooldownMs, roles, text }] }` (texto) ou `{ commands: [{ name, enabled, cooldownMs, roles, action, persona }] }` (IA) e grava o `commands.json`, mantendo os comandos do outro tipo. O nome é gravado sem `!` e em minúsculas. Recusa (`422`): nome do opt-out, repetido (entre os dois tipos) ou com caracteres fora de `a-z`, `0-9` e `_`; resposta vazia; ação ou persona inexistente.
-* **Ligadas por etapa:** a base (etapa 1) já responde, mas cada seção só existe depois da sua etapa; antes disso, `404 not_found`. Corpo mal formado para a seção: `400 bad_request`.
+* Seção inexistente: `404 not_found`. Corpo mal formado para a seção: `400 bad_request`. A seção Alertas não tem rota (fica no navegador).
 * **`PUT /api/config/<seção>`**: recebe a seção inteira, valida com as regras do `validate.ts` (incluindo as que cruzam arquivos), grava com segurança (temporário + renomear, com `.bak` da versão anterior) e recarrega.
   * `200 { "ok": true, "savedAt": "..." }`
   * `422 { "error": "invalid_config", "errors": ["..."] }` se a validação falhar. Nada é gravado. As mensagens citam campo e motivo, nunca termos da lista de bloqueio.
