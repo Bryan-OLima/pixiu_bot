@@ -13,6 +13,8 @@ export interface Action {
   replyStyle: ReplyStyle;
   /** Recebe a linha "Jogo atual: ... Título da live: ..." no prompt. Ausente = false. */
   gameContext?: boolean;
+  /** Desligada: o bot ignora a ação em silêncio, até para o broadcaster. Ausente = ligada. */
+  enabled?: boolean;
   systemPrompt: string;
 }
 export type Actions = Record<string, Action>;
@@ -89,7 +91,8 @@ export interface ProviderLimits {
   /** Teto de tokens de saída deste provedor; null = usa o maxTokens da ação. */
   maxTokens: number | null;
   timeoutMs: number;
-  daily: { unit: "requests" | "tokens"; limit: number; thresholdPct: number; reset: QuotaReset };
+  /** providerMax: teto do plano do provedor (o que a conta mostra); o limit não pode passar dele. */
+  daily: { unit: "requests" | "tokens"; limit: number; providerMax?: number; thresholdPct: number; reset: QuotaReset };
   pause: { on429Ms: number; failuresInRow: number; failurePauseMs: number };
 }
 export interface Limits {
@@ -97,6 +100,28 @@ export interface Limits {
   providers: ProviderLimits[];
   /** Estimativa de tokens quando o provedor não informa (unit "tokens"). */
   charsPerToken: number;
+}
+
+// commands.json (marco 8, etapas 7 e 8; ROADMAP_BOT.md, "Comandos com !").
+export type CommandType = "texto" | "acao";
+export interface Command {
+  /** Sem o "!", minúsculas (ex.: "personas" responde a "!personas"). */
+  name: string;
+  type: CommandType;
+  /** Desligado: ignorado. Ausente = ligado. */
+  enabled?: boolean;
+  /** Tipo texto: a resposta fixa. Aceita {usuario}. */
+  text?: string;
+  /** Tipo acao: a ação de IA que o comando dispara e, se quiser, a persona. */
+  action?: string;
+  persona?: string | null;
+  /** Intervalo mínimo entre duas respostas do comando (para o canal todo). */
+  cooldownMs: number;
+  /** Quem pode usar (o broadcaster sempre pode). */
+  roles: Role[];
+}
+export interface Commands {
+  commands: Command[];
 }
 
 export interface Config {
@@ -107,6 +132,7 @@ export interface Config {
   settings: Settings;
   blocklist: Blocklist;
   limits: Limits;
+  commands: Commands;
 }
 
 export const CONFIG_FILES = {
@@ -117,4 +143,5 @@ export const CONFIG_FILES = {
   settings: "settings.json",
   blocklist: "blocklist.json",
   limits: "limits.json",
+  commands: "commands.json",
 } as const satisfies Record<keyof Config, string>;

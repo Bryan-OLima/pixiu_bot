@@ -7,7 +7,7 @@ Um micro-serviço em Node.js e TypeScript (Twurple) que mantém um buffer das me
 ---
 
 ## Como o bot é acionado
-As ações de IA são chamadas por **marcação** (`@Pixiu_bot ...`). Haverá também **comandos com `!`**, que o bot lê sem ser marcado: primeiro com texto fixo (ex.: `!personas`) e, depois, disparando ações de IA (decisão de 30/12/2026, ainda não implementada; ver [ROADMAP_BOT.md](ROADMAP_BOT.md), "Comandos com `!`"). No MVP, os únicos comandos com `!` são os de opt-out (`!ignorar` e `!voltar`).
+As ações de IA são chamadas por **marcação** (`@Pixiu_bot ...`). Há também **comandos com `!`**, que o bot lê sem ser marcado: de texto fixo ou disparando uma ação de IA (marco 8; ver "Comandos com `!`" abaixo). `!ignorar` e `!voltar` (opt-out) são fixos.
 
 1. **Palavra-chave nas primeiras palavras.** O bot procura uma palavra-chave (ou sinônimo) nas primeiras 5 palavras depois da marcação (janela configurável). Se houver mais de uma, vale a primeira que aparecer. Maiúsculas e acentos são ignorados.
    * Exemplo: `@Pixiu_bot pode resumir o chat?` → resumo.
@@ -39,6 +39,17 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 **Escopo da moderação do bot** (decisão do streamer, 28/12/2026): o bot é focado em interação. Ele só filtra e registra pedidos de quem ele atenderia (fora do opt-out, com ação reconhecida e com permissão). Todo o resto (opt-out, sem permissão, marcação sem ação e o chat em geral) fica com a moderação do canal, na Twitch.
 4. Envia a resposta curta (1 a 2 frases, até 500 caracteres) ao chat.
 
+## Comandos com `!`
+Decisão de 30/12/2026, implementada no marco 8 (etapas 7 e 8). Ficam em `config/commands.json` e são editados na página Configurações.
+* Valem só como **primeira palavra** da mensagem, sem diferenciar maiúsculas e sem marcar o bot. `!ignorar` e `!voltar` são fixos (opt-out) e vêm antes de tudo.
+* Quem está em opt-out é ignorado também nos comandos.
+* **Permissão:** papéis do comando (`todos`, `inscritos`, `vips`, `mods`); o broadcaster sempre pode. Sem permissão: silêncio.
+* **Cooldown do comando:** um intervalo para o canal todo; durante ele, silêncio.
+* **Texto fixo** (`type: "texto"`): responde o texto, com `{usuario}` trocado por `@nome`. Passa pelo filtro de saída: se tiver termo do nível 1 ou 2, não é enviado (só a linha no terminal).
+* Comando desligado ou não cadastrado: a mensagem segue o fluxo normal (como uma mensagem comum do chat).
+* **Comando com IA** (`type: "acao"`): o resto da mensagem vira o pedido, e segue o fluxo de uma marcação da ação escolhida: ação desligada, filtros de entrada, cooldowns (usuário, ação e global), cota, buffer, IA e filtro de saída. Os papéis do comando valem no lugar da permissão da ação. A persona é a do comando; sem ela, a pedida na mensagem ou a padrão. Sem pedido depois do comando, numa ação que não lê o chat (`historySize` 0), é ignorado. O cooldown do comando só conta quando o pedido segue para a IA.
+* Os comandos de texto não entram nas estatísticas nem no buffer; os pedidos dos comandos com IA entram nas estatísticas como os da ação.
+
 ## Ações (palavras-chave)
 
 | Ação | Palavras-chave (exemplos) | Função | Buffer Lido |
@@ -55,6 +66,7 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 
 ## Acesso
 * **Permissões por ação, configuráveis.** Cada ação tem uma lista de papéis permitidos: `todos`, `inscritos`, `vips`, `mods`, `broadcaster`. O broadcaster sempre pode. As permissões ficam em arquivo de configuração, não no código (ver [ARCHITECTURE_BOT.md](ARCHITECTURE_BOT.md)).
+* **Ação desligada** (`enabled: false` no `actions.json`, marco 8): o bot ignora a ação em silêncio, até para o broadcaster. As permissões, os cooldowns e o liga/desliga são editados na página Configurações, seção Ações e permissões.
 * **Fase inicial:**
   * Resumo, vibe, explica e pergunta: broadcaster, mods, VIPs e inscritos.
   * **Enquete:** só broadcaster e mods.
@@ -114,7 +126,7 @@ Cada ação define um `replyStyle`:
 ## Opt-out
 Qualquer pessoa do chat pode sair das interações com o bot, independentemente de papel:
 * **`!ignorar`**: entra na lista `data/optout.json`. O bot passa a ignorar as marcações dessa pessoa, tira as mensagens dela do buffer e não a cita em resumos nem a conta nos rankings. O bot confirma uma vez (ver [MESSAGES_BOT.md](MESSAGES_BOT.md)).
-* **`!voltar`**: sai da lista.
+* **`!voltar`**: sai da lista. O streamer também pode tirar alguém da lista na página Configurações, seção Opt-out (marco 8), sem frase no chat.
 * Os comandos valem só como **primeira palavra** da mensagem (`!ignorar`, `!voltar`), sem diferenciar maiúsculas.
 * **Formato do arquivo** (marco 2, 28/12/2026): `{ "users": { "<id da Twitch>": "<nome>" } }`. A chave é o id, porque o nome pode mudar; o nome fica só para facilitar a leitura à mão. Gravação atômica.
 * A mudança vale na hora; a confirmação sai no máximo 1 vez a cada 5 minutos por usuário, e comando repetido é ignorado em silêncio ([MESSAGES_BOT.md](MESSAGES_BOT.md), seção 6).
@@ -146,7 +158,7 @@ Marcos, nesta ordem, cada um testável sozinho (stack em [TECH_STACK_BOT.md](TEC
 7. Botão "Enviar relatório" (último passo; depende do repositório privado de relatórios). **Aqui o MVP está completo.**
 
 ### Depois do MVP
-8. **Página Configurações** (decisão de 30/12/2026; ainda não iniciado, começa só quando o streamer pedir). Uma página única (`/settings`), dividida em seções, que edita os arquivos de `config/` sem reiniciar o bot. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"; tela no [FRONTEND_BOT.md](FRONTEND_BOT.md), seção 8; rotas no [API_BOT.md](API_BOT.md), seção 6.1. Etapas, nesta ordem:
+8. **Página Configurações** (decisão de 30/12/2026; implementado em 30/12/2026 na branch `feat/marco-8-configuracoes`). Uma página única (`/settings`), dividida em seções, que edita os arquivos de `config/` sem reiniciar o bot. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"; tela no [FRONTEND_BOT.md](FRONTEND_BOT.md), seção 8; rotas no [API_BOT.md](API_BOT.md), seção 6.1. Etapas, nesta ordem:
    1. Base comum: rota `/settings`, aba no cabeçalho, gravação segura, validação, recarga e avisos.
    2. Ações e permissões (`actions.json`, `permissions.json`, cooldowns).
    3. Personas (`personas.json`).

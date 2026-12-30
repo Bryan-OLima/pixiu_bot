@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pixiu_bot · Configurações</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="win head">
+      <div class="bar"><span></span><span class="deco"><i></i><i></i><i></i></span></div>
+      <div class="body">
+        <div class="header">
+          <div class="avatar">P</div>
+          <div>
+            <h1>PIXIU_BOT <span class="mobile-only chip">🔔 <span data-alerts-count>0</span></span></h1>
+            <div class="chips wide" id="chips"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-outline" id="reportBtn" disabled>Enviar relatório</button>
+            <button class="btn btn-danger" id="shutdownBtn">Encerrar bot</button>
+          </div>
+          <a class="btn btn-outline mobile-only" href="/" aria-label="Menu" style="margin-left:auto;text-decoration:none">☰</a>
+        </div>
+        <div class="navrow">
+          <nav class="tabs wide">
+            <a class="tab" href="/">[ DASHBOARD ]</a>
+            <a class="tab" href="/alerts">[ ALERTAS (<span data-alerts-count>0</span>) ]</a>
+            <a class="tab active" href="/settings">[ CONFIGURAÇÕES ]</a>
+          </nav>
+          <div class="session-sel">Sessão: <span class="ok">●</span> <b id="sessionLabel">...</b> (Atual) ▼</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div id="notices"></div>
+
+  <main class="settings">
+    <section class="win set-sec" data-section="actions">
+      <div class="bar"><span>AÇÕES E PERMISSÕES</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="personas">
+      <div class="bar"><span>PERSONAS</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="commands-text">
+      <div class="bar"><span>COMANDOS DE TEXTO</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="commands-ai">
+      <div class="bar"><span>COMANDOS COM IA</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="messages">
+      <div class="bar"><span>FRASES</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="limits">
+      <div class="bar"><span>LIMITES</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="alerts">
+      <div class="bar"><span>ALERTAS</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+    <section class="win set-sec" data-section="optout">
+      <div class="bar"><span>OPT-OUT</span><span class="set-actions"><button class="btn btn-primary" data-save disabled>Salvar</button><span class="deco"><i></i><i></i><i></i></span></span></div>
+      <div class="body"><p class="muted">Em breve.</p></div>
+    </section>
+  </main>
+  <div class="footer">Alterações valem sem reiniciar o bot. A lista de bloqueio continua só no arquivo.</div>
+
+  <script src="/assets/common.js"></script>
+  <script src="/assets/settings.js"></script>
+</body>
+</html>

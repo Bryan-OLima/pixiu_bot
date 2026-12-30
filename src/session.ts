@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { paths } from "./paths.js";
+import { writeFileAtomic } from "./fsutil.js";
 
 export const SESSION_FILE = path.join(paths.data, "session.json");
 
@@ -54,9 +55,6 @@ export class Session {
   }
 
   private write(state: SessionState): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), "utf8");
-    fs.renameSync(tmp, this.file);
+    writeFileAtomic(this.file, JSON.stringify(state, null, 2));
   }
 }

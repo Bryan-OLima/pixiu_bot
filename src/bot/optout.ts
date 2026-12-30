@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { paths } from "../paths.js";
+import { writeFileAtomic } from "../fsutil.js";
 
 export const OPTOUT_FILE = path.join(paths.data, "optout.json");
 
@@ -50,6 +51,18 @@ export class OptOutStore {
     return new Set([...this.users.values()].map((n) => n.toLowerCase()));
   }
 
+  /** Lista para a página Configurações (só na rede local; o arquivo nunca sai do PC). */
+  list(): { id: string; name: string }[] {
+    return [...this.users].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Remove pela página Configurações. Devolve false se a pessoa não estava na lista. */
+  remove(userId: string): boolean {
+    if (!this.users.delete(userId)) return false;
+    this.save();
+    return true;
+  }
+
   apply(cmd: OptOutCommand, userId: string, userName: string, now: number, confirmIntervalMs: number): OptOutResult {
     const inList = this.users.has(userId);
     const changed = cmd === "ignore" ? !inList : inList;
@@ -65,9 +78,6 @@ export class OptOutStore {
 
   /** Gravação atômica (temporário + renomear). */
   private save(): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ users: Object.fromEntries(this.users) }, null, 2), "utf8");
-    fs.renameSync(tmp, this.file);
+    writeFileAtomic(this.file, JSON.stringify({ users: Object.fromEntries(this.users) }, null, 2));
   }
 }

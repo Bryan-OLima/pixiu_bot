@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { ProviderLimits } from "../config/types.js";
 import { paths } from "../paths.js";
+import { writeFileAtomic } from "../fsutil.js";
 
 export const USAGE_FILE = path.join(paths.data, "usage.json");
 const DAY_MS = 24 * 60 * 60_000;
@@ -65,9 +66,6 @@ export class UsageTracker {
   }
 
   private save(): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), "utf8");
-    fs.renameSync(tmp, this.file);
+    writeFileAtomic(this.file, JSON.stringify(this.state, null, 2));
   }
 }

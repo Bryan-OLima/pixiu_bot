@@ -12,6 +12,8 @@ Implementações futuras, fora do escopo da primeira versão. Quando uma entrar 
 * **Suporte à Kick.** API e autenticação diferentes das da Twitch, e as regras de bot da plataforma ainda precisam ser verificadas.
 
 ## Configurações (página única)
+> **Implementado no marco 8** (30/12/2026, branch `feat/marco-8-configuracoes`). A especificação vigente está em [SPECS_BOT.md](SPECS_BOT.md), [API_BOT.md](API_BOT.md) (seção 6.1) e [FRONTEND_BOT.md](FRONTEND_BOT.md) (seção 8); esta seção fica como registro.
+
 Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma página só, dividida em **seções** (não em páginas ou subabas), atrás do mesmo login e usável no celular. Não fica na dashboard, para não misturar estatística com configuração.
 
 **Regras de todas as seções**
@@ -19,7 +21,7 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 * **Gravação segura:** grava num arquivo temporário e renomeia por cima (o arquivo nunca fica pela metade). Antes, guarda a versão anterior como `<arquivo>.bak` em `config/`, para desfazer à mão.
 * **Recarga:** a carga já existe desde o marco 1 (`src/config/store.ts` observa `config/` e, se o arquivo novo for inválido, mantém o anterior). A página valida **antes** de gravar, com as mesmas regras do `validate.ts`, para o erro voltar na hora em vez de só no terminal. Cooldowns em andamento e itens na fila não são zerados quando uma regra muda: a regra nova vale a partir do pedido seguinte.
 * **Acesso:** qualquer aparelho logado na rede local pode editar tudo, inclusive system prompts e opt-out (decisão do streamer, 30/12/2026: tudo fica na rede local).
-* **Fora da página:** a lista de bloqueio (`config/blocklist.json` tem termos ofensivos reais; a edição continua direto no arquivo) e qualquer chave ou valor do `.env`.
+* **Fora da página:** a lista de bloqueio (`config/blocklist.json` tem termos ofensivos reais; a edição continua direto no arquivo), a regra base dos prompts (no `settings.json`) e qualquer chave ou valor do `.env`.
 
 **Seções**
 * **Ações e permissões:** um quadro com uma linha por ação (resumo, vibe, explica, pergunta, enquete e, quando existir, `conversa`). Cada linha tem um interruptor liga/desliga (`actions.json`), o cooldown da ação e as colunas todos, inscritos, vips e mods (`permissions.json`). O broadcaster não aparece, porque é sempre liberado. Os cooldowns por usuário e global também ficam aqui.
@@ -29,7 +31,7 @@ Decisão de 30/12/2026. Terceira aba do cabeçalho, **Configurações**: uma pá
 * **Comandos de texto** (ver "Comandos com `!`" em "Comandos"): adicionar, editar e remover comandos que respondem um texto fixo. `!ignorar` e `!voltar` aparecem como fixos e não podem ser removidos.
 * **Comandos com IA:** seção separada da anterior, para adicionar, editar e remover comandos que disparam uma ação de IA. Cada um escolhe a ação (e, se quiser, a persona).
 * **Frases** (`messages.json`): as frases do bot (cooldown, cota esgotada, resposta barrada, recusa por persona, opt-out, pedido em análise).
-* **Limites** (`limits.json`): a cota de uso por dia e por usuário, dentro do que cada provedor permite (o teto do provedor aparece ao lado de cada campo, e valores acima dele são recusados); o tempo até um pedido em análise expirar e o tamanho máximo da fila.
+* **Limites** (`limits.json`): o orçamento diário de cada provedor e a porcentagem em que o bot para, dentro do teto do plano (`daily.providerMax`, que aparece ao lado e recusa valores acima; implementado na etapa 5, 30/12/2026). Não há cota por usuário: o uso por pessoa é controlado pelos cooldowns; o tempo até um pedido em análise expirar e o tamanho máximo da fila.
 * **Alertas:** liga/desliga do som dos alertas, guardado no próprio aparelho (`localStorage`), sem arquivo em `config/`.
 * **Opt-out:** ver e remover quem está em `data/optout.json`. Só pela rede local: o arquivo nunca sai do PC.
 

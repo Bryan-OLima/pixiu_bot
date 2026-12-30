@@ -4,6 +4,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 import fs from "node:fs";
 import path from "node:path";
 import { paths } from "../paths.js";
+import { writeFileAtomic } from "../fsutil.js";
 
 const N = 16384;
 const R = 8;
@@ -88,10 +89,7 @@ export class SessionStore {
 
   private save(now: number): void {
     for (const [h, exp] of this.sessions) if (exp <= now) this.sessions.delete(h);
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
-    const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(this.sessions)), { encoding: "utf8", mode: 0o600 });
-    fs.renameSync(tmp, this.file);
+    writeFileAtomic(this.file, JSON.stringify(Object.fromEntries(this.sessions)), 0o600);
   }
 }
 

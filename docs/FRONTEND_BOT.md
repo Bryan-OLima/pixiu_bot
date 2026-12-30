@@ -135,7 +135,7 @@ Observações do streamer em 29/12/2026, comparando a página no ar com as image
 * **Etiquetas `SESSÃO` e `HOJE`:** fundo da janela, borda e texto âmbar (estavam todas laranja, ilegíveis).
 * **Um fundo só** para a página, as janelas, os cartões e as abas; aba não selecionada sem borda; linha da página com um brilho leve para cima.
 
-## 8. Configurações (rota `/settings`, marco 8, ainda não implementado)
+## 8. Configurações (rota `/settings`, marco 8, implementado em 30/12/2026)
 Decisão de 30/12/2026. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Configurações"; rotas no [API_BOT.md](API_BOT.md), seção 6.1.
 * **Sem imagem de referência:** a página segue o estilo das outras telas (seção 1 e seção 7): mesmo cabeçalho, mesmo fundo, caixas com a moldura em degraus, botões cheios e chips. Os ajustes visuais vêm depois, com a tela pronta.
 * **Layout:** uma página só, com as seções empilhadas (Ações e permissões, Personas, Comandos de texto, Comandos com IA, Frases, Limites, Alertas, Opt-out), cada uma numa caixa com título e o botão **Salvar** no cabeçalho dela. No celular, as caixas ocupam a largura toda.
@@ -146,3 +146,5 @@ Decisão de 30/12/2026. Escopo e regras no [ROADMAP_BOT.md](ROADMAP_BOT.md), "Co
   * **Campo de texto** como o do login (`.field`) e **caixa de texto grande** para o system prompt, com rolagem no tema.
   * **Listas editáveis** (personas, as duas listas de comandos, opt-out) com botões de adicionar e remover; remover pede confirmação.
   * **Teto ao lado** de cada campo de limite, em texto secundário.
+* **Seção Alertas** (etapa 6): o interruptor do som fica guardado no próprio navegador (`localStorage`, chave `pixiu.sound`). Com o som desligado, a página de alertas não toca nem mostra a faixa "Ativar som"; a vibração continua. O Salvar dessa seção não chama a API.
+* **Seção Opt-out** (etapa 6): lista com um botão Remover por pessoa, que pede confirmação e já remove (a seção não tem Salvar).
