@@ -71,8 +71,19 @@ const toggle = (attrs, on, label) =>
   `<label class="switch" title="${esc(label)}"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span></span><b class="sr">${esc(label)}</b></label>`;
 const check = (attrs, on, label) =>
   `<label class="pxcheck"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span></span><b class="sr">${esc(label)}</b></label>`;
+// Número com − e + na moldura pixel (as setinhas nativas do navegador ficam escondidas no CSS).
 const numField = (attrs, value, suffix) =>
-  `<span class="field small"><input type="number" min="0" step="1" ${attrs} value="${esc(value)}"></span>${suffix ? ` <small class="muted">${esc(suffix)}</small>` : ""}`;
+  `<span class="stepper"><button type="button" class="btn btn-outline step" data-step="-1" aria-label="Diminuir">−</button>` +
+  `<span class="field small"><input type="number" inputmode="numeric" min="0" step="1" ${attrs} value="${esc(value)}"></span>` +
+  `<button type="button" class="btn btn-outline step" data-step="1" aria-label="Aumentar">+</button></span>${suffix ? ` <small class="muted">${esc(suffix)}</small>` : ""}`;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-step]");
+  if (!b) return;
+  const input = b.parentElement.querySelector("input");
+  const max = input.max === "" ? Infinity : Number(input.max);
+  input.value = Math.min(max, Math.max(0, Math.round(Number(input.value) || 0) + Number(b.dataset.step)));
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
 const intOf = (input) => Math.max(0, Math.round(Number(input.value) || 0));
 
 // ---- Seção: Ações e permissões (etapa 2) ----

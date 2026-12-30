@@ -299,6 +299,12 @@ main.settings { display: flex; flex-direction: column; gap: 14px; max-width: 980
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .field.small { display: inline-block; width: 84px; vertical-align: middle; }
 .field.small input { padding: 5px 8px; font-size: 14px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.stepper .field.small { width: 64px; }
+.stepper .field.small input { text-align: center; }
+.btn.step { padding: 4px 9px; font-family: var(--font); font-size: 14px; line-height: 1; }
+.field input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.field input[type=number]::-webkit-inner-spin-button, .field input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .set-table { width: 100%; border-collapse: collapse; }
 .set-table th { color: var(--muted); font-weight: normal; font-size: 12px; text-align: center; padding: 4px 6px; }
 .set-table td { text-align: center; padding: 6px; border-top: 2px solid #3a281b; }
