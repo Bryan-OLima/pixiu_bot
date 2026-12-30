@@ -48,8 +48,12 @@ export interface HeldDecision {
   say?: string;
 }
 
+/** Comando com ! (marco 8). sent: respondeu; os outros resultados ficam em silêncio. */
+export type CommandResult = "sent" | "cooldown" | "noPermission" | "blocked" | "unsupported";
+
 export type Decision =
   | { kind: "optout"; command: "ignore" | "back"; changed: boolean; say?: string }
+  | { kind: "command"; name: string; type: "texto" | "acao"; result: CommandResult; say?: string }
   | { kind: "ignored"; reason: "optout" | "noMention" | "noAction" | "disabled" | "noPermission"; action?: string; personaId?: string }
   | { kind: "blocked"; action: string; personaId: string; category: string }
   | { kind: "cooldown"; action: string; personaId: string; layers: CooldownLayer[]; remainingMs: number; say?: string }
@@ -102,6 +106,8 @@ export class Pipeline {
   /** Limite das frases de cooldown, chat parado e falha (1 por usuário na janela + 1 a cada 10 s no total). */
   private phraseGate = new PhraseGate();
   private lastQuotaNotice: number | null = null;
+  /** Última resposta de cada comando com ! (cooldown do comando, para o canal todo). */
+  private commandLast = new Map<string, number>();
   private filters = new FilterCache();
   private readonly rng: () => number;
 
@@ -176,6 +182,26 @@ export class Pipeline {
     return { kind: "accepted", action: actionId, personaId, prompt, request, names };
   }
 
+  /** Comando com ! como primeira palavra; null se não for um comando cadastrado e ligado. */
+  private command(m: MessageIn, cfg: Config, now: number): Decision | null {
+    const first = m.text.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+    if (!first.startsWith("!")) return null;
+    const cmd = cfg.commands.commands.find((c) => c.name === first.slice(1) && c.enabled !== false);
+    if (!cmd) return null;
+    const base = { kind: "command" as const, name: cmd.name, type: cmd.type };
+    const allowed = m.roles.includes("broadcaster") || cmd.roles.includes("todos") || m.roles.some((r) => cmd.roles.includes(r));
+    if (!allowed) return { ...base, result: "noPermission" };
+    if (cmd.type !== "texto") return { ...base, result: "unsupported" };
+    const last = this.commandLast.get(cmd.name);
+    if (last !== undefined && now - last < cmd.cooldownMs) return { ...base, result: "cooldown" };
+    // Filtro de saída: um texto fixo com termo bloqueado não vai para o chat.
+    const text = fillPhrase(cmd.text ?? "", { displayName: m.displayName });
+    const check = this.filters.get(cfg.blocklist).check(text);
+    if (check.level1 || check.level2) return { ...base, result: "blocked" };
+    this.commandLast.set(cmd.name, now);
+    return { ...base, result: "sent", say: fitMessage(text, cfg.settings.text.responseMaxChars) };
+  }
+
   handle(m: MessageIn, now: number): Decision {
     const cfg = this.d.getConfig();
     const s = cfg.settings;
@@ -193,6 +219,10 @@ export class Pipeline {
 
     // 2. Opt-out: ignorado por completo.
     if (this.d.optout.has(m.userId)) return { kind: "ignored", reason: "optout" };
+
+    // 2b. Comandos com ! (não exigem marcar o bot).
+    const command = this.command(m, cfg, now);
+    if (command) return command;
 
     // 3. Ação e persona.
     const it = interpret(m.text, {

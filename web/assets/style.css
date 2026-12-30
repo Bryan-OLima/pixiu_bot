@@ -333,3 +333,4 @@ label.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; ma
 .set-sec .body > p.muted { margin: 4px 0 10px; font-size: 13px; }
 .optout-list { list-style: none; margin: 0; padding: 0; }
 .optout-list li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 2px solid #3a281b; }
+.item-card select { width: 100%; }

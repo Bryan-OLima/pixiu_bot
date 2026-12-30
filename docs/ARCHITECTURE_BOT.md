@@ -200,6 +200,7 @@ Pior caso, estimando ~3,5 caracteres por token em português (confirmar com as c
 | `personas.json` | Personas: id, nome, emoji, tags, `systemPrompt` e qual é a padrão ([PERSONAS_BOT.md](PERSONAS_BOT.md)) |
 | `messages.json` | **Todas** as coleções de frases fixas ([MESSAGES_BOT.md](MESSAGES_BOT.md)). As que variam por persona (recusa, chat parado) ficam agrupadas pelo `id` da persona; a reserva é a genérica na recusa e o velho rabugento no chat parado. Substitui o antigo `refusals.json` |
 | `settings.json` | Parâmetros gerais e a regra base comum dos prompts (lista abaixo) |
+| `commands.json` | Comandos com `!` (marco 8): `{ commands: [{ name, type: "texto" | "acao", enabled, text, action, persona, cooldownMs, roles }] }`. Começa vazio; editado na página Configurações ([SPECS_BOT.md](SPECS_BOT.md), "Comandos com `!`") |
 
 **Gravação pela página Configurações** (marco 8, etapa 1, 30/12/2026): `src/config/save.ts` valida a versão nova com as mesmas regras da carga (por arquivo e entre arquivos) **antes** de gravar. Se passar, copia o arquivo atual para `<arquivo>.bak`, grava de forma atômica (`writeFileAtomic` em `src/fsutil.ts`, a mesma função usada por tokens, sessões, opt-out e uso das cotas) e chama a recarga na hora. Se falhar, nada é gravado. O `blocklist.json` nunca é gravado pela página. O `settings.json` só é gravado pelas seções que mexem em campos dele (ex.: fila), que copiam o resto do arquivo como está; a regra base dos prompts não aparece em nenhuma seção. `config/*.bak` e `config/*.tmp` ficam fora do git.
 

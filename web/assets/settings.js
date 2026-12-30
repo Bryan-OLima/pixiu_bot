@@ -300,6 +300,64 @@ SECTIONS.optout = {
   },
 };
 
+// ---- Seções: Comandos (etapas 7 e 8) ----
+function commandCard(c, d, type) {
+  const roles = d.roles.map((r) => `<label class="radio">${check(`data-role="${esc(r)}"`, c.roles.includes(r), ROLE_LABEL[r] || r)} ${esc(ROLE_LABEL[r] || r)}</label>`).join("");
+  const specific =
+    type === "texto"
+      ? `<label>Resposta <small class="muted">(use {usuario} para o nome de quem pediu)</small>${textArea('data-f="text"', c.text || "")}</label>`
+      : `<div class="grid2">
+          <label>Ação de IA<select data-f="action">${d.actions.map((a) => `<option ${a === c.action ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+          <label>Persona<select data-f="persona"><option value="">(a padrão ou a pedida na mensagem)</option>${d.personas.map((p) => `<option value="${esc(p.id)}" ${p.id === c.persona ? "selected" : ""}>${esc(p.emoji + " " + p.name)}</option>`).join("")}</select></label>
+        </div>`;
+  return `<div class="item-card" data-command>
+    <div class="item-head">
+      <label>${toggle('data-f="enabled"', c.enabled !== false, "Ligado")} <span class="muted">Ligado</span></label>
+      <button class="btn btn-outline small" data-remove type="button">Remover</button>
+    </div>
+    <div class="grid2">
+      <label>Comando <small class="muted">(sem o !)</small>${textField('data-f="name"', c.name, "ex.: discord")}</label>
+      <label>Cooldown ${numField('data-f="cooldown"', secs(c.cooldownMs || 0), "s")}</label>
+    </div>
+    ${specific}
+    <div class="set-row">${roles}</div>
+  </div>`;
+}
+function commandsSectionUi(type) {
+  const empty = { name: "", enabled: true, cooldownMs: 30000, roles: ["todos"], text: "", action: "", persona: null };
+  return {
+    render(body, d) {
+      body.innerHTML = `<p class="muted">${type === "texto" ? "Respondem um texto fixo." : "Disparam uma ação de IA, como uma marcação do bot."} Valem como primeira palavra da mensagem, sem marcar o bot. ${d.reserved.map((n) => "!" + n).join(" e ")} são fixos (opt-out).</p>
+        <div data-list>${d.commands.map((c) => commandCard(c, d, type)).join("")}</div>
+        <button class="btn btn-outline" data-add type="button">+ Novo comando</button>`;
+      const list = body.querySelector("[data-list]");
+      body.querySelector("[data-add]").addEventListener("click", () => list.insertAdjacentHTML("beforeend", commandCard({ ...empty, action: d.actions[0] }, d, type)));
+      list.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-remove]");
+        if (!b) return;
+        const card = b.closest("[data-command]");
+        const name = card.querySelector('[data-f="name"]').value || "este comando";
+        if (confirm(`Remover !${name.replace(/^!/, "")}? Só vale depois de Salvar.`)) card.remove();
+      });
+    },
+    collect(body) {
+      return {
+        commands: [...body.querySelectorAll("[data-command]")].map((c) => {
+          const v = (f) => c.querySelector(`[data-f="${f}"]`);
+          const base = {
+            name: v("name").value.trim(),
+            enabled: v("enabled").checked,
+            cooldownMs: intOf(v("cooldown")) * 1000,
+            roles: [...c.querySelectorAll("[data-role]")].filter((i) => i.checked).map((i) => i.dataset.role),
+          };
+          return type === "texto" ? { ...base, text: v("text").value.trim() } : { ...base, action: v("action").value, persona: v("persona").value || null };
+        }),
+      };
+    },
+  };
+}
+SECTIONS["commands-text"] = commandsSectionUi("texto");
+
 document.querySelectorAll(".set-sec").forEach((el) => {
   const name = el.dataset.section;
   el.querySelector("[data-save]").addEventListener("click", () => saveSection(name));

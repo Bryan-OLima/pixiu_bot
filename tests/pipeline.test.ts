@@ -75,6 +75,32 @@ describe("Pipeline.handle", () => {
     expect(p.handle(sub("@pixiu_bot qual o boss?", "2"), T)).toMatchObject({ kind: "accepted", action: "pergunta" });
   });
 
+  it("comando de texto: responde, respeita cooldown, permissão e desligado", () => {
+    const cmds: Config = {
+      ...config,
+      commands: {
+        commands: [
+          { name: "discord", type: "texto", text: "Entra lá, {usuario}!", cooldownMs: 30_000, roles: ["todos"] },
+          { name: "mod", type: "texto", text: "Só mods.", cooldownMs: 0, roles: ["mods"] },
+          { name: "off", type: "texto", text: "x", cooldownMs: 0, roles: ["todos"], enabled: false },
+        ],
+      },
+    };
+    const p = setup({ cfg: cmds }).pipeline;
+    expect(p.handle(sub("!Discord agora"), T)).toEqual({ kind: "command", name: "discord", type: "texto", result: "sent", say: "Entra lá, @User1!" });
+    expect(p.handle(sub("!discord", "2"), T + 1000)).toMatchObject({ kind: "command", result: "cooldown" });
+    expect(p.handle(sub("!discord", "2"), T + 31_000)).toMatchObject({ result: "sent" });
+    expect(p.handle(sub("!mod"), T)).toMatchObject({ result: "noPermission" });
+    expect(p.handle({ ...sub("!mod"), roles: ["broadcaster"] }, T)).toMatchObject({ result: "sent" });
+    expect(p.handle(sub("!off"), T)).toEqual({ kind: "ignored", reason: "noMention" });
+    expect(p.handle(sub("!inexistente"), T)).toEqual({ kind: "ignored", reason: "noMention" });
+  });
+
+  it("comando de texto com termo bloqueado não vai para o chat", () => {
+    const cmds: Config = { ...fakeCfg, commands: { commands: [{ name: "fruta", type: "texto", text: "banana!", cooldownMs: 0, roles: ["todos"] }] } };
+    expect(setup({ cfg: cmds }).pipeline.handle(sub("!fruta"), T)).toEqual({ kind: "command", name: "fruta", type: "texto", result: "blocked" });
+  });
+
   it("opt-out: confirma, tira do buffer, passa a ignorar e volta", () => {
     const { pipeline: p, buffer } = setup();
     buffer.add({ userId: "1", userName: "user1", text: "mensagem antiga", emoteRanges: [] }, T);

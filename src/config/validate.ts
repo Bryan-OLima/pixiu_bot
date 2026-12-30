@@ -7,6 +7,7 @@ import {
   type Actions,
   type Blocklist,
   type BlocklistCategory,
+  type Commands,
   type Config,
   type Limits,
   type Messages,
@@ -308,6 +309,42 @@ export function validateLimits(data: unknown): Report {
   return c.report();
 }
 
+/** Nomes que não podem virar comando (opt-out é fixo). */
+export const RESERVED_COMMANDS = ["ignorar", "voltar"];
+
+export function validateCommands(data: unknown): Report {
+  const c = new Checker("commands.json");
+  if (!c.isObject(data, "")) return c.report();
+  if (!Array.isArray(data.commands)) {
+    c.err("commands", "precisa ser uma lista (pode ser vazia).");
+    return c.report();
+  }
+  const names = new Set<string>();
+  data.commands.forEach((raw: unknown, i) => {
+    const path = `commands[${i}]`;
+    if (!c.isObject(raw, path)) return;
+    const cmd = raw as Record<string, unknown>;
+    if (c.str(cmd.name, `${path}.name`)) {
+      const n = String(cmd.name);
+      if (!/^[a-z0-9_]{1,25}$/.test(n)) c.err(`${path}.name`, `"${n}": use só letras minúsculas sem acento, números e _, sem o "!".`);
+      if (RESERVED_COMMANDS.includes(n)) c.err(`${path}.name`, `"!${n}" é do opt-out e não pode ser usado.`);
+      if (names.has(n)) c.err(`${path}.name`, `"!${n}" repetido.`);
+      names.add(n);
+    }
+    if (cmd.type === "texto") {
+      if (!c.str(cmd.text, `${path}.text`) || !String(cmd.text).trim()) c.err(`${path}.text`, "o comando de texto precisa de uma resposta.");
+    } else if (cmd.type === "acao") {
+      c.str(cmd.action, `${path}.action`);
+      if (cmd.persona !== undefined && cmd.persona !== null && typeof cmd.persona !== "string") c.err(`${path}.persona`, "precisa ser o id de uma persona ou vazio.");
+    } else c.err(`${path}.type`, 'precisa ser "texto" ou "acao".');
+    if (cmd.enabled !== undefined && typeof cmd.enabled !== "boolean") c.err(`${path}.enabled`, "precisa ser true ou false.");
+    c.int(cmd.cooldownMs, `${path}.cooldownMs`, 0);
+    if (!Array.isArray(cmd.roles)) c.err(`${path}.roles`, "precisa ser uma lista de papéis.");
+    else for (const r of cmd.roles) if (!(ROLES as readonly unknown[]).includes(r)) c.err(`${path}.roles`, `papel inválido "${String(r)}".`);
+  });
+  return c.report();
+}
+
 export const FILE_VALIDATORS: Record<keyof Config, (data: unknown) => Report> = {
   limits: validateLimits,
   actions: validateActions,
@@ -316,6 +353,7 @@ export const FILE_VALIDATORS: Record<keyof Config, (data: unknown) => Report> = 
   messages: validateMessages,
   settings: validateSettings,
   blocklist: validateBlocklist,
+  commands: validateCommands,
 };
 
 /** Regras entre arquivos (itens 19 e 20 da revisão). Avisos, não erros. */
@@ -346,6 +384,11 @@ export function crossCheck(cfg: Config): Report {
       if (action) errors.push(`personas.json: a palavra "${normalize(w)}" da persona "${p.id}" já é palavra-chave da ação "${action}".`);
     }
   }
+  for (const cmd of cfg.commands.commands) {
+    if (cmd.type !== "acao") continue;
+    if (cmd.action && !(cmd.action in cfg.actions)) errors.push(`commands.json: "!${cmd.name}" dispara a ação "${cmd.action}", que não existe.`);
+    if (cmd.persona && !personaIds.has(cmd.persona)) errors.push(`commands.json: "!${cmd.name}" usa a persona "${cmd.persona}", que não existe.`);
+  }
   if (!personaIds.has(cfg.messages.chatIdleFallback)) {
     errors.push(`messages.json > chatIdleFallback: "${cfg.messages.chatIdleFallback}" não é uma persona cadastrada.`);
   }
@@ -368,5 +411,6 @@ export function normalizeConfig(cfg: Config): Config {
     messages: cfg.messages as Messages,
     blocklist: cfg.blocklist as Blocklist,
     limits: cfg.limits as Limits,
+    commands: cfg.commands as Commands,
   };
 }

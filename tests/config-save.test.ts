@@ -17,6 +17,7 @@ import { personasSection } from "../src/web/sections/personas.js";
 import { messagesSection } from "../src/web/sections/messages.js";
 import { limitsSection } from "../src/web/sections/limits.js";
 import { OptOutStore } from "../src/bot/optout.js";
+import { commandsSection } from "../src/web/sections/commands.js";
 import { mountOptout } from "../src/web/optout.js";
 import { mountSettings, type SettingsSection } from "../src/web/settings.js";
 
@@ -440,5 +441,34 @@ describe("opt-out pela página", () => {
     expect((await fetch(s.base + "/api/optout/22", { method: "DELETE", headers: { cookie: s.cookie } })).status).toBe(403);
     expect((await fetch(s.base + "/api/optout")).status).toBe(401);
     expect(s.optout.has("22")).toBe(true);
+  });
+});
+
+describe("seção comandos de texto", () => {
+  const cmd = { name: "!Discord", enabled: true, cooldownMs: 30000, roles: ["todos"], text: "Entra lá!" };
+
+  it("PUT grava em commands.json (nome sem ! e minúsculo) e GET devolve", async () => {
+    const s = await bootSection("commands-text", commandsSection("texto"));
+    expect((await s.get()).commands).toEqual([]);
+    const r = await s.put({ commands: [cmd] });
+    expect(r.status).toBe(200);
+    expect(readJson(s.dir, "commands.json").commands).toEqual([{ name: "discord", type: "texto", enabled: true, cooldownMs: 30000, roles: ["todos"], text: "Entra lá!" }]);
+    expect((await s.get()).commands[0].name).toBe("discord");
+  });
+
+  it("nome do opt-out, repetido ou inválido, ou resposta vazia: 422", async () => {
+    const s = await bootSection("commands-text", commandsSection("texto"));
+    for (const bad of [[{ ...cmd, name: "ignorar" }], [cmd, cmd], [{ ...cmd, name: "com espaço" }], [{ ...cmd, text: "  " }]]) {
+      expect((await s.put({ commands: bad })).status).toBe(422);
+    }
+    expect((await s.put({ commands: [{ ...cmd, roles: ["broadcaster"] }] })).status).toBe(400);
+  });
+
+  it("mantém os comandos com IA ao salvar os de texto", async () => {
+    const s = await bootSection("commands-text", commandsSection("texto"));
+    fs.writeFileSync(path.join(s.dir, "commands.json"), JSON.stringify({ commands: [{ name: "resumo", type: "acao", action: "resumo", persona: null, cooldownMs: 0, roles: ["todos"] }] }));
+    s.store.reload("commands");
+    expect((await s.put({ commands: [cmd] })).status).toBe(200);
+    expect(readJson(s.dir, "commands.json").commands.map((c: any) => c.name)).toEqual(["discord", "resumo"]);
   });
 });

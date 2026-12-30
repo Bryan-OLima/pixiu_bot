@@ -75,9 +75,14 @@ export function describeDecision(userName: string, d: Decision): string | null {
       const what = d.command === "ignore" ? "!ignorar" : "!voltar";
       return `${userName}: ${what} (${d.changed ? "lista atualizada" : "repetido, nada mudou"}${d.say ? ", confirmação enviada" : ""}).`;
     }
+    case "command": {
+      const why = { sent: "respondido", cooldown: "em cooldown, em silêncio", noPermission: "sem permissão (ignorado)", blocked: "texto barrado pelo filtro, não enviado", unsupported: "comando com IA ainda não disponível (ignorado)" }[d.result];
+      return `${userName}: !${d.name} (${why}).`;
+    }
     case "ignored":
       if (d.reason === "noMention" || d.reason === "optout") return null;
       if (d.reason === "noAction") return `${userName}: marcou o bot sem ação reconhecida (ignorado).`;
+      if (d.reason === "disabled") return `${userName} → ${d.action}: ação desligada (ignorado).`;
       return `${userName} → ${d.action}: sem permissão (ignorado).`;
     case "cooldown":
       return `${userName} → ${d.action}: cooldown (${d.layers.join(", ")}, faltam ${Math.ceil(d.remainingMs / 1000)}s${d.say ? ", frase enviada" : ", em silêncio"}).`;

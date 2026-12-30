@@ -39,6 +39,16 @@ A mesma regra de dicionário escolhe a persona. Se a mensagem trouxer uma tag de
 **Escopo da moderação do bot** (decisão do streamer, 28/12/2026): o bot é focado em interação. Ele só filtra e registra pedidos de quem ele atenderia (fora do opt-out, com ação reconhecida e com permissão). Todo o resto (opt-out, sem permissão, marcação sem ação e o chat em geral) fica com a moderação do canal, na Twitch.
 4. Envia a resposta curta (1 a 2 frases, até 500 caracteres) ao chat.
 
+## Comandos com `!`
+Decisão de 30/12/2026, implementada no marco 8 (etapas 7 e 8). Ficam em `config/commands.json` e são editados na página Configurações.
+* Valem só como **primeira palavra** da mensagem, sem diferenciar maiúsculas e sem marcar o bot. `!ignorar` e `!voltar` são fixos (opt-out) e vêm antes de tudo.
+* Quem está em opt-out é ignorado também nos comandos.
+* **Permissão:** papéis do comando (`todos`, `inscritos`, `vips`, `mods`); o broadcaster sempre pode. Sem permissão: silêncio.
+* **Cooldown do comando:** um intervalo para o canal todo; durante ele, silêncio.
+* **Texto fixo** (`type: "texto"`): responde o texto, com `{usuario}` trocado por `@nome`. Passa pelo filtro de saída: se tiver termo do nível 1 ou 2, não é enviado (só a linha no terminal).
+* Comando desligado ou não cadastrado: a mensagem segue o fluxo normal (como uma mensagem comum do chat).
+* Os comandos não entram nas estatísticas nem no buffer.
+
 ## Ações (palavras-chave)
 
 | Ação | Palavras-chave (exemplos) | Função | Buffer Lido |
